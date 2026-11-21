@@ -61,11 +61,13 @@ this one. The defaults match the usual checkout layout and can be overridden.
 | `TDL_RESOURCES` | `..\ToDoList_Resources` | runtime resources copied into the zip |
 | `TDL_TESTREPO` | `..\ToDoList_Test` | sample tasklists and checklists |
 | `TDL_SYMBOLS` | `..\ToDoList_Symbols` | symbol zip per version |
-| `TDL_DOWNLOADS` | `..\ToDoList_Downloads` | `Latest\` release zip |
-| `TDL_PREV` | `..\ToDoList_Prev` | archived builds and source zips |
-| `TDL_PREV_VERSION` | `9.3` | version subfolder under `TDL_PREV` |
+| `TDL_RELEASE` | `..\ToDoList_Release` | release archives, one subfolder per version |
+| `TDL_RELEASE_VERSION` | contents of `version.txt` | version subfolder and archive name (for example `1.0.0`) |
+| `TDL_RELEASE_LABEL` | `Beta` | label in the archive name (for example `Better-TDL-v1.0.0-Beta.zip`) |
 
-Output folders are created when missing.
+Output folders are created when missing. `version.txt` is the last released version, so a
+release zip is named from it rather than from the fourth (git build-number) component of
+the executable.
 
 ## 4. Scripts
 
@@ -100,10 +102,13 @@ msbuild Core\ToDoList_Core.sln /t:Build /p:Configuration="Unicode Release" /p:Pl
 | Artifact | Location |
 |---|---|
 | `ToDoList.exe` / DLLs | `Core\ToDoList\Unicode_Release` |
-| Binary release zip | `ToDoList_Downloads\Latest\todolist_exe_.zip` |
-| Archived copy | `ToDoList_Prev\<TDL_PREV_VERSION>\ToDoList_exe.<version>._.zip` |
+| Binary release zip | `ToDoList_Release\<version>\Better-TDL-v<version>-<label>.zip` |
+| Binary release 7z | `ToDoList_Release\<version>\Better-TDL-v<version>-<label>.7z` |
 | Symbols | `ToDoList_Symbols\<version>.zip` |
-| Source zips | `ToDoList_Prev\<TDL_PREV_VERSION>\ToDoList_src_Core.*.zip`, `..._Plugins.*.zip` |
+| Source zips | `ToDoList_Release\<version>\Better-TDL-v<version>-<label>-src-Core.zip`, `...-src-Plugins.zip` |
+
+`<version>` is read from `version.txt` (for example `1.0.0`) and `<label>` from
+`TDL_RELEASE_LABEL` (default `Beta`).
 
 ## 6. Notes
 

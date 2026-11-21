@@ -29,11 +29,21 @@ EXIT
 
 SET /P TDLVER=< %VERFILE%
 
+IF NOT DEFINED TDL_RELEASE_VERSION (
+ECHO [41m Unable to determine TDL_RELEASE_VERSION from version.txt!![0m
+ECHO:
+PAUSE
+EXIT
+)
+
 ECHO REPO        = %REPO%
 ECHO OUTDIR      = %OUTDIR%
 ECHO RESREPO     = %RESREPO%
 ECHO PATHVEREDIT = %PATHVEREDIT%
 ECHO TDLVER      = %TDLVER%
+ECHO RELEASE     = %TDL_RELEASE%
+ECHO RELVER      = %TDL_RELEASE_VERSION%
+ECHO RELLABEL    = %TDL_RELEASE_LABEL%
 ECHO:
 
 IF NOT DEFINED PATHVEREDIT (
@@ -202,15 +212,21 @@ ECHO Zipping Binaries
 ECHO ================
 ECHO:
 
-SET OUTZIP=%OUTDIR%\todolist_exe_.zip
+SET RELDIR=%TDL_RELEASE%\%TDL_RELEASE_VERSION%
+SET RELNAME=Better-TDL-v%TDL_RELEASE_VERSION%-%TDL_RELEASE_LABEL%.zip
+SET OUTZIP=%RELDIR%\%RELNAME%
+SET OUT7Z=%RELDIR%\Better-TDL-v%TDL_RELEASE_VERSION%-%TDL_RELEASE_LABEL%.7z
 SET OUTPUT_FILE=%OUTDIR%\Zip_Output.txt
 
 ECHO OUTZIP = %OUTZIP%
+ECHO OUT7Z  = %OUT7Z%
 ECHO OUTDIR = %OUTDIR%
 ECHO:
 
+MKDIR "%RELDIR%" 2> NUL
 DEL %OUTPUT_FILE% 2> NUL
 DEL %OUTZIP% 2> NUL
+DEL %OUT7Z% 2> NUL
 
 REM - Add all other components which we don't own
 SET FILELIST=%FILELIST%;BouncyCastle.Crypto.dll
@@ -290,7 +306,7 @@ REM - Manifest for XP only (Updater will delete for other OSes)
 %PATH7ZIP% a %OUTZIP% %REPO%\Core\ToDoList\res\ToDoList.exe.XP.manifest >> %OUTPUT_FILE%
 
 REM - Delete and recreate Resources folder
-RMDIR %OUTDIR%\Resources /Q /S > NUL
+RMDIR %OUTDIR%\Resources /Q /S > NUL 2> NUL
 MKDIR %OUTDIR%\Resources 2> NUL
 
 REM - Copy latest Resources
@@ -319,47 +335,41 @@ PAUSE
 EXIT
 )
  
+REM - Build the 7z from the finished zip in a single solid pass
+SET STAGE=%OUTDIR%\_7zstage
+RMDIR "%STAGE%" /Q /S > NUL 2> NUL
+MKDIR "%STAGE%" 2> NUL
+%PATH7ZIP% x %OUTZIP% -o"%STAGE%" -y >> %OUTPUT_FILE%
+
+IF ERRORLEVEL 1 (
+ECHO [41m Extract for 7z FAILED[0m
+ECHO:
+%OUTPUT_FILE%
+PAUSE
+EXIT
+)
+
+%PATH7ZIP% a -t7z -mx=9 -ms=on %OUT7Z% "%STAGE%\*" >> %OUTPUT_FILE%
+
+IF ERRORLEVEL 1 (
+ECHO [41m Zipping 7z FAILED[0m
+ECHO:
+%OUTPUT_FILE%
+PAUSE
+EXIT
+)
+
+RMDIR "%STAGE%" /Q /S > NUL 2> NUL
+
 REM SUCCESS! 
 ECHO [42m Zipping Binaries SUCCEEDED[0m
 ECHO:
 
-SET DOWNLOAD_ZIP=%TDL_DOWNLOADS%\Latest\todolist_exe_.zip
-SET PREV_ZIP=%TDL_PREV%\%TDL_PREV_VERSION%\ToDoList_exe.%TDL_PREV_VERSION%._.zip
 SET SYMBOLS_ZIP=%TDL_SYMBOLS%\%TDLVER%.zip
 
-REM - Copy the zip file to the download folder
-ECHO Copy todolist_exe_.zip to "%DOWNLOAD_ZIP%"
-MKDIR "%TDL_DOWNLOADS%\Latest" 2> NUL
-COPY "%OUTZIP%" "%DOWNLOAD_ZIP%" > NUL
-
-IF ERRORLEVEL 1 (
-ECHO Copy to the downloads folder FAILED
-ECHO   Source: "%OUTZIP%"
-ECHO   Target: "%DOWNLOAD_ZIP%"
-ECHO:
-PAUSE
-EXIT
-)
-ECHO:
-   
-REM - And then move it to the previous-version folder
-MKDIR "%TDL_PREV%\%TDL_PREV_VERSION%" 2> NUL
-ECHO Rename todolist_exe_.zip to "%PREV_ZIP%"
-MOVE /Y "%OUTZIP%" "%PREV_ZIP%" > NUL
-
-IF ERRORLEVEL 1 (
-ECHO Move to the previous-version folder FAILED
-ECHO   Source: "%OUTZIP%"
-ECHO   Target: "%PREV_ZIP%"
-ECHO:
-PAUSE
-EXIT
-)
-ECHO:
-
 ECHO ============================================================
-ECHO  Release zip: "%PREV_ZIP%"
-ECHO  Downloads:   "%DOWNLOAD_ZIP%"
+ECHO  Release zip: "%OUTZIP%"
+ECHO  Release 7z:  "%OUT7Z%"
 IF EXIST "%SYMBOLS_ZIP%" ECHO  Symbols:     "%SYMBOLS_ZIP%"
 ECHO ============================================================
 ECHO:

@@ -21,7 +21,8 @@ PAUSE
 EXIT
 )
 
-MKDIR %TDL_PREV%\%TDL_PREV_VERSION% 2> NUL
+SET RELDIR=%TDL_RELEASE%\%TDL_RELEASE_VERSION%
+MKDIR "%RELDIR%" 2> NUL
 
 REM Options
 REM ZP - Zip Path
@@ -29,10 +30,10 @@ REM ML - Make Lowercase
 REM NM - No Message
 
 ECHO Zipping %REPO%\Core\ToDoList_Core.sln
-%PATHPZIP% %REPO%\Core\ToDoList_Core.sln /ZP %TDL_PREV%\%TDL_PREV_VERSION%\ToDoList_src_Core.%TDL_PREV_VERSION%._.zip /ML /NM
+%PATHPZIP% %REPO%\Core\ToDoList_Core.sln /ZP "%RELDIR%\Better-TDL-v%TDL_RELEASE_VERSION%-%TDL_RELEASE_LABEL%-src-Core.zip" /ML /NM
 
 ECHO Zipping %REPO%\Plugins\ToDoList_Plugins.sln
-%PATHPZIP% %REPO%\Plugins\ToDoList_Plugins.sln /ZP %TDL_PREV%\%TDL_PREV_VERSION%\ToDoList_src_Plugins.%TDL_PREV_VERSION%._.zip /ML /NM
+%PATHPZIP% %REPO%\Plugins\ToDoList_Plugins.sln /ZP "%RELDIR%\Better-TDL-v%TDL_RELEASE_VERSION%-%TDL_RELEASE_LABEL%-src-Plugins.zip" /ML /NM
 
 ECHO:
 ECHO [42m Zipping Code SUCCEEDED[0m

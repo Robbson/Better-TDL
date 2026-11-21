@@ -50,7 +50,7 @@ BEGIN
             VALUE "OriginalFilename", "ToDoList.exe"
             VALUE "ProductName", "Better TDL"
             VALUE "ProductVersion", TDL_VER_PRODUCTVERSION_STR
-            VALUE "SpecialBuild", "Alpha"
+            VALUE "SpecialBuild", "Beta"
         END
     END
     BLOCK "VarFileInfo"

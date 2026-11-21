@@ -215,8 +215,8 @@ ECHO [43m[30m Skipping source zips: ProjectZip.exe not found[0m
 ECHO:
 )
 
-REM - Open Downloads folder
-Explorer.exe "%TDL_DOWNLOADS%\Latest"
+REM - Open Release folder
+Explorer.exe "%TDL_RELEASE%\%TDL_RELEASE_VERSION%"
 
 PAUSE
 POPD

@@ -74,6 +74,8 @@ tool paths and assume a fixed sibling-folder layout.
 - `BuildCodeZip.bat` needs ProjectZip; `BuildRelease.bat` skips the source zips with a
   message when it is not available.
 - `TDL_PREV_VERSION` defaults to `9.3` and must be updated for a new release line.
+- The `ToDoList_Downloads` / `ToDoList_Prev` archive layout described here is superseded
+  by [GEN-015](GEN-015-release-archive-layout.md), which uses `ToDoList_Release\<version>`.
 
 ## Test notes
 

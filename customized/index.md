@@ -92,6 +92,7 @@ Rules of thumb:
 | GEN-012 | Single-instance detection must not match foreign windows | Done (built; silent-exit case manually verified) | [GEN-012-single-instance-window-matching.md](general/GEN-012-single-instance-window-matching.md) |
 | GEN-013 | Safe INI migration for compatibility issues | Done (built; legacy search rules migrated and backups verified) | [GEN-013-ini-compatibility-migration.md](general/GEN-013-ini-compatibility-migration.md) |
 | GEN-014 | Version from `version.txt` with automatic git build number | Done (implemented; resource verified) | [GEN-014-version-source-and-build-number.md](general/GEN-014-version-source-and-build-number.md) |
+| GEN-015 | Better-TDL release archive names and `ToDoList_Release` layout | In progress (implemented; end-to-end release build pending) | [GEN-015-release-archive-layout.md](general/GEN-015-release-archive-layout.md) |
 
 ### Performance (`PERF`)
 

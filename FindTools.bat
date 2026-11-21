@@ -31,9 +31,9 @@ REM - Defaults assume a common parent folder; override via the environment
 IF NOT DEFINED TDL_RESOURCES SET "TDL_RESOURCES=%REPO%\..\ToDoList_Resources"
 IF NOT DEFINED TDL_TESTREPO SET "TDL_TESTREPO=%REPO%\..\ToDoList_Test"
 IF NOT DEFINED TDL_SYMBOLS SET "TDL_SYMBOLS=%REPO%\..\ToDoList_Symbols"
-IF NOT DEFINED TDL_DOWNLOADS SET "TDL_DOWNLOADS=%REPO%\..\ToDoList_Downloads"
-IF NOT DEFINED TDL_PREV SET "TDL_PREV=%REPO%\..\ToDoList_Prev"
-IF NOT DEFINED TDL_PREV_VERSION SET "TDL_PREV_VERSION=9.3"
+IF NOT DEFINED TDL_RELEASE SET "TDL_RELEASE=%REPO%\..\ToDoList_Release"
+IF NOT DEFINED TDL_RELEASE_LABEL SET "TDL_RELEASE_LABEL=Beta"
+IF NOT DEFINED TDL_RELEASE_VERSION IF EXIST "%REPO%\version.txt" FOR /F "usebackq delims=" %%V IN ("%REPO%\version.txt") DO IF NOT DEFINED TDL_RELEASE_VERSION SET "TDL_RELEASE_VERSION=%%V"
 
 REM - .NET Framework targeting: plugins target v4.0, which modern VS does not
 REM - install. Only override when the v4.0 reference assemblies are absent.

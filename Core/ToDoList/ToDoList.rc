@@ -245,6 +245,15 @@ BEGIN
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,219,369,10
 END
 
+IDD_PREFMARKDOWN_PAGE DIALOGEX 0, 0, 401, 239
+STYLE DS_SETFONT | WS_CHILD
+FONT 8, "Tahoma", 0, 0, 0x1
+BEGIN
+    LTEXT           "Stylesheet file used to render the Markdown preview:",IDC_STATIC,7,7,387,8
+    EDITTEXT        IDC_MARKDOWNCSS,7,19,387,14,ES_AUTOHSCROLL
+    LTEXT           "Use the browse button to select a .css file or the reload button to re-read the file after external edits. Paths are relative to the application folder.",IDC_STATIC,7,40,387,24
+END
+
 IDD_PREFSHORTCUTS_PAGE DIALOGEX 0, 0, 401, 239
 STYLE DS_SETFONT | WS_CHILD
 FONT 8, "Tahoma", 0, 0, 0x1
@@ -2954,6 +2963,7 @@ BEGIN
     POPUP "&Tools"
     BEGIN
         MENUITEM "Toggle Dark Mode",            ID_TOOLS_TOGGLEDARKMODE
+        MENUITEM "Reload Markdown Style",       ID_TOOLS_RELOADMARKDOWNSTYLE
         MENUITEM SEPARATOR
         MENUITEM "I&mport Tasks...",            ID_TOOLS_IMPORT
         MENUITEM "E&xport Tasks...",            ID_TOOLS_EXPORT
@@ -4515,6 +4525,7 @@ BEGIN
     IDS_POSTIMPORTPREFS     "Your preferences have been successfully imported into the registry.\n\nDo you want to start using these settings immediately?"
     IDS_PREF_UITABBAR       "User Interface>General>Tasklist Tab Bar"
     IDS_PREF_UICOMMENTS     "User Interface>General>Task Comments"
+    IDS_PREF_UIMARKDOWN     "User Interface>General>Markdown"
     IDS_PTP_PLACEHOLDERS    "Placeholders"
     IDS_TH_TESTTOOL         "Tool '%s' will be run using the following commandline arguments:\n\n%s\n\nDo you want to continue?"
     IDS_TH_TESTTOOL_TITLE   "Test Tool"
@@ -5556,6 +5567,9 @@ BEGIN
     ID_COMMENTS_INSERTDATETIME "\nInsert Date and Time"
     ID_COMMENTS_WORDWRAP    "\nWord Wrap"
     ID_COMMENTS_SHOWALLCHARS "\nShow All Characters"
+    ID_COMMENTS_MODE_PLAINTEXT "\nPlain Text"
+    ID_COMMENTS_MODE_READMODE "\nRead Mode"
+    ID_COMMENTS_MODE_MARKDOWN "\nMarkdown Preview"
     ID_ATTRIBCTRL_TOGGLESORT "\nToggle Sort Direction"
     ID_ATTRIBCTRL_TOGGLEGROUP "\nGroup Attributes"
 END
@@ -5624,6 +5638,7 @@ END
 STRINGTABLE
 BEGIN
     ID_TOOLS_TOGGLEDARKMODE "\nToggle Dark Mode"
+    ID_TOOLS_RELOADMARKDOWNSTYLE "\nReload Markdown Style"
     ID_ATTRIBCTRL_MOVEATTRIBUP "\nMove Attribute Up"
     ID_ATTRIBCTRL_MOVEATTRIBDOWN "\nMove Attribute Down"
     ID_ATTRIBCTRL_RESETMOVES "\nReset Attribute Moves"

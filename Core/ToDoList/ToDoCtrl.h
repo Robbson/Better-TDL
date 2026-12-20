@@ -422,6 +422,7 @@ public:
 	BOOL CanChangeCommentsFormat() const;
 
 	BOOL IsCommentsSimpleText() const { return m_ctrlComments.IsSimpleTextContent(); }
+	BOOL IsCommentsMarkdownPreview() const { return m_ctrlComments.IsMarkdownPreviewActive(); }
 	BOOL IsCommentsWordWrapped() const { return m_ctrlComments.IsWordWrap(); }
 	void SetCommentsWordWrap(BOOL bWrap) { m_ctrlComments.SetWordWrap(bWrap); }
 	BOOL AreCommentsShowingAllChars() const { return m_ctrlComments.IsShowAllChars(); }

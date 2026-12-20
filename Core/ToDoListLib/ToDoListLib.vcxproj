@@ -121,6 +121,7 @@
     <ClCompile Include="..\ToDoList\PreferencesFilePage.cpp" />
     <ClCompile Include="..\ToDoList\PreferencesGenPage.cpp" />
     <ClCompile Include="..\ToDoList\PreferencesMultiUserPage.cpp" />
+    <ClCompile Include="..\ToDoList\PreferencesMarkdownPage.cpp" />
     <ClCompile Include="..\ToDoList\PreferencesShortcutsPage.cpp" />
     <ClCompile Include="..\ToDoList\PreferencesTaskCalcPage.cpp" />
     <ClCompile Include="..\ToDoList\PreferencesTaskDef2Page.cpp" />
@@ -199,6 +200,7 @@
     <ClCompile Include="..\ToDoList\TDLColumnListBox.cpp" />
     <ClCompile Include="..\ToDoList\TDLColumnSelectionDlg.cpp" />
     <ClCompile Include="..\ToDoList\TDLCommentsCtrl.cpp" />
+    <ClCompile Include="..\ToDoList\TDLMarkdownPreviewCtrl.cpp" />
     <ClCompile Include="..\ToDoList\TDCContentMgr.cpp" />
     <ClCompile Include="..\ToDoList\TDLCsvImportExportDlg.cpp" />
     <ClCompile Include="..\ToDoList\TDLCustomAttribFeatureComboBox.cpp" />
@@ -295,6 +297,7 @@
     <ClInclude Include="..\ToDoList\PreferencesFilePage.h" />
     <ClInclude Include="..\ToDoList\PreferencesGenPage.h" />
     <ClInclude Include="..\ToDoList\PreferencesMultiUserPage.h" />
+    <ClInclude Include="..\ToDoList\PreferencesMarkdownPage.h" />
     <ClInclude Include="..\ToDoList\PreferencesShortcutsPage.h" />
     <ClInclude Include="..\ToDoList\PreferencesTaskCalcPage.h" />
     <ClInclude Include="..\ToDoList\PreferencesTaskDef2Page.h" />
@@ -381,6 +384,7 @@
     <ClInclude Include="..\ToDoList\TDLColumnListBox.h" />
     <ClInclude Include="..\ToDoList\TDLColumnSelectionDlg.h" />
     <ClInclude Include="..\ToDoList\TDLCommentsCtrl.h" />
+    <ClInclude Include="..\ToDoList\TDLMarkdownPreviewCtrl.h" />
     <ClInclude Include="..\ToDoList\TDCContentMgr.h" />
     <ClInclude Include="..\ToDoList\TDLCsvImportExportDlg.h" />
     <ClInclude Include="..\ToDoList\TDLCustomAttribFeatureComboBox.h" />

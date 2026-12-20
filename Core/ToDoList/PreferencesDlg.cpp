@@ -145,6 +145,7 @@ const UINT PREFPAGE_PATH_IDS[] =
 	IDS_PREF_EXPORT,
 	IDS_PREF_TOOLS,
 	IDS_PREF_SHORTCUT,
+	IDS_PREF_UIMARKDOWN,
 };
 
 BOOL CPreferencesDlg::WantsLegacySearch()
@@ -204,6 +205,7 @@ CPreferencesDlg::CPreferencesDlg(CShortcutManager* pShortcutMgr,
 	CPreferencesDlgBase::AddPage(&m_pageExport);
 	CPreferencesDlgBase::AddPage(&m_pageTools);
 	CPreferencesDlgBase::AddPage(&m_pageShortcuts);
+	CPreferencesDlgBase::AddPage(&m_pageMarkdown);
 
 	m_ppHost.ForwardMessage(WM_PTP_TESTTOOL);
 	m_ppHost.ForwardMessage(WM_PGP_CLEARMRU);
@@ -486,6 +488,8 @@ void CPreferencesDlg::AddPagesToTree(BOOL bDoSearch)
 			AddPageToTree(&m_pageUI, IDS_PREF_UITABBAR, IDC_TABBARGROUP, FALSE);
 			AddPageToTree(&m_pageUI, IDS_PREF_TASKVIEWVISIBILITY, IDC_TASKVIEWSGROUP, FALSE);
 		}
+
+		AddPageToTree(&m_pageMarkdown, IDS_PREF_UIMARKDOWN, IDC_TOPOFPAGE, bDoSearch);
 
 		AddPageToTree(&m_pageUICustomToolbar, IDS_PREF_TOOLBAR, IDC_TOPOFPAGE, bDoSearch);
 		AddPageToTree(&m_pageUIVisibility, IDS_PREF_UIVISIBILITY, IDC_TOPOFPAGE, bDoSearch);

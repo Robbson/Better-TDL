@@ -16,6 +16,9 @@
 #include "..\Interfaces\contentctrl.h"
 #include "..\Interfaces\contenttypecombobox.h"
 
+#include "TDLToolbar.h"
+#include "TDLMarkdownPreviewCtrl.h"
+
 /////////////////////////////////////////////////////////////////////////////
 // PreferencesTaskDefPage.h : header file
 
@@ -59,6 +62,7 @@ public:
 	void ClearContent();
 
 	BOOL IsSimpleTextContent() const;
+	BOOL IsMarkdownPreviewActive() const { return m_bPreviewActive; }
 	BOOL IsWordWrap() const;
 	void SetWordWrap(BOOL bWrap);
 	BOOL IsShowAllChars() const;
@@ -74,10 +78,18 @@ public:
 
 	BOOL ProcessMessage(MSG* pMsg) { return m_ctrlComments.ProcessMessage(pMsg); }
 	BOOL DoIdleProcessing() { return m_ctrlComments.DoIdleProcessing(); }
-	BOOL HasFocus() const { return m_ctrlComments.HasFocus(); }
+	BOOL HasFocus() const;
 	void UpdateAppPreferences();
 
 	ISpellCheck* GetSpellCheckInterface() { return m_ctrlComments.GetSpellCheckInterface(); }
+
+protected:
+	enum
+	{
+		SIMPLETEXT_MODE_PLAINTEXT = 0,
+		SIMPLETEXT_MODE_READMODE = 1,
+		SIMPLETEXT_MODE_MARKDOWN = 2,
+	};
 
 protected:
 	const CTDCContentMgr* m_pMgrContent;
@@ -85,10 +97,11 @@ protected:
 
 	CContentTypeComboBox m_cbCommentsFmt;
 	CContentCtrl m_ctrlComments;
+	CTDLMarkdownPreviewCtrl m_preview;
 	CUIThemeFile m_theme;
 	CBrush m_brBack;
 	HFONT m_hContentFont;
-	CEnToolBar m_toolbar;
+	CTDLToolbar m_toolbar;
 
 	CToolbarHelper m_tbHelper;
 	CWndPromptManager m_mgrPrompts;
@@ -97,6 +110,8 @@ protected:
 	CString m_sPrefsFilePath;
 	BOOL m_bReadOnlyComments;
 	BOOL m_bShowLabel, m_bShowToolbar, m_bShowFormatCombo;
+	int m_nSimpleTextMode;
+	BOOL m_bPreviewActive;
 
 	CONTENTFORMAT m_cfLastCustom;
 	CBinaryData m_LastCustomComments;
@@ -121,6 +136,14 @@ protected:
 	afx_msg void OnSetFocus(CWnd* pOldWnd);
 	afx_msg void OnEnable(BOOL bEnable);
 
+	afx_msg void OnSimpleTextModeCmd(UINT nID);
+	afx_msg void OnUpdateSimpleTextMode(CCmdUI* pCmdUI);
+	afx_msg void OnCommentsWordWrap();
+	afx_msg void OnCommentsShowAllChars();
+	afx_msg void OnUpdateCommentsWordWrap(CCmdUI* pCmdUI);
+	afx_msg void OnUpdateCommentsShowAllChars(CCmdUI* pCmdUI);
+	afx_msg LRESULT OnSimpleTextStateChange(WPARAM wParam, LPARAM lParam);
+
 	afx_msg LRESULT OnCommentsChange(WPARAM wParam, LPARAM lParam);
 	afx_msg LRESULT OnCommentsDoHelp(WPARAM wParam, LPARAM lParam);
 	afx_msg LRESULT OnCommentsKillFocus(WPARAM wParam, LPARAM lParam);
@@ -140,7 +163,18 @@ protected:
 	void SavePreferences() const;
 	void LoadPreferences(BOOL bAppOnly);
 
-
+	void LayoutComments(int cx = 0, int cy = 0);
+	void InitSimpleTextToolbar();
+	void RecreateSimpleTextToolbar();
+	void UpdateSimpleTextToolbar();
+	void SetSimpleTextMode(int nMode);
+	void UpdateSimpleTextMode(BOOL bFocusActive = FALSE);
+	BOOL IsPreviewActive() const { return m_bPreviewActive; }
+	BOOL IsMarkdownBridgeAvailable() const;
+	BOOL EnsurePreviewCtrl();
+	void RefreshPreview();
+	BOOL ConvertMarkdownToHtml(const CString& sMarkdown, CString& sHtml) const;
+	CString GetBulletPrefixesText() const;
 };
 
 #endif // AFX_TDLCOMMENTCTRL_H__852964E3_4ABD_4B66_88BA_F553177616F2__INCLUDED_

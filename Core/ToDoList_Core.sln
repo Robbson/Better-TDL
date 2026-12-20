@@ -83,6 +83,10 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ConvertRTFToHTML", "Convert
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Detours", "3rdParty\Detours\Detours.vcxproj", "{D2315AF2-0855-439A-912D-3EDE31E4E288}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "TDLMarkdown", "Markdown\TDLMarkdown\TDLMarkdown.csproj", "{2AF0FFD4-5FEE-40D8-8AAC-4708D4EC535D}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "TDLMarkdownBridge", "Markdown\TDLMarkdownBridge\TDLMarkdownBridge.vcxproj", "{9A51D09A-10B3-464D-9F28-BACFADDF6916}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Unicode Debug|Win32 = Unicode Debug|Win32
@@ -193,6 +197,14 @@ Global
 		{D2315AF2-0855-439A-912D-3EDE31E4E288}.Unicode Debug|Win32.Build.0 = Unicode Debug|Win32
 		{D2315AF2-0855-439A-912D-3EDE31E4E288}.Unicode Release|Win32.ActiveCfg = Unicode Release|Win32
 		{D2315AF2-0855-439A-912D-3EDE31E4E288}.Unicode Release|Win32.Build.0 = Unicode Release|Win32
+		{2AF0FFD4-5FEE-40D8-8AAC-4708D4EC535D}.Unicode Debug|Win32.ActiveCfg = Unicode Debug|Any CPU
+		{2AF0FFD4-5FEE-40D8-8AAC-4708D4EC535D}.Unicode Debug|Win32.Build.0 = Unicode Debug|Any CPU
+		{2AF0FFD4-5FEE-40D8-8AAC-4708D4EC535D}.Unicode Release|Win32.ActiveCfg = Unicode Release|Any CPU
+		{2AF0FFD4-5FEE-40D8-8AAC-4708D4EC535D}.Unicode Release|Win32.Build.0 = Unicode Release|Any CPU
+		{9A51D09A-10B3-464D-9F28-BACFADDF6916}.Unicode Debug|Win32.ActiveCfg = Unicode Debug|Win32
+		{9A51D09A-10B3-464D-9F28-BACFADDF6916}.Unicode Debug|Win32.Build.0 = Unicode Debug|Win32
+		{9A51D09A-10B3-464D-9F28-BACFADDF6916}.Unicode Release|Win32.ActiveCfg = Unicode Release|Win32
+		{9A51D09A-10B3-464D-9F28-BACFADDF6916}.Unicode Release|Win32.Build.0 = Unicode Release|Win32
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

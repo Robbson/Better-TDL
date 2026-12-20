@@ -1720,9 +1720,8 @@ BOOL CToDoListWnd::InitMainToolbar()
 
 	m_mgrPrompts.SetComboEditPrompt(m_cbQuickFind, IDS_QUICKFIND);
 	
-	// insert combobox for comments format after Insert Date/Time and editor toggle buttons
-	nPos = m_toolbarMain.CommandToIndex(ID_COMMENTS_SHOWALLCHARS) + 1;
-	m_toolbarMain.InsertSeparator(nPos);
+	// insert combobox for comments format after the last main toolbar button
+	nPos = m_toolbarMain.CommandToIndex(ID_TOOLS_TOGGLECHECKIN) + 1;
 	m_toolbarMain.InsertSeparator(nPos + 1);
 
 	m_toolbarMain.SetItemWidth(nPos + 1, COMMENTSFORMAT_WIDTH, rect);
@@ -7697,7 +7696,7 @@ void CToDoListWnd::ReposToolbars(CDeferWndMove* pDwm, CRect& rAvailable)
 	// ensure m_cbCommentsFmt is positioned correctly
 	if (m_cbCommentsFmt.GetSafeHwnd())
 	{
-		nPos = m_toolbarMain.CommandToIndex(ID_COMMENTS_SHOWALLCHARS) + 2;
+		nPos = m_toolbarMain.CommandToIndex(ID_TOOLS_TOGGLECHECKIN) + 2;
 		m_toolbarMain.GetItemRect(nPos, rNewPos);
 
 		CRect rPrevCommentsPos = GetChildRect(&m_cbCommentsFmt);
@@ -14789,17 +14788,19 @@ void CToDoListWnd::OnCommentsShowAllChars()
 void CToDoListWnd::OnUpdateCommentsWordWrap(CCmdUI* pCmdUI)
 {
 	const CFilteredToDoCtrl& tdc = GetToDoCtrl();
+	const BOOL bApplicable = (tdc.IsCommentsSimpleText() && !tdc.IsCommentsMarkdownPreview());
 
-	pCmdUI->Enable(tdc.IsCommentsSimpleText() && tdc.HasFocus(TDCSF_COMMENTS));
-	pCmdUI->SetCheck(tdc.IsCommentsWordWrapped() ? 1 : 0);
+	pCmdUI->Enable(bApplicable);
+	pCmdUI->SetCheck((bApplicable && tdc.IsCommentsWordWrapped()) ? 1 : 0);
 }
 
 void CToDoListWnd::OnUpdateCommentsShowAllChars(CCmdUI* pCmdUI)
 {
 	const CFilteredToDoCtrl& tdc = GetToDoCtrl();
+	const BOOL bApplicable = (tdc.IsCommentsSimpleText() && !tdc.IsCommentsMarkdownPreview());
 
-	pCmdUI->Enable(tdc.IsCommentsSimpleText() && tdc.HasFocus(TDCSF_COMMENTS));
-	pCmdUI->SetCheck(tdc.AreCommentsShowingAllChars() ? 1 : 0);
+	pCmdUI->Enable(bApplicable);
+	pCmdUI->SetCheck((bApplicable && tdc.AreCommentsShowingAllChars()) ? 1 : 0);
 }
 
 BOOL CToDoListWnd::CanInsertDateAndTime() const

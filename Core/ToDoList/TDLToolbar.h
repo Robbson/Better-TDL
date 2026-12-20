@@ -45,6 +45,7 @@ public:
 /////////////////////////////////////////////////////////////////////////////
 
 const TDCTOOLBARSPEC& GetMainToolbarSpec();
+const TDCTOOLBARSPEC& GetSimpleTextToolbarSpec();
 
 class CTDLToolbarBuilder
 {

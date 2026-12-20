@@ -66,10 +66,12 @@ protected:
 	afx_msg void OnHelpWiki();
 	afx_msg void OnImportPrefs();
 	afx_msg void OnToolsToggleDarkMode();
+	afx_msg void OnToolsReloadMarkdownStyle();
 
 	afx_msg void OnUpdateImportPrefs(CCmdUI* pCmdUI);
 	afx_msg void OnUpdateExportPrefs(CCmdUI* pCmdUI);
 	afx_msg void OnUpdateToolsToggleDarkMode(CCmdUI* pCmdUI);
+	afx_msg void OnUpdateToolsReloadMarkdownStyle(CCmdUI* pCmdUI);
 
 #ifdef _DEBUG
 	afx_msg void OnDebugTaskDialogInfo();

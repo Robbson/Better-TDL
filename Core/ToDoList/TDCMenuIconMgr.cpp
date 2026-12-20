@@ -73,8 +73,12 @@ void CTDCMenuIconMgr::Populate(const CPreferencesDlg& prefs)
 	aCmdIDs.Add(ID_COMMENTS_INSERTDATETIME);
 	aCmdIDs.Add(ID_COMMENTS_WORDWRAP);
 	aCmdIDs.Add(ID_COMMENTS_SHOWALLCHARS);
+	aCmdIDs.Add(ID_COMMENTS_MODE_PLAINTEXT);
+	aCmdIDs.Add(ID_COMMENTS_MODE_READMODE);
+	aCmdIDs.Add(ID_COMMENTS_MODE_MARKDOWN);
 
 	AddImages(aCmdIDs, IDB_APP_TOOLBAR_STD, colorMagenta);
+	AddImage(ID_TOOLS_RELOADMARKDOWNSTYLE, ID_COMMENTS_MODE_MARKDOWN); // copy image
 
 	// extra -----------------------------------------------
 	aCmdIDs.RemoveAll();

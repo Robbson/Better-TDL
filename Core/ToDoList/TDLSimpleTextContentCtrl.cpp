@@ -3,6 +3,7 @@
 
 #include "stdafx.h"
 #include "TDLSimpleTextContentCtrl.h"
+#include "TDLMarkdownPreviewCtrl.h"
 #include "tdcstatic.h"
 #include "tdcenum.h"
 #include "resource.h"
@@ -796,6 +797,18 @@ void CTDLSimpleTextContentCtrl::LoadPreferences(const IPreferences* pPrefs, LPCW
 	// Applies to the control itself, so do it even for app-only updates
 	SetTabIndentWithSpaces(pPrefs->GetProfileInt(_T("Preferences"), _T("InsertSpacesForCommentsIndent"), TRUE));
 
+	CString sStyleFile = pPrefs->GetProfileString(_T("Preferences"), _T("MarkdownStyleFile"), _T(""));
+
+	if (sStyleFile.IsEmpty())
+		sStyleFile = CTDLMarkdownPreviewCtrl::GetDefaultStyleFile();
+
+	CString sCss, sError;
+
+	if (CTDLMarkdownPreviewCtrl::LoadStyleFile(sStyleFile, sCss, sError))
+		CTDLMarkdownPreviewCtrl::SetCustomCss(sCss);
+	else
+		CTDLMarkdownPreviewCtrl::SetCustomCss(_T(""));
+
 	if (!bAppOnly)
 	{
 		BOOL bWordWrap = pPrefs->GetProfileInt(szKey, _T("WordWrap"), TRUE);
@@ -1301,10 +1314,15 @@ void CTDLSimpleTextContentCtrl::OnCommentsMenuCmd(UINT nCmdID)
 
 void CTDLSimpleTextContentCtrl::SetWordWrap(BOOL bWrap)
 {
+	const BOOL bChanged = (m_bWordWrap != bWrap);
+
 	SetTargetDevice(NULL, bWrap ? 0 : 1);
 	m_bWordWrap = bWrap;
 
 	Invalidate(FALSE);
+
+	if (bChanged && GetSafeHwnd() && GetParent())
+		GetParent()->PostMessage(WM_SIMPLETEXT_STATECHANGE);
 }
 
 void CTDLSimpleTextContentCtrl::SetShowAllChars(BOOL bShow)
@@ -1313,6 +1331,9 @@ void CTDLSimpleTextContentCtrl::SetShowAllChars(BOOL bShow)
 	{
 		m_bShowAllChars = bShow;
 		Invalidate(FALSE);
+
+		if (GetSafeHwnd() && GetParent())
+			GetParent()->PostMessage(WM_SIMPLETEXT_STATECHANGE);
 	}
 }
 

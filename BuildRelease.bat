@@ -62,7 +62,7 @@ IF DEFINED MSDEV (
 cd /D "%REPO%\Core"
 %MSDEV% ToDoList_Core.dsw /MAKE "ALL - Win32 Unicode Release" /OUT %OUTPUT_FILE%
 ) ELSE (
-%MSBUILD% %SOLUTION% /t:Build /p:Configuration="Unicode Release" /p:Platform="Win32" /m /v:normal > %OUTPUT_FILE%
+%MSBUILD% %SOLUTION% /restore /t:Build /p:Configuration="Unicode Release" /p:Platform="Win32" /m /v:normal > %OUTPUT_FILE%
 )
 ECHO:
 

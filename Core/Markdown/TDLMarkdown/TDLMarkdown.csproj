@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net462</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ProjectGuid>{2AF0FFD4-5FEE-40D8-8AAC-4708D4EC535D}</ProjectGuid>
+    <AssemblyName>TDLMarkdown</AssemblyName>
+    <RootNamespace>TDLMarkdown</RootNamespace>
+    <Configurations>Debug;Release;Unicode Debug;Unicode Release</Configurations>
+    <Platforms>AnyCPU</Platforms>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Deterministic>true</Deterministic>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Markdig" Version="0.18.3" />
+  </ItemGroup>
+</Project>

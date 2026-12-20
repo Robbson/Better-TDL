@@ -258,7 +258,7 @@ CToDoCtrl::CToDoCtrl(const CTDCContentMgr& mgrContent,
 	m_multitasker(m_data, mgrContent),
 
 	m_ctrlComments(FALSE,
-				   FALSE,
+				   TRUE,
 				   85,
 				   &mgrContent,
 				   &mgrShortcuts,

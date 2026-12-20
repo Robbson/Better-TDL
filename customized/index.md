@@ -117,6 +117,7 @@ Rules of thumb:
 | TED-003 | Highlight Quick Find matches in the comments editor | Done | [TED-003-quickfind-comments-highlight.md](text-editor/TED-003-quickfind-comments-highlight.md) |
 | TED-004 | Auto-indent (Return and wrapped lines) in the comments editor | In progress (implemented; covered by TDLTest) | [TED-004-comments-auto-indent.md](text-editor/TED-004-comments-auto-indent.md) |
 | TED-005 | Comments editor word-wrap and show-all-characters toolbar toggles | In progress (implemented/built; interactive check pending) | [TED-005-comments-display-toggles.md](text-editor/TED-005-comments-display-toggles.md) |
+| TED-006 | Simple Text display modes toolbar and Markdown preview | Done (Plain Text/Markdown modes, pane toolbar and preview; Read Mode deferred/disabled) | [TED-006-simpletext-modes-and-markdown-preview.md](text-editor/TED-006-simpletext-modes-and-markdown-preview.md) |
 
 ### UI (`UI`)
 

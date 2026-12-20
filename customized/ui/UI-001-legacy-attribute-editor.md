@@ -376,6 +376,14 @@ Layout and appearance fixes:
     resized. Grid mode restores all bars.
   - Visibility changes and tasklist resizes re-apply the required size.
 - Static labels are transparent/themed via `WM_CTLCOLORSTATIC` and a background brush.
+- Control height now follows the height of an owner-draw combo
+  (`GetDefaultControlHeight()` using `m_cbCategory`), restoring the v8.2
+  `GetDefaultControlHeight()` approach. The previous `dlu.ToPixelsY(13)` height grew
+  faster than the auto-sized combo height at high DPI (at 175%, 13 DLU was about 39 px
+  while owner-draw combos were about 33 px), leaving extra vertical padding and
+  top-aligned text in edit, date, colour and dependency controls. `ReposControls()` and
+  `GetRequiredHeight()`/`GetRequiredWidth()` now use the same value so the pane size
+  shrinks by the same amount.
 - The percent spin control is shown/hidden and enabled with the percent field.
 - The colour picker shows `IDS_COLOR_SAMPLETEXT` with automatic/more-colour text.
 - The file-link field expands to the remaining horizontal space on its row.

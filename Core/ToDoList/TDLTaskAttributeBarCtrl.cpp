@@ -10,6 +10,7 @@
 #include "..\shared\DateHelper.h"
 #include "..\shared\EnString.h"
 #include "..\shared\DlgUnits.h"
+#include "..\shared\DialogHelper.h"
 #include "..\interfaces\UIThemeFile.h"
 #include "..\shared\wclassdefines.h"
 
@@ -700,6 +701,20 @@ BOOL CTDLTaskAttributeBarCtrl::GetCustomAttributeID(UINT nCtrlID, TDC_ATTRIBUTE&
 
 	return FALSE;
 }
+int CTDLTaskAttributeBarCtrl::GetDefaultControlHeight() const
+{
+	// Use the height of an owner-draw combo because combos auto-size to their
+	// font and ignore MoveWindow's cy. DLU-based height grows faster than the
+	// combo height at high DPI, leaving extra vertical padding in edit, date
+	// and button controls.
+	if (m_cbCategory.GetSafeHwnd())
+		return CDialogHelper::GetChildHeight(&m_cbCategory);
+
+	// fallback before the controls have been created
+	CDlgUnits dlu(GetSafeHwnd() ? (const CWnd*)this : AfxGetMainWnd());
+	return dlu.ToPixelsY(13);
+}
+
 void CTDLTaskAttributeBarCtrl::ReposControls()
 {
 	if (!GetSafeHwnd())
@@ -712,7 +727,7 @@ void CTDLTaskAttributeBarCtrl::ReposControls()
 		return;
 
 	CDlgUnits dlu(this);
-	const int nCtrlH = dlu.ToPixelsY(13);
+	const int nCtrlH = GetDefaultControlHeight();
 	const int nLabelH = dlu.ToPixelsY(8);
 	const int nVSpacing = dlu.ToPixelsY(4);
 	const int nCtrlW = dlu.ToPixelsX(80);
@@ -817,7 +832,7 @@ int CTDLTaskAttributeBarCtrl::GetRequiredHeight(int cx) const
 		return 0;
 
 	CDlgUnits dlu(GetSafeHwnd() ? (const CWnd*)this : AfxGetMainWnd());
-	const int nCtrlH = dlu.ToPixelsY(13);
+	const int nCtrlH = GetDefaultControlHeight();
 	const int nLabelH = dlu.ToPixelsY(8);
 	const int nVSpacing = dlu.ToPixelsY(4);
 	const int nCtrlW = dlu.ToPixelsX(80);
@@ -846,7 +861,7 @@ int CTDLTaskAttributeBarCtrl::GetRequiredWidth(int cy) const
 		return 0;
 
 	CDlgUnits dlu(GetSafeHwnd() ? (const CWnd*)this : AfxGetMainWnd());
-	const int nCtrlH = dlu.ToPixelsY(13);
+	const int nCtrlH = GetDefaultControlHeight();
 	const int nLabelH = dlu.ToPixelsY(8);
 	const int nVSpacing = dlu.ToPixelsY(4);
 	const int nCtrlW = dlu.ToPixelsX(80);

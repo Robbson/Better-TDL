@@ -233,6 +233,7 @@ protected:
 	void ShowHideCustomControls();
 	void ReposControls();
 	void ReposCustomControls(int nStartCell, int nCols, int nCellH, int nCtrlW, int nLabelH, int nCtrlH, int nHSpacing, const CRect& rClient);
+	int GetDefaultControlHeight() const;
 	int GetVisibleCustomControlCount() const;
 	void RebuildCustomControls();
 	BOOL GetCustomAttributeID(UINT nCtrlID, TDC_ATTRIBUTE& nAttribID) const;

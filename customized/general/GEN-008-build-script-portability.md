@@ -76,6 +76,11 @@ tool paths and assume a fixed sibling-folder layout.
 - `TDL_PREV_VERSION` defaults to `9.3` and must be updated for a new release line.
 - The `ToDoList_Downloads` / `ToDoList_Prev` archive layout described here is superseded
   by [GEN-015](GEN-015-release-archive-layout.md), which uses `ToDoList_Release\<version>`.
+- The plugin projects now target `v143` and .NET Framework `v4.8` directly. Keep C++/CLI
+  and C# projects on the same `TargetFrameworkVersion`: if a C++/CLI bridge stays on an
+  older framework while the C# projects target 4.8, Visual Studio builds fail with
+  MSB3275/MSB3274 and `C2653: 'MSDN' is not a class or namespace name`. The script's
+  global `/p:TargetFrameworkVersion` override masks this mismatch.
 
 ## Test notes
 

@@ -20,10 +20,13 @@ Visual Studio 2015's MSBuild (`14.0`) is no longer required. The project files u
 `v143`, and `BuildRelease.bat` falls back to `MSBuild` on `Core\ToDoList_Core.sln` when
 `msdev.exe` is not installed.
 
-The plugin projects still declare `v140` and .NET Framework `v4.0`. The build scripts pass
-`/p:PlatformToolset=v143` and, when the v4.0 reference assemblies are missing, the newest
-installed `TargetFrameworkVersion` (for example `v4.8`). Set `TDL_DOTNET_TFM` before calling
-a script to force a specific framework.
+The plugin projects target toolset `v143` and .NET Framework `v4.8` directly. The build
+scripts still pass `/p:PlatformToolset=v143` and, when the v4.0 reference assemblies are
+missing, the newest installed `TargetFrameworkVersion` (for example `v4.8`) so older
+project checkouts keep building. Set `TDL_DOTNET_TFM` before calling a script to force a
+specific framework. All C++/CLI and C# projects must use the same target framework when
+building the plugin solution in Visual Studio; a mismatch makes the C++/CLI compiler lose
+references such as `MSDN.HtmlEditorControl`.
 
 ## 2. Tool discovery
 
@@ -118,7 +121,7 @@ msbuild Core\ToDoList_Core.sln /t:Build /p:Configuration="Unicode Release" /p:Pl
   `ToDoList_Core.sln` with MSBuild.
 - `BuildDebug.bat`, `BuildRelease.bat`, `CleanDebug.bat` and `CleanRelease.bat` use
   `vswhere` to find MSBuild, so they do not need a Developer Command Prompt.
-- The plugin projects still declare `v140` and .NET `v4.0`; the release/debug scripts
-  override them with `v143` and the newest installed targeting pack. Set
-  `TDL_DOTNET_TFM`, or pass `/p:TargetFrameworkVersion=...` to your own MSBuild call, to
-  choose a different framework.
+- The plugin projects target `v143` and .NET `v4.8`; the release/debug scripts still pass
+  the overrides so that older project files continue to build. Set `TDL_DOTNET_TFM`, or
+  pass `/p:TargetFrameworkVersion=...` to your own MSBuild call, to choose a different
+  framework.

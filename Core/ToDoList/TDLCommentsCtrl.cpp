@@ -1147,8 +1147,10 @@ void CTDLCommentsCtrl::SetSimpleTextMode(int nMode)
 		return;
 	}
 
+	const BOOL bFocusComments = HasFocus();
+
 	m_nSimpleTextMode = nMode;
-	UpdateSimpleTextMode(TRUE);
+	UpdateSimpleTextMode(bFocusComments);
 }
 
 void CTDLCommentsCtrl::ShowPreviewBeforeHidingEditor()
@@ -1174,6 +1176,7 @@ void CTDLCommentsCtrl::UpdateSimpleTextMode(BOOL bFocusActive)
 	if (!GetSafeHwnd())
 		return;
 
+	const HWND hPrevFocus = ::GetFocus();
 	const BOOL bSimple = IsSimpleTextContent();
 	BOOL bMarkdown = (bSimple && (m_nSimpleTextMode == SIMPLETEXT_MODE_MARKDOWN) && IsMarkdownBridgeAvailable());
 
@@ -1229,7 +1232,18 @@ void CTDLCommentsCtrl::UpdateSimpleTextMode(BOOL bFocusActive)
 			m_bPendingPreviewFocus = (bFocusActive && hPreview);
 
 			if (bFocusActive && hEditor)
+			{
 				m_ctrlComments.SetFocus();
+			}
+			else if (hPreview && hPrevFocus && (hPrevFocus != hPreview))
+			{
+				// The browser also needs focus to activate and complete its
+				// initial navigation, so focus it briefly and restore
+				m_preview.SetFocus();
+
+				if (::IsWindow(hPrevFocus))
+					::SetFocus(hPrevFocus);
+			}
 
 			return;
 		}

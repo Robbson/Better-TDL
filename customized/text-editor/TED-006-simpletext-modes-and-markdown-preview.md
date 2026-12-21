@@ -624,6 +624,15 @@ Behaviour details:
   the editor hidden. Pending focus moves to the preview only if the editor still had
   focus.
 
+- Switching comments modes via the pane toolbar preserves focus: focus moves to the
+  new editor/preview only when the comments pane already had focus. Previously the
+  toolbar command always focused the editor/preview, stealing focus from the task
+  view so keyboard task commands such as Ctrl+C/Ctrl+V stopped working (the menu still
+  worked because it is not focus-dependent). On the first Markdown switch the browser
+  is focused briefly (and the previous focus restored) because the IE control also
+  needs focus to activate and complete its initial `about:blank` navigation; without
+  it the preview stayed hidden behind the editor.
+
 ### 7. Phased plan status
 
 | Phase | Status | Notes |

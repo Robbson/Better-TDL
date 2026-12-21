@@ -135,6 +135,8 @@ protected:
 	afx_msg void OnDestroy();
 	afx_msg void OnSetFocus(CWnd* pOldWnd);
 	afx_msg void OnEnable(BOOL bEnable);
+	afx_msg void OnCommentsSelChange(NMHDR* pNMHDR, LRESULT* pResult);
+	afx_msg void OnCommentsSetFocus();
 
 	afx_msg void OnSimpleTextModeCmd(UINT nID);
 	afx_msg void OnUpdateSimpleTextMode(CCmdUI* pCmdUI);
@@ -157,6 +159,7 @@ protected:
 
 protected:
 	void CalcCommentsCtrlRect(CRect& rCtrl, int cx = 0, int cy = 0) const;
+	void SendCaretChange();
 	BOOL UpdateControlFormat();
 	BOOL UpdateControlFormat(const CONTENTFORMAT& cf);
 	CString GetPreferencesKey() const;

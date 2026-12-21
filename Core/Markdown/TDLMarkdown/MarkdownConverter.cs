@@ -10,7 +10,8 @@ namespace TDLMarkdown
 {
     public static class MarkdownConverter
     {
-        private static readonly MarkdownPipeline Pipeline = CreatePipeline();
+        private static readonly MarkdownPipeline Pipeline = CreatePipeline(true);
+        private static readonly MarkdownPipeline PipelineNoHtml = CreatePipeline(false);
 
         // Normalized markdown plus the original bullet text for each 0-based source line.
         // Markdig's ListItemBlock.Line points back into this normalized text.
@@ -20,16 +21,20 @@ namespace TDLMarkdown
             public string[] LineMarkers;
         }
 
-        private static MarkdownPipeline CreatePipeline()
+        private static MarkdownPipeline CreatePipeline(bool allowRawHtml)
         {
-            return new MarkdownPipelineBuilder()
+            MarkdownPipelineBuilder builder = new MarkdownPipelineBuilder()
                 .UseAdvancedExtensions()
                 .UseSoftlineBreakAsHardlineBreak()
-                .UseNonAsciiNoEscape()
-                .Build();
+                .UseNonAsciiNoEscape();
+
+            if (!allowRawHtml)
+                builder.DisableHtml();
+
+            return builder.Build();
         }
 
-        public static string ToHtml(string markdown, string bulletPrefixes)
+        public static string ToHtml(string markdown, string bulletPrefixes, bool allowRawHtml = true)
         {
             if (string.IsNullOrEmpty(markdown))
                 return string.Empty;
@@ -37,14 +42,15 @@ namespace TDLMarkdown
             // TDL-specific prefixes are rewritten to standard Markdown list markers
             // before parsing, keeping their original text for the HTML renderer.
             NormalizedMarkdown normalized = NormalizeBulletPrefixes(markdown, ParseBulletPrefixes(bulletPrefixes));
-            MarkdownDocument document = Markdown.Parse(normalized.Text, Pipeline);
+            MarkdownPipeline pipeline = allowRawHtml ? Pipeline : PipelineNoHtml;
+            MarkdownDocument document = Markdown.Parse(normalized.Text, pipeline);
             AnnotateListItemBullets(document, normalized.LineMarkers);
 
             // Render the already-parsed document so attributes added above are emitted.
             using (StringWriter writer = new StringWriter())
             {
                 HtmlRenderer renderer = new HtmlRenderer(writer);
-                Pipeline.Setup(renderer);
+                pipeline.Setup(renderer);
                 renderer.Render(document);
                 writer.Flush();
                 return writer.ToString();

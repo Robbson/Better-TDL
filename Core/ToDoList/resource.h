@@ -1263,6 +1263,7 @@
 #define ID_COMMENTS_ZOOMIN              34170
 #define ID_COMMENTS_ZOOMOUT             34171
 #define ID_COMMENTS_ZOOMRESET           34172
+#define ID_COMMENTS_MARKDOWN_RAWHTML    34173
 #define ID_COMMENTS_LAST                34175
 #define ID_HELP_COMMANDLINE             34180
 #define ID_HELP_DONATE                  34181

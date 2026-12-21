@@ -647,7 +647,11 @@ Behaviour details:
   `CMarkdownStylesheetEdit` browse/reload edit was removed; **Tools > Reload Markdown Style**
   remains for reloading the selected stylesheet after external edits.
 - The Simple Text pane toolbar embeds the same `CTDLMarkdownStyleComboBox` after the Markdown
-  mode separator (a separator placeholder inserted only while Markdown preview is active).
+  mode separator. A hidden placeholder button (unique command ID) reserves the combobox
+  width only while Markdown preview is active; its width and the combobox placement are
+  re-applied in `LayoutComments`/`OnShowWindow` so a tasklist starting directly in Markdown
+  mode lays out correctly. Using a button placeholder also avoids resizing the wrong
+  separator because all separators share `ID_SEPARATOR`.
   A single separator always splits the mode buttons from their options: in Plain Text it is
   followed by **Word Wrap** and **Show All Characters**; in Markdown preview those
   editor-only items are removed from the toolbar and reinserted in Plain Text mode, so they
@@ -658,6 +662,24 @@ Behaviour details:
   and is not rescanned on task selection.
 - `CTDLMarkdownPreviewCtrl::GetCurrentStyleFile`/`SetCurrentStyleFile` track the active
   stylesheet for toolbar selection without re-reading the preference or rescanning the folder.
+
+### 6g. Raw HTML parser toggle (2026-12-21)
+
+- Added the per-tasklist `MarkdownRawHtml` FileState under `FileStates\<tasklist>`
+  (default `1`; stored alongside `SimpleTextMode`). It controls whether Markdig parses
+  raw HTML/XML in the Markdown preview.
+- The Simple Text toolbar's Markdown-only section now contains the style combobox followed
+  by a checked **Allow Raw HTML** button (`ID_COMMENTS_MARKDOWN_RAWHTML`, image key `230`
+  appended to `app_toolbar_std.bmp`). The button is shown only in Markdown preview; Plain
+  Text shows only the editor-only Word Wrap / Show All Characters buttons after the single
+  separator.
+- Toggling the button persists `MarkdownRawHtml` immediately and re-renders the preview.
+  `MarkdownConverter.ToHtml` now receives the option, selects a Markdig pipeline built
+  with or without `DisableHtml()`, and the native bridge signature passes the flag through.
+  When disabled, raw HTML/XML is escaped as text by Markdig.
+- Simple Text toolbar icons `225`-`230` were redrawn at full 16x16 size (crisp 1px
+  borders/lines with anti-aliased curves: word wrap, pilcrow, document, eye, Markdown logo
+  and raw HTML icons) to match the main toolbar's use of available icon space.
 
 ### 7. Phased plan status
 

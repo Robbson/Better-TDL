@@ -107,8 +107,10 @@ protected:
 	int m_nStyleComboItem;
 	int m_nOptionsSepItem;
 	BOOL m_bEditorToolsVisible;
+	BOOL m_bRawHtmlToolVisible;
 	TBBUTTON m_tbbWordWrap;
 	TBBUTTON m_tbbShowAllChars;
+	TBBUTTON m_tbbRawHtml;
 
 	CToolbarHelper m_tbHelper;
 	CWndPromptManager m_mgrPrompts;
@@ -118,6 +120,7 @@ protected:
 	BOOL m_bReadOnlyComments;
 	BOOL m_bShowLabel, m_bShowToolbar, m_bShowFormatCombo;
 	int m_nSimpleTextMode;
+	BOOL m_bMarkdownRawHtml;
 	BOOL m_bPreviewActive;
 	BOOL m_bPendingPreviewShow;
 	BOOL m_bPendingPreviewFocus;
@@ -138,6 +141,7 @@ protected:
 	DECLARE_MESSAGE_MAP()
 
 	afx_msg void OnSize(UINT nType, int cx, int cy);
+	afx_msg void OnShowWindow(BOOL bShow, UINT nStatus);
 	afx_msg HBRUSH OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor);
 	afx_msg BOOL OnEraseBkgnd(CDC* pDC);
 	afx_msg void OnSelchangeCommentsformat();
@@ -149,6 +153,8 @@ protected:
 
 	afx_msg void OnSimpleTextModeCmd(UINT nID);
 	afx_msg void OnUpdateSimpleTextMode(CCmdUI* pCmdUI);
+	afx_msg void OnCommentsMarkdownRawHtml();
+	afx_msg void OnUpdateCommentsMarkdownRawHtml(CCmdUI* pCmdUI);
 	afx_msg void OnSelchangeMarkdownStyle();
 	afx_msg void OnCommentsWordWrap();
 	afx_msg void OnCommentsShowAllChars();
@@ -183,7 +189,9 @@ protected:
 	void RecreateSimpleTextToolbar();
 	void UpdateSimpleTextToolbar();
 	void UpdateMarkdownStyleCombo(BOOL bShow);
+	void UpdateMarkdownStyleComboWidth();
 	void UpdateSimpleTextToolbarItems(BOOL bShowEditorTools);
+	void UpdateMarkdownRawHtmlTool(BOOL bShow);
 	void LayoutMarkdownStyleCombo();
 	void SyncMarkdownStyleCombo();
 	void SetMarkdownStyleFile(LPCTSTR szStyleFile);

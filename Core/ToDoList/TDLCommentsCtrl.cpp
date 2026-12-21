@@ -35,6 +35,8 @@ enum
 	IDC_MARKDOWNSTYLE = 1005,
 };
 
+const UINT ID_MARKDOWNSTYLEPLACEHOLDER = 34174;
+
 const int LABELLEN_DLU = 40;
 
 /////////////////////////////////////////////////////////////////////////////
@@ -53,11 +55,13 @@ CTDLCommentsCtrl::CTDLCommentsCtrl(BOOL bShowLabel, BOOL bShowToolbar, int nComb
 	m_nStyleComboItem(-1),
 	m_nOptionsSepItem(-1),
 	m_bEditorToolsVisible(FALSE),
+	m_bRawHtmlToolVisible(FALSE),
 	m_bReadOnlyComments(FALSE),
 	m_bShowLabel(bShowLabel),
 	m_bShowToolbar(bShowToolbar),
 	m_bShowFormatCombo(bShowFormatCombo),
 	m_nSimpleTextMode(SIMPLETEXT_MODE_PLAINTEXT),
+	m_bMarkdownRawHtml(TRUE),
 	m_bPreviewActive(FALSE),
 	m_bPendingPreviewShow(FALSE),
 	m_bPendingPreviewFocus(FALSE),
@@ -65,6 +69,7 @@ CTDLCommentsCtrl::CTDLCommentsCtrl(BOOL bShowLabel, BOOL bShowToolbar, int nComb
 {
 	ZeroMemory(&m_tbbWordWrap, sizeof(m_tbbWordWrap));
 	ZeroMemory(&m_tbbShowAllChars, sizeof(m_tbbShowAllChars));
+	ZeroMemory(&m_tbbRawHtml, sizeof(m_tbbRawHtml));
 
 	int nComboOffsetDLU = 0;
 
@@ -92,6 +97,7 @@ void CTDLCommentsCtrl::DoDataExchange(CDataExchange* pDX)
 
 BEGIN_MESSAGE_MAP(CTDLCommentsCtrl, CRuntimeDlg)
 	ON_WM_SIZE()
+	ON_WM_SHOWWINDOW()
 	ON_WM_CTLCOLOR()
 	ON_WM_ERASEBKGND()
 	ON_WM_SETFOCUS()
@@ -100,6 +106,8 @@ BEGIN_MESSAGE_MAP(CTDLCommentsCtrl, CRuntimeDlg)
 	ON_CONTROL(EN_SETFOCUS, IDC_CTRL, OnCommentsSetFocus)
 	ON_COMMAND_RANGE(ID_COMMENTS_MODE_PLAINTEXT, ID_COMMENTS_MODE_MARKDOWN, OnSimpleTextModeCmd)
 	ON_UPDATE_COMMAND_UI_RANGE(ID_COMMENTS_MODE_PLAINTEXT, ID_COMMENTS_MODE_MARKDOWN, OnUpdateSimpleTextMode)
+	ON_COMMAND(ID_COMMENTS_MARKDOWN_RAWHTML, OnCommentsMarkdownRawHtml)
+	ON_UPDATE_COMMAND_UI(ID_COMMENTS_MARKDOWN_RAWHTML, OnUpdateCommentsMarkdownRawHtml)
 	ON_CBN_SELENDOK(IDC_MARKDOWNSTYLE, OnSelchangeMarkdownStyle)
 	ON_COMMAND(ID_COMMENTS_WORDWRAP, OnCommentsWordWrap)
 	ON_COMMAND(ID_COMMENTS_SHOWALLCHARS, OnCommentsShowAllChars)
@@ -231,8 +239,16 @@ void CTDLCommentsCtrl::OnSize(UINT nType, int cx, int cy)
 {
 	CRuntimeDlg::OnSize(nType, cx, cy);
 
-	if (m_ctrlComments.GetSafeHwnd())
+	if (m_ctrlComments.GetSafeHwnd() || m_toolbar.GetSafeHwnd())
 		LayoutComments(cx, cy);
+}
+
+void CTDLCommentsCtrl::OnShowWindow(BOOL bShow, UINT nStatus)
+{
+	CRuntimeDlg::OnShowWindow(bShow, nStatus);
+
+	if (bShow && m_toolbar.GetSafeHwnd())
+		LayoutComments();
 }
 
 void CTDLCommentsCtrl::LayoutComments(int cx, int cy)
@@ -272,6 +288,8 @@ void CTDLCommentsCtrl::LayoutComments(int cx, int cy)
 
 	if (m_toolbar.GetSafeHwnd() && (m_toolbar.GetStyle() & WS_VISIBLE))
 	{
+		UpdateMarkdownStyleComboWidth();
+
 		int nToolbarHeight = m_toolbar.Resize(cx, CPoint(0, nTop));
 		nToolbarHeight = max(0, (nToolbarHeight - 2));
 
@@ -817,7 +835,10 @@ void CTDLCommentsCtrl::SavePreferences() const
 	CString sKey = GetPreferencesKey();
 
 	if (IsSimpleTextContent())
+	{
 		prefs.WriteProfileInt(sKey, _T("SimpleTextMode"), m_nSimpleTextMode);
+		prefs.WriteProfileInt(sKey, _T("MarkdownRawHtml"), m_bMarkdownRawHtml ? 1 : 0);
+	}
 
 	m_ctrlComments.SavePreferences(prefs, sKey);
 }
@@ -842,6 +863,7 @@ void CTDLCommentsCtrl::LoadPreferences(BOOL bAppOnly)
 				nMode = SIMPLETEXT_MODE_PLAINTEXT;
 
 			m_nSimpleTextMode = nMode;
+			m_bMarkdownRawHtml = (prefs.GetProfileInt(sKey, _T("MarkdownRawHtml"), 1) != 0);
 		}
 
 		UpdateSimpleTextMode(FALSE);
@@ -950,6 +972,7 @@ BOOL CTDLCommentsCtrl::HasFocus() const
 
 typedef int (*PFNTDLMARKDOWNTOHTML)(LPCWSTR szMarkdown,
 									LPCWSTR szBulletPrefixes,
+									int bAllowRawHtml,
 									LPWSTR szHtml,
 									int cchHtml);
 
@@ -1008,14 +1031,14 @@ BOOL CTDLCommentsCtrl::ConvertMarkdownToHtml(const CString& sMarkdown, CString& 
 		return FALSE;
 
 	const CString sPrefixes = GetBulletPrefixesText();
-	const int nRequired = s_pfnMarkdownToHtml(sMarkdown, sPrefixes, NULL, 0);
+	const int nRequired = s_pfnMarkdownToHtml(sMarkdown, sPrefixes, m_bMarkdownRawHtml, NULL, 0);
 
 	if ((nRequired <= 0) || (nRequired > (64 * 1024 * 1024)))
 		return FALSE;
 
 	CString sOut;
 	LPTSTR szOut = sOut.GetBuffer(nRequired);
-	const int nResult = s_pfnMarkdownToHtml(sMarkdown, sPrefixes, szOut, nRequired);
+	const int nResult = s_pfnMarkdownToHtml(sMarkdown, sPrefixes, m_bMarkdownRawHtml, szOut, nRequired);
 	sOut.ReleaseBuffer(nResult > 0 ? (nResult - 1) : 0);
 
 	if (nResult <= 0)
@@ -1083,6 +1106,7 @@ void CTDLCommentsCtrl::InitSimpleTextToolbar()
 		ID_COMMENTS_MODE_PLAINTEXT,
 		ID_COMMENTS_MODE_READMODE,
 		ID_COMMENTS_MODE_MARKDOWN,
+		ID_COMMENTS_MARKDOWN_RAWHTML,
 		ID_COMMENTS_WORDWRAP,
 		ID_COMMENTS_SHOWALLCHARS,
 	};
@@ -1101,21 +1125,25 @@ void CTDLCommentsCtrl::InitSimpleTextToolbar()
 	m_nStyleComboItem = -1;
 	m_nOptionsSepItem = -1;
 	m_bEditorToolsVisible = FALSE;
+	m_bRawHtmlToolVisible = FALSE;
 
+	const int nMode = m_toolbar.CommandToIndex(ID_COMMENTS_MODE_MARKDOWN);
+
+	if ((nMode >= 0) && m_toolbar.IsItemSeparator(nMode + 1))
+		m_nOptionsSepItem = (nMode + 1);
+
+	const int nRawHtml = m_toolbar.CommandToIndex(ID_COMMENTS_MARKDOWN_RAWHTML);
 	const int nWordWrap = m_toolbar.CommandToIndex(ID_COMMENTS_WORDWRAP);
 	const int nShowAllChars = m_toolbar.CommandToIndex(ID_COMMENTS_SHOWALLCHARS);
 
-	if ((nWordWrap > 0) && (nShowAllChars >= 0))
-	{
-		const int nSep = (nWordWrap - 1);
+	if ((nRawHtml >= 0) && m_toolbar.GetToolBarCtrl().GetButton(nRawHtml, &m_tbbRawHtml))
+		m_bRawHtmlToolVisible = TRUE;
 
-		if (m_toolbar.IsItemSeparator(nSep) &&
-			m_toolbar.GetToolBarCtrl().GetButton(nWordWrap, &m_tbbWordWrap) &&
-			m_toolbar.GetToolBarCtrl().GetButton(nShowAllChars, &m_tbbShowAllChars))
-		{
-			m_nOptionsSepItem = nSep;
-			m_bEditorToolsVisible = TRUE;
-		}
+	if ((nWordWrap >= 0) && (nShowAllChars >= 0) &&
+		m_toolbar.GetToolBarCtrl().GetButton(nWordWrap, &m_tbbWordWrap) &&
+		m_toolbar.GetToolBarCtrl().GetButton(nShowAllChars, &m_tbbShowAllChars))
+	{
+		m_bEditorToolsVisible = TRUE;
 	}
 
 	CRect rCombo(0, 0,
@@ -1149,6 +1177,7 @@ void CTDLCommentsCtrl::RecreateSimpleTextToolbar()
 	m_nStyleComboItem = -1;
 	m_nOptionsSepItem = -1;
 	m_bEditorToolsVisible = FALSE;
+	m_bRawHtmlToolVisible = FALSE;
 
 	if (m_toolbar.GetSafeHwnd())
 	{
@@ -1222,6 +1251,46 @@ void CTDLCommentsCtrl::UpdateSimpleTextToolbarItems(BOOL bShowEditorTools)
 	}
 }
 
+void CTDLCommentsCtrl::UpdateMarkdownStyleComboWidth()
+{
+	if ((m_nStyleComboItem < 0) || !m_toolbar.GetSafeHwnd() ||
+		!m_cbMarkdownStyle.GetSafeHwnd() || !(m_cbMarkdownStyle.GetStyle() & WS_VISIBLE))
+	{
+		return;
+	}
+
+	m_toolbar.SetItemWidth(m_nStyleComboItem, GraphicsMisc::ScaleByDPIFactor(140));
+}
+
+void CTDLCommentsCtrl::UpdateMarkdownRawHtmlTool(BOOL bShow)
+{
+	if (!m_toolbar.GetSafeHwnd() || !m_tbbRawHtml.idCommand || (m_nOptionsSepItem < 0) ||
+		(bShow == m_bRawHtmlToolVisible))
+	{
+		return;
+	}
+
+	if (bShow)
+	{
+		const int nPos = ((m_nStyleComboItem >= 0) ? (m_nStyleComboItem + 1) : (m_nOptionsSepItem + 1));
+
+		if (m_toolbar.GetToolBarCtrl().InsertButton(nPos, &m_tbbRawHtml))
+		{
+			m_bRawHtmlToolVisible = TRUE;
+			m_toolbar.RefreshButtonStates(TRUE);
+		}
+	}
+	else
+	{
+		const int nRawHtml = m_toolbar.CommandToIndex(ID_COMMENTS_MARKDOWN_RAWHTML);
+
+		if (nRawHtml >= 0)
+			m_toolbar.DeleteItem(nRawHtml);
+
+		m_bRawHtmlToolVisible = FALSE;
+	}
+}
+
 void CTDLCommentsCtrl::UpdateMarkdownStyleCombo(BOOL bShow)
 {
 	if (!m_toolbar.GetSafeHwnd())
@@ -1237,21 +1306,36 @@ void CTDLCommentsCtrl::UpdateMarkdownStyleCombo(BOOL bShow)
 		if ((m_nStyleComboItem < 0) && (m_nOptionsSepItem >= 0))
 		{
 			const int nPos = (m_nOptionsSepItem + 1);
+			TBBUTTON tbb = { I_IMAGENONE, ID_MARKDOWNSTYLEPLACEHOLDER, TBSTATE_ENABLED, TBSTYLE_BUTTON, 0, 0, (UINT)-1 };
 
-			if (m_toolbar.InsertSeparator(nPos))
+			if (m_toolbar.GetToolBarCtrl().InsertButton(nPos, &tbb))
 				m_nStyleComboItem = nPos;
 		}
 
 		if (m_nStyleComboItem >= 0)
-			m_toolbar.SetItemWidth(m_nStyleComboItem, GraphicsMisc::ScaleByDPIFactor(140));
+		{
+			if (!m_toolbar.SetItemWidth(m_nStyleComboItem, GraphicsMisc::ScaleByDPIFactor(140)))
+				bShowCombo = FALSE;
+		}
 		else
+		{
 			bShowCombo = FALSE;
+		}
 	}
 
-	if (!bShowCombo && (m_nStyleComboItem >= 0))
+	if (!bShowCombo)
 	{
-		m_toolbar.DeleteItem(m_nStyleComboItem);
-		m_nStyleComboItem = -1;
+		if (m_nStyleComboItem >= 0)
+		{
+			m_toolbar.DeleteItem(m_nStyleComboItem);
+			m_nStyleComboItem = -1;
+		}
+
+		UpdateMarkdownRawHtmlTool(FALSE);
+	}
+	else
+	{
+		UpdateMarkdownRawHtmlTool(TRUE);
 	}
 
 	if (m_cbMarkdownStyle.GetSafeHwnd())
@@ -1276,7 +1360,7 @@ void CTDLCommentsCtrl::LayoutMarkdownStyleCombo()
 	if (!m_toolbar.GetSafeHwnd() || !m_cbMarkdownStyle.GetSafeHwnd() || (m_nStyleComboItem < 0))
 		return;
 
-	if (!m_cbMarkdownStyle.IsWindowVisible())
+	if (!(m_cbMarkdownStyle.GetStyle() & WS_VISIBLE))
 		return;
 
 	CRect rItem;
@@ -1513,6 +1597,30 @@ void CTDLCommentsCtrl::OnUpdateSimpleTextMode(CCmdUI* pCmdUI)
 		pCmdUI->SetCheck(((bMarkdown && (m_nSimpleTextMode == SIMPLETEXT_MODE_MARKDOWN) && IsPreviewActive())) ? 1 : 0);
 		break;
 	}
+}
+
+void CTDLCommentsCtrl::OnCommentsMarkdownRawHtml()
+{
+	if (!IsSimpleTextContent() || (m_nSimpleTextMode != SIMPLETEXT_MODE_MARKDOWN))
+		return;
+
+	m_bMarkdownRawHtml = !m_bMarkdownRawHtml;
+
+	SavePreferences();
+	UpdateSimpleTextToolbar();
+
+	if (IsPreviewActive())
+		RefreshPreview();
+}
+
+void CTDLCommentsCtrl::OnUpdateCommentsMarkdownRawHtml(CCmdUI* pCmdUI)
+{
+	const BOOL bApplicable = (IsSimpleTextContent() &&
+							  (m_nSimpleTextMode == SIMPLETEXT_MODE_MARKDOWN) &&
+							  IsMarkdownBridgeAvailable());
+
+	pCmdUI->Enable(bApplicable);
+	pCmdUI->SetCheck((bApplicable && m_bMarkdownRawHtml) ? 1 : 0);
 }
 
 void CTDLCommentsCtrl::OnCommentsWordWrap()

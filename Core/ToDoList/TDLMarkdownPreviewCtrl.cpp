@@ -10,6 +10,7 @@
 
 #include "..\Shared\EnMenu.h"
 #include "..\Shared\FileMisc.h"
+#include "..\Shared\Misc.h"
 #include "..\Shared\WebMisc.h"
 
 #ifdef _DEBUG
@@ -46,6 +47,7 @@ static COLORREF BlendColour(COLORREF crFore, COLORREF crBack, int nPercentFore)
 // CTDLMarkdownPreviewCtrl
 
 static CString s_sCustomCss;
+static CString s_sCurrentStyleFile;
 
 static CList<CTDLMarkdownPreviewCtrl*, CTDLMarkdownPreviewCtrl*>& GetLivePreviews()
 {
@@ -112,9 +114,86 @@ CString CTDLMarkdownPreviewCtrl::GetCustomCss()
 	return s_sCustomCss;
 }
 
+CString CTDLMarkdownPreviewCtrl::GetStyleFolder()
+{
+	return FileMisc::GetAppResourceFolder(_T("Resources\\Markdown-Styles"));
+}
+
 CString CTDLMarkdownPreviewCtrl::GetDefaultStyleFile()
 {
-	return _T("Resources\\Markdown-Styles\\Default.css");
+	CString sPath;
+	FileMisc::MakePath(sPath, NULL, _T("Resources\\Markdown-Styles"), _T("Default"), _T("css"));
+	return sPath;
+}
+
+int CTDLMarkdownPreviewCtrl::GetStyleFiles(CStringArray& aStyleFiles)
+{
+	aStyleFiles.RemoveAll();
+
+	CStringArray aFullPaths;
+	FileMisc::FindFiles(GetStyleFolder(), aFullPaths, FALSE, _T("*.css"));
+
+	for (int nFile = 0; nFile < aFullPaths.GetSize(); nFile++)
+	{
+		CString sFileName(FileMisc::GetFileNameFromPath(aFullPaths[nFile], TRUE));
+		CString sStyleFile;
+		FileMisc::MakePath(sStyleFile, NULL, _T("Resources\\Markdown-Styles"), sFileName, NULL);
+
+		aStyleFiles.Add(sStyleFile);
+	}
+
+	Misc::SortArray(aStyleFiles);
+	return aStyleFiles.GetSize();
+}
+
+CString CTDLMarkdownPreviewCtrl::GetStyleDisplayName(LPCTSTR szStyleFile)
+{
+	return FileMisc::GetFileNameFromPath(szStyleFile, FALSE);
+}
+
+CString CTDLMarkdownPreviewCtrl::GetStyleFileKey(LPCTSTR szStyleFile)
+{
+	if (Misc::IsEmpty(szStyleFile))
+		return _T("");
+
+	const CString sStyleFolder(GetStyleFolder());
+	const CString sAppFolder(FileMisc::GetAppFolder());
+
+	CString sFullPath(FileMisc::GetFullPath(szStyleFile, sAppFolder));
+
+	if (!FileMisc::IsPathInFolder(sFullPath, sStyleFolder))
+	{
+		CString sAltPath(FileMisc::GetFullPath(szStyleFile, sStyleFolder));
+
+		if (!FileMisc::IsPathInFolder(sAltPath, sStyleFolder))
+			return _T("");
+
+		sFullPath = sAltPath;
+	}
+
+	CString sFileName(FileMisc::GetFileNameFromPath(sFullPath, TRUE));
+	CString sKey;
+	FileMisc::MakePath(sKey, NULL, _T("Resources\\Markdown-Styles"), sFileName, NULL);
+
+	return sKey;
+}
+
+CString CTDLMarkdownPreviewCtrl::GetCurrentStyleFile()
+{
+	if (s_sCurrentStyleFile.IsEmpty())
+		s_sCurrentStyleFile = GetDefaultStyleFile();
+
+	return s_sCurrentStyleFile;
+}
+
+void CTDLMarkdownPreviewCtrl::SetCurrentStyleFile(LPCTSTR szStyleFile)
+{
+	CString sKey(GetStyleFileKey(szStyleFile));
+
+	if (sKey.IsEmpty())
+		sKey = GetDefaultStyleFile();
+
+	s_sCurrentStyleFile = sKey;
 }
 
 BOOL CTDLMarkdownPreviewCtrl::LoadStyleFile(LPCTSTR szPath, CString& sCss, CString& sError)
@@ -122,7 +201,13 @@ BOOL CTDLMarkdownPreviewCtrl::LoadStyleFile(LPCTSTR szPath, CString& sCss, CStri
 	sCss.Empty();
 	sError.Empty();
 
-	CString sFullPath = FileMisc::GetFullPath(szPath, FileMisc::GetAppFolder());
+	CString sStyleKey(GetStyleFileKey(szPath));
+	CString sFullPath;
+
+	if (!sStyleKey.IsEmpty())
+		sFullPath = FileMisc::GetFullPath(sStyleKey, FileMisc::GetAppFolder());
+	else
+		sFullPath = FileMisc::GetFullPath(szPath, FileMisc::GetAppFolder());
 
 	if (!FileMisc::FileExists(sFullPath))
 	{
@@ -147,6 +232,7 @@ BOOL CTDLMarkdownPreviewCtrl::ReloadStyleFile(LPCTSTR szPath, CString& sError)
 		return FALSE;
 
 	SetCustomCss(sCss);
+	SetCurrentStyleFile(szPath);
 
 	POSITION pos = GetLivePreviews().GetHeadPosition();
 
@@ -165,6 +251,11 @@ void CTDLMarkdownPreviewCtrl::OnCssReloaded()
 {
 	if (m_bDocReady)
 		WriteHtmlToDocument();
+
+	HWND hParent = ::GetParent(GetSafeHwnd());
+
+	if (hParent)
+		::PostMessage(hParent, WM_SIMPLETEXT_STYLECHANGE, 0, 0);
 }
 
 void CTDLMarkdownPreviewCtrl::SetUITheme(const CUIThemeFile& theme)

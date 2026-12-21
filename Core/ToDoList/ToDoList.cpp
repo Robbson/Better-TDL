@@ -1795,6 +1795,7 @@ void CToDoListApp::OnToolsReloadMarkdownStyle()
 {
 	CPreferences prefs;
 	CString sStyleFile = prefs.GetProfileString(PREFSKEY, _T("MarkdownStyleFile"), _T(""));
+	sStyleFile = CTDLMarkdownPreviewCtrl::GetStyleFileKey(sStyleFile);
 
 	if (sStyleFile.IsEmpty())
 		sStyleFile = CTDLMarkdownPreviewCtrl::GetDefaultStyleFile();

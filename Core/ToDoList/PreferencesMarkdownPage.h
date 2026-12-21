@@ -6,21 +6,7 @@
 #endif // _MSC_VER > 1000
 
 #include "..\shared\preferencesbase.h"
-#include "..\shared\FileEdit.h"
-
-/////////////////////////////////////////////////////////////////////////////
-
-const UINT ID_RELOADSTYLESHEETBTN = 0xffe0;
-
-class CMarkdownStylesheetEdit : public CFileEdit
-{
-public:
-	CMarkdownStylesheetEdit();
-	virtual ~CMarkdownStylesheetEdit();
-
-protected:
-	virtual void OnBtnClick(UINT nID);
-};
+#include "TDLMarkdownStyleComboBox.h"
 
 /////////////////////////////////////////////////////////////////////////////
 
@@ -36,14 +22,12 @@ public:
 
 protected:
 	CString m_sStyleFile;
-	CMarkdownStylesheetEdit m_eStyleFile;
-	BOOL m_bSettingText;
+	CTDLMarkdownStyleComboBox m_cbStyle;
 
 protected:
 	virtual void DoDataExchange(CDataExchange* pDX);
 	virtual void OnFirstShow();
 
-	afx_msg void OnChangeStyleFile();
 	DECLARE_MESSAGE_MAP()
 };
 

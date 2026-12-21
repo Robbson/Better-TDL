@@ -13,6 +13,7 @@
 #include <mshtmhst.h>
 
 const UINT WM_SIMPLETEXT_PREVIEWREADY = (WM_USER + 6);
+const UINT WM_SIMPLETEXT_STYLECHANGE = (WM_USER + 7);
 
 class CTDLMarkdownPreviewCtrl : public CWebBrowserCtrl, public IDocHostUIHandler
 {
@@ -42,7 +43,13 @@ public:
 	static void SetCustomCss(const CString& sCss);
 	static CString GetCustomCss();
 	static CString GetDefaultCss(const LOGFONT* pLogFont = NULL, int nLineHeight = 0);
+	static CString GetStyleFolder();
 	static CString GetDefaultStyleFile();
+	static int GetStyleFiles(CStringArray& aStyleFiles);
+	static CString GetStyleDisplayName(LPCTSTR szStyleFile);
+	static CString GetStyleFileKey(LPCTSTR szStyleFile);
+	static CString GetCurrentStyleFile();
+	static void SetCurrentStyleFile(LPCTSTR szStyleFile);
 	static BOOL LoadStyleFile(LPCTSTR szPath, CString& sCss, CString& sError);
 	static BOOL ReloadStyleFile(LPCTSTR szPath, CString& sError);
 

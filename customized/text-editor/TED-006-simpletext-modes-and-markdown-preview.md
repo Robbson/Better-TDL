@@ -633,6 +633,32 @@ Behaviour details:
   needs focus to activate and complete its initial `about:blank` navigation; without
   it the preview stayed hidden behind the editor.
 
+### 6f. Stylesheet selection via scanned comboboxes (2026-12-21)
+
+- The Markdown stylesheet preference (`Preferences\MarkdownStyleFile`) is now selected from a
+  combobox instead of a free-form path edit/browse/reload control. `CTDLMarkdownPreviewCtrl`
+  scans `Resources\Markdown-Styles\*.css` (`GetStyleFiles`, `GetStyleFileKey`,
+  `GetStyleDisplayName`) and stores the selected file relative to the application folder
+  (`Resources\Markdown-Styles\<name>.css`). Legacy paths outside that folder fall back to
+  `Default.css`; bare filenames are resolved against the styles folder.
+- The preferences page **User Interface > General > Markdown** uses the new
+  `CTDLMarkdownStyleComboBox`; its list is built only when the page is first shown (i.e. when
+  the preferences dialog is opened), matching the theme combobox. The old
+  `CMarkdownStylesheetEdit` browse/reload edit was removed; **Tools > Reload Markdown Style**
+  remains for reloading the selected stylesheet after external edits.
+- The Simple Text pane toolbar embeds the same `CTDLMarkdownStyleComboBox` after the Markdown
+  mode separator (a separator placeholder inserted only while Markdown preview is active).
+  A single separator always splits the mode buttons from their options: in Plain Text it is
+  followed by **Word Wrap** and **Show All Characters**; in Markdown preview those
+  editor-only items are removed from the toolbar and reinserted in Plain Text mode, so they
+  vanish rather than appearing disabled, and the separator is followed by the style
+  combobox. Changing the combobox writes `Preferences\MarkdownStyleFile`, saves INI
+  preferences and reloads the CSS in all live previews. Other panes' combos are synchronised
+  via `WM_SIMPLETEXT_STYLECHANGE`; the toolbar list is built once when the toolbar is created
+  and is not rescanned on task selection.
+- `CTDLMarkdownPreviewCtrl::GetCurrentStyleFile`/`SetCurrentStyleFile` track the active
+  stylesheet for toolbar selection without re-reading the preference or rescanning the folder.
+
 ### 7. Phased plan status
 
 | Phase | Status | Notes |

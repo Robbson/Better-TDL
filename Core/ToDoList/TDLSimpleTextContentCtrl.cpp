@@ -798,9 +798,12 @@ void CTDLSimpleTextContentCtrl::LoadPreferences(const IPreferences* pPrefs, LPCW
 	SetTabIndentWithSpaces(pPrefs->GetProfileInt(_T("Preferences"), _T("InsertSpacesForCommentsIndent"), TRUE));
 
 	CString sStyleFile = pPrefs->GetProfileString(_T("Preferences"), _T("MarkdownStyleFile"), _T(""));
+	sStyleFile = CTDLMarkdownPreviewCtrl::GetStyleFileKey(sStyleFile);
 
 	if (sStyleFile.IsEmpty())
 		sStyleFile = CTDLMarkdownPreviewCtrl::GetDefaultStyleFile();
+
+	CTDLMarkdownPreviewCtrl::SetCurrentStyleFile(sStyleFile);
 
 	CString sCss, sError;
 

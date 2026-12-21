@@ -18,6 +18,7 @@
 
 #include "TDLToolbar.h"
 #include "TDLMarkdownPreviewCtrl.h"
+#include "TDLMarkdownStyleComboBox.h"
 
 /////////////////////////////////////////////////////////////////////////////
 // PreferencesTaskDefPage.h : header file
@@ -98,10 +99,16 @@ protected:
 	CContentTypeComboBox m_cbCommentsFmt;
 	CContentCtrl m_ctrlComments;
 	CTDLMarkdownPreviewCtrl m_preview;
+	CTDLMarkdownStyleComboBox m_cbMarkdownStyle;
 	CUIThemeFile m_theme;
 	CBrush m_brBack;
 	HFONT m_hContentFont;
 	CTDLToolbar m_toolbar;
+	int m_nStyleComboItem;
+	int m_nOptionsSepItem;
+	BOOL m_bEditorToolsVisible;
+	TBBUTTON m_tbbWordWrap;
+	TBBUTTON m_tbbShowAllChars;
 
 	CToolbarHelper m_tbHelper;
 	CWndPromptManager m_mgrPrompts;
@@ -142,11 +149,13 @@ protected:
 
 	afx_msg void OnSimpleTextModeCmd(UINT nID);
 	afx_msg void OnUpdateSimpleTextMode(CCmdUI* pCmdUI);
+	afx_msg void OnSelchangeMarkdownStyle();
 	afx_msg void OnCommentsWordWrap();
 	afx_msg void OnCommentsShowAllChars();
 	afx_msg void OnUpdateCommentsWordWrap(CCmdUI* pCmdUI);
 	afx_msg void OnUpdateCommentsShowAllChars(CCmdUI* pCmdUI);
 	afx_msg LRESULT OnSimpleTextStateChange(WPARAM wParam, LPARAM lParam);
+	afx_msg LRESULT OnSimpleTextStyleChange(WPARAM wParam, LPARAM lParam);
 	afx_msg LRESULT OnPreviewReady(WPARAM wParam, LPARAM lParam);
 
 	afx_msg LRESULT OnCommentsChange(WPARAM wParam, LPARAM lParam);
@@ -173,6 +182,11 @@ protected:
 	void InitSimpleTextToolbar();
 	void RecreateSimpleTextToolbar();
 	void UpdateSimpleTextToolbar();
+	void UpdateMarkdownStyleCombo(BOOL bShow);
+	void UpdateSimpleTextToolbarItems(BOOL bShowEditorTools);
+	void LayoutMarkdownStyleCombo();
+	void SyncMarkdownStyleCombo();
+	void SetMarkdownStyleFile(LPCTSTR szStyleFile);
 	void SetSimpleTextMode(int nMode);
 	void UpdateSimpleTextMode(BOOL bFocusActive = FALSE);
 	BOOL IsPreviewActive() const { return m_bPreviewActive; }

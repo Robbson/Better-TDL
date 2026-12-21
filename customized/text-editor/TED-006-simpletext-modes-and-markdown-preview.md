@@ -474,7 +474,11 @@ Behaviour details:
   `CTDLSimpleTextContentCtrl::GetBulletPrefixes()`; a line-leading configured prefix
   (optionally indented) is normalised to a Markdown `-` list item before Markdig
   parses it, while fenced code blocks are left untouched. This makes `-> item` and
-  `=> item` render like `- item` (including nested items).
+  `=> item` render as list items (including nested items). The original bullet marker
+  is emitted on each `<li>` as `data-bullet` (from the source line), allowing the CSS
+  to display `->`, `=>` or `-` instead of a disc/hollow bullet; `Editor.css` uses
+  `li[data-bullet]:before { content: attr(data-bullet) " "; }` to match the basic
+  editor's literal prefixes.
 - Preview is rendered by `CTDLMarkdownPreviewCtrl : CWebBrowserCtrl` (legacy
   IE/MSHTML/Trident `.NET` control from `Core/Shared/WebBrowserCtrl`). It uses the
   in-memory DOM (`IHTMLDocument2::write` after an `about:blank` navigation), so **no

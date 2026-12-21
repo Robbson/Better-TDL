@@ -70,6 +70,7 @@ protected:
 	void ResizePaneWindows();
 	BOOL PaneHasTaskView(CWnd* pPane) const;
 	BOOL PaneHasRichEdit(CWnd* pPane) const;
+	BOOL PaneHasBrowser(CWnd* pPane) const;
 	void DoubleBufferPanes();
 	int HitTestBar(CPoint ptClient) const;
 	int GetBarThickness(int nBar) const;

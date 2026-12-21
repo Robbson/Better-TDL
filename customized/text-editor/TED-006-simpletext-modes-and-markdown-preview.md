@@ -601,6 +601,21 @@ Behaviour details:
   Select All, Zoom In, Zoom Out and Reset Zoom (100%); a disabled `Zoom: N%` row shows
   the current level. The reset item is disabled at 100%.
 
+### 6e. Splitter-drag flicker fix (2026-12-21)
+
+- `CSimpleSplitter::DoubleBufferPanes()` (PERF-002) renders panes containing a task
+  view or `RICHEDIT50W` through `WM_PRINT` and blits the result over the pane during a
+  drag. In Markdown mode the comments pane still contains the hidden plain-text
+  RichEdit, so the pane was double-buffered; the legacy IE/MSHTML preview does not
+  render through `WM_PRINT`, so the blit overwrote it with the buffer's white fill.
+  Because the direct `BitBlt` bypasses invalidation, the preview stayed white until
+  mouse hover invalidated parts of it (content then appeared piecemeal).
+- `PaneHasRichEdit()` now ignores hidden RichEdits, and `DoubleBufferPanes()` skips any
+  pane containing a visible browser/ActiveX child (`Shell Embedding`,
+  `Shell DocObject View`, `Internet Explorer_Server`). The comments pane uses the normal
+  paint path while the Markdown preview is visible; the task view and plain-text
+  comments keep drag-time double buffering.
+
 ### 7. Phased plan status
 
 | Phase | Status | Notes |

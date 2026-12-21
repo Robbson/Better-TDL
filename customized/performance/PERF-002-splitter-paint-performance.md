@@ -244,6 +244,13 @@ The default synthetic fixture with the grid editor now passes fully (`0 / 0`,
   unchanged (~3 s for 40 steps), so the extra offscreen render is not a material
   drag slowdown. The bitmaps are created and destroyed per move; if that shows up
   as GDI churn, cache one bitmap per pane keyed by size.
+- Panes containing a visible browser/ActiveX child (`Shell Embedding`,
+  `Shell DocObject View`, `Internet Explorer_Server` — for example the Markdown
+  preview in the comments pane) are excluded from drag-time double buffering because
+  `WM_PRINT` does not render them and the blit would overwrite them with the buffer
+  fill. `PaneHasRichEdit()` also only counts visible RichEdit controls, so the hidden
+  plain-text editor does not cause the preview pane to be buffered
+  ([TED-006](../text-editor/TED-006-simpletext-modes-and-markdown-preview.md) §6e).
 
 ## Test notes
 

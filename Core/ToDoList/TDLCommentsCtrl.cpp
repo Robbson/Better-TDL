@@ -594,6 +594,8 @@ BOOL CTDLCommentsCtrl::SetContent(const CString& sTextContent, const CBinaryData
 
 		if (IsPreviewActive())
 			RefreshPreview();
+
+		m_preview.ResetZoom();
 	}
 
 	return bSet;
@@ -615,6 +617,8 @@ void CTDLCommentsCtrl::ClearContent()
 
 	if (IsPreviewActive())
 		RefreshPreview();
+
+	m_preview.ResetZoom();
 }
 
 BOOL CTDLCommentsCtrl::IsSimpleTextContent() const

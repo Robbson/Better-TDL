@@ -4,8 +4,11 @@
 #include "stdafx.h"
 #include "TDLMarkdownPreviewCtrl.h"
 #include "TDCMsg.h"
+#include "TDCEnum.h"
 #include "ToDoItem.h"
+#include "resource.h"
 
+#include "..\Shared\EnMenu.h"
 #include "..\Shared\FileMisc.h"
 #include "..\Shared\WebMisc.h"
 
@@ -58,7 +61,9 @@ CTDLMarkdownPreviewCtrl::CTDLMarkdownPreviewCtrl()
 	m_bHasFont(FALSE),
 	m_bDocReady(FALSE),
 	m_bNavigatingBlank(FALSE),
-	m_bHasPendingFragment(FALSE)
+	m_bHasPendingFragment(FALSE),
+	m_nZoom(DEFAULT_ZOOM),
+	m_nPendingZoom(DEFAULT_ZOOM)
 {
 	ZeroMemory(&m_lfFont, sizeof(m_lfFont));
 	GetLivePreviews().AddTail(this);
@@ -196,6 +201,105 @@ void CTDLMarkdownPreviewCtrl::Clear()
 {
 	m_sPendingFragment.Empty();
 	SetHtml(_T(""));
+}
+
+int CTDLMarkdownPreviewCtrl::GetZoom()
+{
+	if (!GetSafeHwnd() || !m_bDocReady)
+		return m_nZoom;
+
+	VARIANT varOut;
+	VariantInit(&varOut);
+
+	try
+	{
+		ExecWB(OLECMDID_OPTICAL_ZOOM, OLECMDEXECOPT_DONTPROMPTUSER, NULL, &varOut);
+
+		if ((V_VT(&varOut) == VT_I4) && (V_I4(&varOut) > 0))
+			m_nZoom = V_I4(&varOut);
+	}
+	catch (CException* e)
+	{
+		e->Delete();
+	}
+
+	VariantClear(&varOut);
+
+	return m_nZoom;
+}
+
+BOOL CTDLMarkdownPreviewCtrl::SetZoom(int nZoom)
+{
+	nZoom = max(10, min(1000, nZoom));
+
+	if (!GetSafeHwnd())
+	{
+		m_nZoom = nZoom;
+		return FALSE;
+	}
+
+	if (!m_bDocReady)
+	{
+		m_nZoom = nZoom;
+		m_nPendingZoom = nZoom;
+		return TRUE;
+	}
+
+	VARIANT varIn;
+	VariantInit(&varIn);
+	V_VT(&varIn) = VT_I4;
+	V_I4(&varIn) = nZoom;
+
+	BOOL bOK = FALSE;
+
+	try
+	{
+		ExecWB(OLECMDID_OPTICAL_ZOOM, OLECMDEXECOPT_DONTPROMPTUSER, &varIn, NULL);
+		bOK = TRUE;
+	}
+	catch (CException* e)
+	{
+		e->Delete();
+	}
+
+	VariantClear(&varIn);
+
+	if (bOK)
+		m_nZoom = nZoom;
+
+	return bOK;
+}
+
+BOOL CTDLMarkdownPreviewCtrl::ResetZoom()
+{
+	return SetZoom(DEFAULT_ZOOM);
+}
+
+BOOL CTDLMarkdownPreviewCtrl::ZoomIn()
+{
+	return SetZoom(GetZoom() + ZOOM_STEP);
+}
+
+BOOL CTDLMarkdownPreviewCtrl::ZoomOut()
+{
+	return SetZoom(GetZoom() - ZOOM_STEP);
+}
+
+BOOL CTDLMarkdownPreviewCtrl::ExecCommand(long nCmdID)
+{
+	if (!GetSafeHwnd() || !m_bDocReady)
+		return FALSE;
+
+	try
+	{
+		ExecWB(nCmdID, OLECMDEXECOPT_DONTPROMPTUSER, NULL, NULL);
+		return TRUE;
+	}
+	catch (CException* e)
+	{
+		e->Delete();
+		return FALSE;
+	}
 }
 
 void CTDLMarkdownPreviewCtrl::EnsureBlankDocument()
@@ -466,6 +570,13 @@ void CTDLMarkdownPreviewCtrl::OnDocumentComplete(LPDISPATCH pDisp, VARIANT* pUrl
 		m_bHasPendingFragment = FALSE;
 		WriteHtmlToDocument();
 	}
+
+	if (m_nPendingZoom > 0)
+	{
+		const int nZoom = m_nPendingZoom;
+		m_nPendingZoom = 0;
+		SetZoom(nZoom);
+	}
 }
 
 void CTDLMarkdownPreviewCtrl::ApplyHostUIHandler(IHTMLDocument2* pDoc)
@@ -512,10 +623,61 @@ STDMETHODIMP_(ULONG) CTDLMarkdownPreviewCtrl::Release()
 	return 1;
 }
 
-STDMETHODIMP CTDLMarkdownPreviewCtrl::ShowContextMenu(DWORD /*dwID*/, POINT* /*ppt*/,
+STDMETHODIMP CTDLMarkdownPreviewCtrl::ShowContextMenu(DWORD /*dwID*/, POINT* ppt,
 													  IUnknown* /*pcmdtReserved*/, IDispatch* /*pdispReserved*/)
 {
-	return S_FALSE;
+	if (!GetSafeHwnd() || !ppt)
+		return S_FALSE;
+
+	CEnMenu menu;
+
+	if (!menu.LoadMenu(IDR_MISC, GetSafeHwnd(), TRUE))
+		return S_FALSE;
+
+	CMenu* pPopup = menu.GetSubMenu(MM_MARKDOWNPREVIEW);
+
+	if (!pPopup)
+		return S_FALSE;
+
+	const int nZoom = GetZoom();
+
+	CEnString sZoomFormat(IDS_MARKDOWNPREVIEW_ZOOM);
+	CString sZoom;
+	sZoom.Format(sZoomFormat, nZoom);
+
+	pPopup->InsertMenu(0, MF_BYPOSITION | MF_STRING | MF_GRAYED, 0, sZoom);
+	pPopup->InsertMenu(1, MF_BYPOSITION | MF_SEPARATOR, 0, static_cast<LPCTSTR>(NULL));
+	pPopup->EnableMenuItem(ID_COMMENTS_ZOOMRESET, MF_BYCOMMAND |
+						   ((nZoom == DEFAULT_ZOOM) ? MF_GRAYED : MF_ENABLED));
+
+	const UINT nCmdID = (UINT)::TrackPopupMenu(*pPopup,
+											   (TPM_RETURNCMD | TPM_LEFTALIGN | TPM_LEFTBUTTON),
+											   ppt->x, ppt->y, 0, GetSafeHwnd(), NULL);
+
+	switch (nCmdID)
+	{
+	case ID_COMMENTS_COPY:
+		ExecCommand(OLECMDID_COPY);
+		break;
+
+	case ID_COMMENTS_SELECTALL:
+		ExecCommand(OLECMDID_SELECTALL);
+		break;
+
+	case ID_COMMENTS_ZOOMIN:
+		ZoomIn();
+		break;
+
+	case ID_COMMENTS_ZOOMOUT:
+		ZoomOut();
+		break;
+
+	case ID_COMMENTS_ZOOMRESET:
+		ResetZoom();
+		break;
+	}
+
+	return S_OK;
 }
 
 STDMETHODIMP CTDLMarkdownPreviewCtrl::GetHostInfo(DOCHOSTUIINFO* pInfo)

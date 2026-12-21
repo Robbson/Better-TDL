@@ -1260,6 +1260,9 @@
 #define ID_COMMENTS_MODE_PLAINTEXT      34167
 #define ID_COMMENTS_MODE_READMODE       34168
 #define ID_COMMENTS_MODE_MARKDOWN       34169
+#define ID_COMMENTS_ZOOMIN              34170
+#define ID_COMMENTS_ZOOMOUT             34171
+#define ID_COMMENTS_ZOOMRESET           34172
 #define ID_COMMENTS_LAST                34175
 #define ID_HELP_COMMANDLINE             34180
 #define ID_HELP_DONATE                  34181
@@ -2938,6 +2941,7 @@
 #define IDS_TABTIP_DUEEARLIEST          51965
 #define IDS_TABTIP_DUENOTLOADED         51966
 #define IDS_PREF_UIMARKDOWN             51967
+#define IDS_MARKDOWNPREVIEW_ZOOM        51968
 
 // Next default values for new objects
 // 

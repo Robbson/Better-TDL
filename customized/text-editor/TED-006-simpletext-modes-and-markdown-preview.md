@@ -582,6 +582,21 @@ Behaviour details:
   `CTDLMarkdownPreviewCtrl::ReloadStyleFile`, updating all live previews immediately;
   missing/unreadable files show a warning message box.
 
+### 6d. Preview zoom reset, context menu and zoom level (2026-12-21)
+
+- The legacy WebBrowser preview's optical zoom is controlled through
+  `IWebBrowser2::ExecWB`/`OLECMDID_OPTICAL_ZOOM` (`CTDLMarkdownPreviewCtrl::GetZoom`,
+  `SetZoom`, `ResetZoom`, `ZoomIn`, `ZoomOut`). Zoom is clamped to 10-1000% and queried
+  synchronously; commands are ignored until the about:blank document is ready and the
+  initial/pending zoom (100%) is applied on `DocumentComplete`.
+- Switching tasks resets the preview zoom to 100% (`CTDLCommentsCtrl::SetContent` and
+  `ClearContent`), matching the plain-text RichEdit editor's reset when its content is
+  replaced. Mode toggles and CSS reloads keep the current zoom.
+- The preview context menu is now host-owned (`IDocHostUIHandler::ShowContextMenu`
+  returns `S_OK` and uses an `IDR_MISC` submenu `MM_MARKDOWNPREVIEW`) with Copy,
+  Select All, Zoom In, Zoom Out and Reset Zoom (100%); a disabled `Zoom: N%` row shows
+  the current level. The reset item is disabled at 100%.
+
 ### 7. Phased plan status
 
 | Phase | Status | Notes |

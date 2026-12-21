@@ -18,6 +18,8 @@ class CTDLMarkdownPreviewCtrl : public CWebBrowserCtrl, public IDocHostUIHandler
 
 public:
 	static const UINT IDC_PREVIEW = 1004;
+	static const int DEFAULT_ZOOM = 100;
+	static const int ZOOM_STEP = 10;
 
 	CTDLMarkdownPreviewCtrl();
 	virtual ~CTDLMarkdownPreviewCtrl();
@@ -27,6 +29,12 @@ public:
 	void SetContentFont(HFONT hFont);
 	BOOL SetHtml(const CString& sHtmlFragment);
 	void Clear();
+
+	int GetZoom();
+	BOOL SetZoom(int nZoom);
+	BOOL ResetZoom();
+	BOOL ZoomIn();
+	BOOL ZoomOut();
 
 	static void SetCustomCss(const CString& sCss);
 	static CString GetCustomCss();
@@ -65,6 +73,8 @@ protected:
 	BOOL m_bNavigatingBlank;
 	BOOL m_bHasPendingFragment;
 	CString m_sPendingFragment;
+	int m_nZoom;
+	int m_nPendingZoom;
 
 protected:
 	void OpenLink(const CString& sUrl) const;
@@ -74,6 +84,7 @@ protected:
 	CString BuildCss() const;
 	CString BuildHtmlDocument(const CString& sHtmlFragment) const;
 	void EnsureBlankDocument();
+	BOOL ExecCommand(long nCmdID);
 
 protected:
 	afx_msg void OnDestroy();

@@ -3503,6 +3503,15 @@ BEGIN
         MENUITEM "Paste Attribute Value",       ID_ATTRIBCTRL_PASTEATTRIBVALUES
         MENUITEM "Clear Attribute Value",       ID_ATTRIBCTRL_CLEARATTRIBVALUES
     END
+    POPUP "MarkdownPreview"
+    BEGIN
+        MENUITEM "&Copy\tCtrl+C",               ID_COMMENTS_COPY
+        MENUITEM "Select &All\tCtrl+A",         ID_COMMENTS_SELECTALL
+        MENUITEM SEPARATOR
+        MENUITEM "Zoom &In",                    ID_COMMENTS_ZOOMIN
+        MENUITEM "Zoom &Out",                   ID_COMMENTS_ZOOMOUT
+        MENUITEM "&Reset Zoom (100%)",          ID_COMMENTS_ZOOMRESET
+    END
 END
 
 IDR_TREEDRAGDROP MENU
@@ -4332,6 +4341,7 @@ BEGIN
     IDS_FIND_SELECTALL      "Select &All"
     IDS_SPLITTER_TIP_AUTOFIT "Drag to set a fixed width\nDouble-click to auto-fit"
     IDS_SPLITTER_TIP_FIXED  "Width is fixed\nDouble-click to auto-fit"
+    IDS_MARKDOWNPREVIEW_ZOOM "Zoom: %d%%"
 END
 
 STRINGTABLE

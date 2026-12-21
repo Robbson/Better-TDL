@@ -615,6 +615,14 @@ Behaviour details:
   `Shell DocObject View`, `Internet Explorer_Server`). The comments pane uses the normal
   paint path while the Markdown preview is visible; the task view and plain-text
   comments keep drag-time double buffering.
+- Text -> Markdown mode switches no longer expose the pane/theme background: the
+  preview is refreshed (Markdig conversion + `document.write`) while still hidden, then
+  shown and synchronously redrawn before the RichEdit is hidden. On the first switch the
+  browser must be visible to complete its initial `about:blank` navigation, so the
+  preview is shown *behind* the editor until `DocumentComplete` (posted
+  `WM_SIMPLETEXT_PREVIEWREADY`); only then is it brought to the front, repainted and
+  the editor hidden. Pending focus moves to the preview only if the editor still had
+  focus.
 
 ### 7. Phased plan status
 

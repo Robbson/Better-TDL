@@ -112,6 +112,8 @@ protected:
 	BOOL m_bShowLabel, m_bShowToolbar, m_bShowFormatCombo;
 	int m_nSimpleTextMode;
 	BOOL m_bPreviewActive;
+	BOOL m_bPendingPreviewShow;
+	BOOL m_bPendingPreviewFocus;
 
 	CONTENTFORMAT m_cfLastCustom;
 	CBinaryData m_LastCustomComments;
@@ -145,6 +147,7 @@ protected:
 	afx_msg void OnUpdateCommentsWordWrap(CCmdUI* pCmdUI);
 	afx_msg void OnUpdateCommentsShowAllChars(CCmdUI* pCmdUI);
 	afx_msg LRESULT OnSimpleTextStateChange(WPARAM wParam, LPARAM lParam);
+	afx_msg LRESULT OnPreviewReady(WPARAM wParam, LPARAM lParam);
 
 	afx_msg LRESULT OnCommentsChange(WPARAM wParam, LPARAM lParam);
 	afx_msg LRESULT OnCommentsDoHelp(WPARAM wParam, LPARAM lParam);
@@ -176,6 +179,7 @@ protected:
 	BOOL IsMarkdownBridgeAvailable() const;
 	BOOL EnsurePreviewCtrl();
 	void RefreshPreview();
+	void ShowPreviewBeforeHidingEditor();
 	BOOL ConvertMarkdownToHtml(const CString& sMarkdown, CString& sHtml) const;
 	CString GetBulletPrefixesText() const;
 };

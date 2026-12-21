@@ -577,6 +577,11 @@ void CTDLMarkdownPreviewCtrl::OnDocumentComplete(LPDISPATCH pDisp, VARIANT* pUrl
 		m_nPendingZoom = 0;
 		SetZoom(nZoom);
 	}
+
+	HWND hParent = ::GetParent(GetSafeHwnd());
+
+	if (hParent)
+		::PostMessage(hParent, WM_SIMPLETEXT_PREVIEWREADY, 0, 0);
 }
 
 void CTDLMarkdownPreviewCtrl::ApplyHostUIHandler(IHTMLDocument2* pDoc)

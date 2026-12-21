@@ -55,6 +55,8 @@ CTDLCommentsCtrl::CTDLCommentsCtrl(BOOL bShowLabel, BOOL bShowToolbar, int nComb
 	m_bShowFormatCombo(bShowFormatCombo),
 	m_nSimpleTextMode(SIMPLETEXT_MODE_PLAINTEXT),
 	m_bPreviewActive(FALSE),
+	m_bPendingPreviewShow(FALSE),
+	m_bPendingPreviewFocus(FALSE),
 	m_bUpdatingFormat(FALSE)
 {
 	int nComboOffsetDLU = 0;
@@ -96,6 +98,7 @@ BEGIN_MESSAGE_MAP(CTDLCommentsCtrl, CRuntimeDlg)
 	ON_UPDATE_COMMAND_UI(ID_COMMENTS_WORDWRAP, OnUpdateCommentsWordWrap)
 	ON_UPDATE_COMMAND_UI(ID_COMMENTS_SHOWALLCHARS, OnUpdateCommentsShowAllChars)
 	ON_MESSAGE(WM_SIMPLETEXT_STATECHANGE, OnSimpleTextStateChange)
+	ON_MESSAGE(WM_SIMPLETEXT_PREVIEWREADY, OnPreviewReady)
 	ON_REGISTERED_MESSAGE(WM_ICC_CONTENTCHANGE, OnCommentsChange)
 	ON_REGISTERED_MESSAGE(WM_ICC_KILLFOCUS, OnCommentsKillFocus)
 	ON_REGISTERED_MESSAGE(WM_ICC_WANTSPELLCHECK, OnCommentsWantSpellCheck)
@@ -1148,6 +1151,24 @@ void CTDLCommentsCtrl::SetSimpleTextMode(int nMode)
 	UpdateSimpleTextMode(TRUE);
 }
 
+void CTDLCommentsCtrl::ShowPreviewBeforeHidingEditor()
+{
+	HWND hPreview = m_preview.GetSafeHwnd();
+	HWND hEditor = m_ctrlComments.GetSafeHwnd();
+
+	if (hPreview)
+	{
+		::SetWindowPos(hPreview, HWND_TOP, 0, 0, 0, 0,
+					   (SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE));
+		::ShowWindow(hPreview, SW_SHOW);
+		::RedrawWindow(hPreview, NULL, NULL,
+					   (RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN | RDW_UPDATENOW));
+	}
+
+	if (hEditor)
+		::ShowWindow(hEditor, SW_HIDE);
+}
+
 void CTDLCommentsCtrl::UpdateSimpleTextMode(BOOL bFocusActive)
 {
 	if (!GetSafeHwnd())
@@ -1159,36 +1180,80 @@ void CTDLCommentsCtrl::UpdateSimpleTextMode(BOOL bFocusActive)
 	if (bMarkdown && !EnsurePreviewCtrl())
 		bMarkdown = FALSE;
 
-	if (m_ctrlComments.GetSafeHwnd())
-		::ShowWindow(m_ctrlComments.GetSafeHwnd(), (bMarkdown ? SW_HIDE : SW_SHOW));
-
-	if (m_preview.GetSafeHwnd())
-	{
-		HWND hPreview = m_preview.GetSafeHwnd();
-
-		if (bMarkdown)
-		{
-			m_preview.SetUITheme(m_theme);
-			m_preview.SetContentFont(m_hContentFont);
-			::ShowWindow(hPreview, SW_SHOW);
-			RefreshPreview();
-		}
-		else
-		{
-			::ShowWindow(hPreview, SW_HIDE);
-		}
-	}
+	HWND hEditor = m_ctrlComments.GetSafeHwnd();
+	HWND hPreview = m_preview.GetSafeHwnd();
 
 	m_bPreviewActive = bMarkdown;
 
-	UpdateSimpleTextToolbar();
-	LayoutComments();
+	if (bMarkdown)
+	{
+		if (hPreview)
+		{
+			m_preview.SetUITheme(m_theme);
+			m_preview.SetContentFont(m_hContentFont);
+		}
+
+		UpdateSimpleTextToolbar();
+		LayoutComments();
+
+		// The browser only completes its initial about:blank navigation while
+		// visible, so expose it behind the editor until it is ready to paint
+		if (hPreview && !m_preview.IsDocumentReady())
+		{
+			if (hEditor)
+			{
+				::SetWindowPos(hEditor, HWND_TOP, 0, 0, 0, 0,
+							   (SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE));
+			}
+
+			::ShowWindow(hPreview, SW_SHOW);
+		}
+
+		BOOL bShowPreview = FALSE;
+
+		if (hPreview)
+		{
+			RefreshPreview();
+			bShowPreview = m_preview.IsDocumentReady();
+		}
+
+		if (bShowPreview)
+		{
+			m_bPendingPreviewShow = FALSE;
+			m_bPendingPreviewFocus = FALSE;
+			ShowPreviewBeforeHidingEditor();
+		}
+		else
+		{
+			m_bPendingPreviewShow = TRUE;
+			m_bPendingPreviewFocus = (bFocusActive && hPreview);
+
+			if (bFocusActive && hEditor)
+				m_ctrlComments.SetFocus();
+
+			return;
+		}
+	}
+	else
+	{
+		m_bPendingPreviewShow = FALSE;
+		m_bPendingPreviewFocus = FALSE;
+
+		if (hEditor)
+			::ShowWindow(hEditor, SW_SHOW);
+
+		if (hPreview)
+			::ShowWindow(hPreview, SW_HIDE);
+
+		UpdateSimpleTextToolbar();
+		LayoutComments();
+	}
 
 	if (bFocusActive)
 	{
-		if (bMarkdown && m_preview.GetSafeHwnd())
+		if (bMarkdown && hPreview)
 			m_preview.SetFocus();
-		else if (m_ctrlComments.GetSafeHwnd())
+		else if (hEditor)
 			m_ctrlComments.SetFocus();
 	}
 }
@@ -1276,6 +1341,23 @@ LRESULT CTDLCommentsCtrl::OnSimpleTextStateChange(WPARAM /*wParam*/, LPARAM /*lP
 {
 	if (m_toolbar.GetSafeHwnd())
 		m_toolbar.RefreshButtonStates(TRUE);
+
+	return 0L;
+}
+
+LRESULT CTDLCommentsCtrl::OnPreviewReady(WPARAM /*wParam*/, LPARAM /*lParam*/)
+{
+	if (IsPreviewActive() && m_bPendingPreviewShow && m_preview.GetSafeHwnd())
+	{
+		const BOOL bFocus = (m_bPendingPreviewFocus && m_ctrlComments.HasFocus());
+
+		m_bPendingPreviewShow = FALSE;
+		m_bPendingPreviewFocus = FALSE;
+		ShowPreviewBeforeHidingEditor();
+
+		if (bFocus)
+			m_preview.SetFocus();
+	}
 
 	return 0L;
 }

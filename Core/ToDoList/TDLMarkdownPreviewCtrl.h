@@ -12,6 +12,8 @@
 #include <mshtml.h>
 #include <mshtmhst.h>
 
+const UINT WM_SIMPLETEXT_PREVIEWREADY = (WM_USER + 6);
+
 class CTDLMarkdownPreviewCtrl : public CWebBrowserCtrl, public IDocHostUIHandler
 {
 	DECLARE_DYNAMIC(CTDLMarkdownPreviewCtrl)
@@ -29,6 +31,7 @@ public:
 	void SetContentFont(HFONT hFont);
 	BOOL SetHtml(const CString& sHtmlFragment);
 	void Clear();
+	BOOL IsDocumentReady() const { return m_bDocReady; }
 
 	int GetZoom();
 	BOOL SetZoom(int nZoom);

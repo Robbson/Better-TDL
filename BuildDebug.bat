@@ -19,6 +19,7 @@ IF NOT EXIST %REPO%\Plugins EXIT
 REM - Use MSBuild for both core and plugins
 CALL %REPO%\FindTools.bat
 ECHO MSBUILD = %MSBUILD%
+ECHO ARCH    = %TDL_HOST_ARCH% %MSBUILD_ARCH_ARGS%
 ECHO:
 
 IF NOT DEFINED MSBUILD (
@@ -41,7 +42,7 @@ ECHO SOLUTION = %SOLUTION%
 MKDIR %REPO%\Core\ToDoList\Unicode_Debug 2> NUL
 DEL %OUTPUT_FILE% 2> NUL
 
-%MSBUILD% %SOLUTION% /restore /t:Build /p:Configuration="Unicode Debug" /p:Platform="Win32" /m /v:normal > %OUTPUT_FILE%
+%MSBUILD% %SOLUTION% /restore /t:Build /p:Configuration="Unicode Debug" /p:Platform="Win32" /m /v:normal %MSBUILD_ARCH_ARGS% > %OUTPUT_FILE%
 ECHO:
 
 REM - Check for compile errors
@@ -125,7 +126,7 @@ DEL %OUTPUT_FILE% 2> NUL
 SET TDL_TFM_ARG=
 IF DEFINED TDL_DOTNET_TFM SET TDL_TFM_ARG=/p:TargetFrameworkVersion=%TDL_DOTNET_TFM%
 
-%MSBUILD% %SOLUTION% /t:Build /p:Configuration=Debug /p:Platform="Mixed Platforms" /p:PlatformToolset=v143 /m /v:normal %TDL_TFM_ARG% > %OUTPUT_FILE%
+%MSBUILD% %SOLUTION% /t:Build /p:Configuration=Debug /p:Platform="Mixed Platforms" /p:PlatformToolset=v143 /m /v:normal %TDL_TFM_ARG% %MSBUILD_ARCH_ARGS% > %OUTPUT_FILE%
 
 REM - Check for compile errors
 FINDSTR /C:"): error" %OUTPUT_FILE%

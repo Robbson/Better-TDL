@@ -8,8 +8,8 @@ external tool at run time so the repository can live anywhere.
 
 | Tool | Needed for | Where to get it |
 |---|---|---|
-| Windows 10/11 (x64) | everything | — |
-| Visual Studio 2022, workload **Desktop development with C++** | MSBuild, v143 toolset, MFC, C++/CLI plugin bridges | <https://visualstudio.microsoft.com/downloads/> |
+| Windows 10/11 (x64 or ARM64) | everything | — |
+| Visual Studio 2022 or newer, workload **Desktop development with C++** | MSBuild, v143 toolset, MFC, C++/CLI plugin bridges | <https://visualstudio.microsoft.com/downloads/> |
 | .NET Framework targeting pack | C# / managed plugin projects | Installed with Visual Studio; 4.8 is used when the 4.0 pack is absent |
 | 7-Zip (`7z.exe`) | `BuildReleaseZip.bat` | <https://www.7-zip.org/download.html> |
 | rcedit (`rcedit-x64.exe`) | `BuildReleaseZip.bat` version stamping | <https://github.com/electron/rcedit/releases> |
@@ -28,6 +28,14 @@ specific framework. All C++/CLI and C# projects must use the same target framewo
 building the plugin solution in Visual Studio; a mismatch makes the C++/CLI compiler lose
 references such as `MSDN.HtmlEditorControl`.
 
+The scripts build with native-hosted tools where available. `FindTools.bat` detects the host
+architecture (`PROCESSOR_ARCHITECTURE`/`PROCESSOR_ARCHITEW6432`) and selects the matching
+MSBuild (`MSBuild\Current\Bin\arm64`, `amd64` or the x86 root) and sets `MSBUILD_ARCH_ARGS`
+to `/p:PreferredToolArchitecture=arm64` on ARM64 or `x64` on x64. This keeps Win32 targets
+on the ARM64- or x64-hosted MSVC and Windows SDK tools instead of the emulated x86 ones.
+On ARM64 this needs an ARM64-hosted toolset (VS 2022 17.4+ or VS 2026); if no arm64
+MSBuild is installed, discovery falls back to amd64 or x86 MSBuild.
+
 ## 2. Tool discovery
 
 `FindTools.bat` in the repository root is called by the other scripts. For each tool it
@@ -41,7 +49,7 @@ The resulting variables are quoted paths, ready to use as `%MSBUILD%`, `%SEVENZI
 
 | Variable | Tool | Default lookup |
 |---|---|---|
-| `MSBUILD` | `MSBuild.exe` | `PATH`, `vswhere`, VS 2022/2019 install folders |
+| `MSBUILD` | `MSBuild.exe` | `PATH`, `vswhere` (arm64/amd64/x86 matching the host), VS 2022/2019 install folders |
 | `MSDEV` | `msdev.exe` | `PATH`, VC6 install folder (optional) |
 | `SEVENZIP` | `7z.exe` | `PATH`, `Program Files\7-Zip` |
 | `RCEDIT` | `rcedit-x64.exe` | `PATH`, `<repo>\tools`, `D:\tools` |
@@ -53,6 +61,11 @@ To use a specific copy, set the variable before starting the script, for example
 set RCEDIT=D:\bin\rcedit-x64.exe
 BuildReleaseZip.bat
 ```
+
+`FindTools.bat` also exports `MSBUILD_ARCH_ARGS`, which the scripts append to every MSBuild
+call. Set `MSBUILD` to a specific `MSBuild.exe` and/or `MSBUILD_ARCH_ARGS` to a
+`/p:PreferredToolArchitecture=...` value before calling a script to override the detected
+host toolset (for example `/p:PreferredToolArchitecture=x86` to force 32-bit host tools).
 
 ## 3. Sibling folders
 
@@ -99,6 +112,10 @@ Individual build without the scripts:
 ```bat
 msbuild Core\ToDoList_Core.sln /t:Build /p:Configuration="Unicode Release" /p:Platform=Win32 /m
 ```
+
+When invoking MSBuild directly, use the MSBuild matching the host architecture (or pass
+`/p:PreferredToolArchitecture=arm64` on ARM64 / `x64` on x64) so Win32 builds use the
+native-hosted compilers and SDK tools.
 
 ## 5. Outputs
 

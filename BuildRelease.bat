@@ -38,6 +38,7 @@ SET SOLUTION=%REPO%\Core\ToDoList_Core.sln
 
 ECHO MSDEV    = %MSDEV%
 ECHO MSBUILD  = %MSBUILD%
+ECHO ARCH     = %TDL_HOST_ARCH% %MSBUILD_ARCH_ARGS%
 ECHO SOLUTION = %SOLUTION%
 ECHO:
 
@@ -62,7 +63,7 @@ IF DEFINED MSDEV (
 cd /D "%REPO%\Core"
 %MSDEV% ToDoList_Core.dsw /MAKE "ALL - Win32 Unicode Release" /OUT %OUTPUT_FILE%
 ) ELSE (
-%MSBUILD% %SOLUTION% /restore /t:Build /p:Configuration="Unicode Release" /p:Platform="Win32" /m /v:normal > %OUTPUT_FILE%
+%MSBUILD% %SOLUTION% /restore /t:Build /p:Configuration="Unicode Release" /p:Platform="Win32" /m /v:normal %MSBUILD_ARCH_ARGS% > %OUTPUT_FILE%
 )
 ECHO:
 
@@ -172,7 +173,7 @@ PAUSE
 EXIT
 )
 
-%MSBUILD% %SOLUTION% /t:Build /p:Configuration=Release /p:Platform="Mixed Platforms" /p:PlatformToolset=v143 /m /v:normal %TDL_TFM_ARG% > %OUTPUT_FILE%
+%MSBUILD% %SOLUTION% /t:Build /p:Configuration=Release /p:Platform="Mixed Platforms" /p:PlatformToolset=v143 /m /v:normal %TDL_TFM_ARG% %MSBUILD_ARCH_ARGS% > %OUTPUT_FILE%
 
 REM - Check for compile errors
 FINDSTR /C:"): error" %OUTPUT_FILE%

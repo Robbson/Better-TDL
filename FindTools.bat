@@ -6,6 +6,21 @@ REM - No absolute paths are assumed: each tool is taken from the environment if
 REM - already set, then from PATH, then from well-known install locations.
 REM - Located tools are written in the quoted form the scripts expect.
 
+REM - Select native-hosted build tools: arm64 MSBuild on ARM64, amd64 MSBuild
+REM - on x64 and x86 MSBuild on 32-bit Windows. MSBuild picks its compiler host
+REM - from its own process architecture; PreferredToolArchitecture also keeps
+REM - Win32 targets on 64-bit host tools with older v143 toolsets.
+SET "TDL_HOST_ARCH=x86"
+IF /I "%PROCESSOR_ARCHITEW6432%"=="ARM64" SET "TDL_HOST_ARCH=arm64"
+IF /I "%PROCESSOR_ARCHITECTURE%"=="ARM64" SET "TDL_HOST_ARCH=arm64"
+IF "%TDL_HOST_ARCH%"=="x86" IF /I "%PROCESSOR_ARCHITEW6432%"=="AMD64" SET "TDL_HOST_ARCH=x64"
+IF "%TDL_HOST_ARCH%"=="x86" IF /I "%PROCESSOR_ARCHITECTURE%"=="AMD64" SET "TDL_HOST_ARCH=x64"
+
+IF NOT DEFINED MSBUILD_ARCH_ARGS (
+IF "%TDL_HOST_ARCH%"=="arm64" SET "MSBUILD_ARCH_ARGS=/p:PreferredToolArchitecture=arm64"
+IF "%TDL_HOST_ARCH%"=="x64" SET "MSBUILD_ARCH_ARGS=/p:PreferredToolArchitecture=x64"
+)
+
 IF NOT DEFINED MSBUILD CALL :FindOnPath MSBuild.exe MSBUILD
 IF NOT DEFINED MSBUILD CALL :FindVSWhereMSBuild
 IF NOT DEFINED MSBUILD CALL :FindCommonMSBuild
@@ -57,10 +72,17 @@ GOTO :EOF
 SET "VSWHERE=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
 IF NOT EXIST "%VSWHERE%" SET "VSWHERE=%ProgramFiles%\Microsoft Visual Studio\Installer\vswhere.exe"
 IF NOT EXIST "%VSWHERE%" GOTO :EOF
-FOR /F "usebackq delims=" %%I IN (`"%VSWHERE%" -latest -products * -requires Microsoft.Component.MSBuild -find MSBuild\**\Bin\MSBuild.exe 2^>NUL`) DO IF NOT DEFINED MSBUILD SET "MSBUILD="%%I""
+SET "TDL_MSBUILD_ARCH_DIRS="
+IF "%TDL_HOST_ARCH%"=="arm64" SET "TDL_MSBUILD_ARCH_DIRS=arm64 amd64"
+IF "%TDL_HOST_ARCH%"=="x64" SET "TDL_MSBUILD_ARCH_DIRS=amd64"
+IF DEFINED TDL_MSBUILD_ARCH_DIRS FOR %%A IN (%TDL_MSBUILD_ARCH_DIRS%) DO IF NOT DEFINED MSBUILD FOR /F "usebackq delims=" %%I IN (`"%VSWHERE%" -latest -products * -requires Microsoft.Component.MSBuild -find MSBuild\**\Bin\%%A\MSBuild.exe 2^>NUL`) DO IF NOT DEFINED MSBUILD SET "MSBUILD="%%I""
+IF NOT DEFINED MSBUILD FOR /F "usebackq delims=" %%I IN (`"%VSWHERE%" -latest -products * -requires Microsoft.Component.MSBuild -find MSBuild\**\Bin\MSBuild.exe 2^>NUL`) DO IF NOT DEFINED MSBUILD SET "MSBUILD="%%I""
 GOTO :EOF
 
 :FindCommonMSBuild
+SET "TDL_MSBUILD_ARCH_DIRS="
+IF "%TDL_HOST_ARCH%"=="arm64" SET "TDL_MSBUILD_ARCH_DIRS=arm64 amd64"
+IF "%TDL_HOST_ARCH%"=="x64" SET "TDL_MSBUILD_ARCH_DIRS=amd64"
 FOR %%D IN (
 "%ProgramFiles%\Microsoft Visual Studio\2022\Community"
 "%ProgramFiles%\Microsoft Visual Studio\2022\Professional"
@@ -72,6 +94,7 @@ FOR %%D IN (
 "%ProgramFiles(x86)%\Microsoft Visual Studio\2019\BuildTools"
 "%ProgramFiles(x86)%\MSBuild\14.0\Bin"
 ) DO (
+IF DEFINED TDL_MSBUILD_ARCH_DIRS FOR %%A IN (%TDL_MSBUILD_ARCH_DIRS%) DO IF NOT DEFINED MSBUILD IF EXIST "%%~D\MSBuild\Current\Bin\%%A\MSBuild.exe" SET "MSBUILD="%%~D\MSBuild\Current\Bin\%%A\MSBuild.exe""
 IF NOT DEFINED MSBUILD IF EXIST "%%~D\MSBuild\Current\Bin\MSBuild.exe" SET "MSBUILD="%%~D\MSBuild\Current\Bin\MSBuild.exe""
 IF NOT DEFINED MSBUILD IF EXIST "%%~D\MSBUILD\14.0\Bin\MSBuild.exe" SET "MSBUILD="%%~D\MSBUILD\14.0\Bin\MSBuild.exe""
 IF NOT DEFINED MSBUILD IF EXIST "%%~D\MSBuild.exe" SET "MSBUILD="%%~D\MSBuild.exe""

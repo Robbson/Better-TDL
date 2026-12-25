@@ -19,6 +19,7 @@ REM - Use MSBuild for both core and plugins
 CALL %REPO%\FindTools.bat
 
 ECHO MSBUILD  = %MSBUILD%
+ECHO ARCH     = %TDL_HOST_ARCH% %MSBUILD_ARCH_ARGS%
 ECHO:
 
 IF NOT DEFINED MSBUILD (
@@ -37,7 +38,7 @@ SET SOLUTION=%REPO%\Core\ToDoList_Core.sln
 ECHO SOLUTION = %SOLUTION%
 ECHO:
 
-%MSBUILD% %SOLUTION% /t:Clean /p:Configuration="Unicode Release" /m /v:normal
+%MSBUILD% %SOLUTION% /t:Clean /p:Configuration="Unicode Release" /m /v:normal %MSBUILD_ARCH_ARGS%
 ECHO:
 
 ECHO Cleaning ToDoList Plugins
@@ -49,7 +50,7 @@ SET SOLUTION=%REPO%\Plugins\ToDoList_Plugins.sln
 ECHO SOLUTION = %SOLUTION%
 ECHO:
 
-%MSBUILD% %SOLUTION% /t:Clean /p:Configuration=Release /m /v:normal
+%MSBUILD% %SOLUTION% /t:Clean /p:Configuration=Release /m /v:normal %MSBUILD_ARCH_ARGS%
 
 PAUSE
 POPD

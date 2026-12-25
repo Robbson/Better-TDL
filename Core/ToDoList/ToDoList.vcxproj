@@ -281,6 +281,11 @@ unicode_release\TDLTest.exe
     <ProjectReference Include="..\ToDoListLib\ToDoListLib.vcxproj">
       <Project>{940be78e-1486-7f9b-02b3-6f0113741a6a}</Project>
     </ProjectReference>
+    <ProjectReference Include="..\Markdown\TDLMarkdownBridge\TDLMarkdownBridge.vcxproj">
+      <Project>{9a51d09a-10b3-464d-9f28-bacfaddf6916}</Project>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+      <LinkLibraryDependencies>false</LinkLibraryDependencies>
+    </ProjectReference>
   </ItemGroup>
   <ItemGroup>
     <Image Include="res\quickfind_next.ico" />

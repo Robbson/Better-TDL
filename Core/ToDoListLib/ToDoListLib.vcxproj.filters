@@ -350,6 +350,9 @@
     <ClCompile Include="..\ToDoList\TDLThemeComboBox.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\ToDoList\TDLMarkdownStyleComboBox.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="..\ToDoList\TDLThreadedExporterWnd.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -863,6 +866,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\ToDoList\TDLThemeComboBox.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ToDoList\TDLMarkdownStyleComboBox.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\ToDoList\TDLThreadedExporterWnd.h">

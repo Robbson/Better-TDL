@@ -422,6 +422,7 @@ public:
 	BOOL CanChangeCommentsFormat() const;
 
 	BOOL IsCommentsSimpleText() const { return m_ctrlComments.IsSimpleTextContent(); }
+	BOOL IsCommentsMarkdownPreview() const { return m_ctrlComments.IsMarkdownPreviewActive(); }
 	BOOL IsCommentsWordWrapped() const { return m_ctrlComments.IsWordWrap(); }
 	void SetCommentsWordWrap(BOOL bWrap) { m_ctrlComments.SetWordWrap(bWrap); }
 	BOOL AreCommentsShowingAllChars() const { return m_ctrlComments.IsShowAllChars(); }
@@ -661,6 +662,7 @@ protected:
 	afx_msg LRESULT OnCommentsChange(WPARAM wParam, LPARAM lParam);
 	afx_msg LRESULT OnCommentsDoHelp(WPARAM wParam, LPARAM lParam);
 	afx_msg LRESULT OnCommentsKillFocus(WPARAM wParam, LPARAM lParam);
+	afx_msg LRESULT OnCommentsCaretChange(WPARAM wParam, LPARAM lParam);
 	afx_msg LRESULT OnApplyAddLoggedTime(WPARAM wParam, LPARAM lParam);
 	afx_msg LRESULT OnCommentsGetTooltip(WPARAM wParam, LPARAM lParam);
 	afx_msg LRESULT OnCommentsGetAttributeList(WPARAM wParam, LPARAM lParam);

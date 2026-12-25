@@ -41,7 +41,7 @@ ECHO SOLUTION = %SOLUTION%
 MKDIR %REPO%\Core\ToDoList\Unicode_Debug 2> NUL
 DEL %OUTPUT_FILE% 2> NUL
 
-%MSBUILD% %SOLUTION% /t:Build /p:Configuration="Unicode Debug" /p:Platform="Win32" /m /v:normal > %OUTPUT_FILE%
+%MSBUILD% %SOLUTION% /restore /t:Build /p:Configuration="Unicode Debug" /p:Platform="Win32" /m /v:normal > %OUTPUT_FILE%
 ECHO:
 
 REM - Check for compile errors

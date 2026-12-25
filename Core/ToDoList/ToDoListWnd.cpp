@@ -751,6 +751,7 @@ BEGIN_MESSAGE_MAP(CToDoListWnd, CFrameWnd)
 	ON_REGISTERED_MESSAGE(WM_TDCN_ACTIVATETASK, OnTDCNotifyActivateTask)
 	ON_REGISTERED_MESSAGE(WM_TDCN_MODIFY, OnToDoCtrlNotifyMod)
 	ON_REGISTERED_MESSAGE(WM_TDCN_FILTERCHANGE, OnToDoCtrlNotifyFilterChange)
+	ON_REGISTERED_MESSAGE(WM_TDCN_CARETCHANGE, OnToDoCtrlNotifyCaretChange)
 	ON_REGISTERED_MESSAGE(WM_TDCN_RECREATERECURRINGTASK, OnToDoCtrlNotifyRecreateRecurringTask)
 	ON_REGISTERED_MESSAGE(WM_TDCN_REMINDERDISMISSED, OnNotifyReminderModified)
 	ON_REGISTERED_MESSAGE(WM_TDCN_REMINDERSNOOZED, OnNotifyReminderModified)
@@ -1553,6 +1554,9 @@ LRESULT CToDoListWnd::OnFocusChange(WPARAM wp, LPARAM /*lp*/)
 				m_sCurrentFocus = sFocus;
 
 			m_statusBar.UpdateFocusedControl(m_sCurrentFocus);
+
+			if (!tdc.HasFocus(TDCSF_COMMENTS))
+				m_statusBar.ClearCaretPosition();
 		
 			// if the status bar is hidden then add text to title bar
 			if (!m_bShowStatusBar)
@@ -1720,9 +1724,8 @@ BOOL CToDoListWnd::InitMainToolbar()
 
 	m_mgrPrompts.SetComboEditPrompt(m_cbQuickFind, IDS_QUICKFIND);
 	
-	// insert combobox for comments format after Insert Date/Time and editor toggle buttons
-	nPos = m_toolbarMain.CommandToIndex(ID_COMMENTS_SHOWALLCHARS) + 1;
-	m_toolbarMain.InsertSeparator(nPos);
+	// insert combobox for comments format after the last main toolbar button
+	nPos = m_toolbarMain.CommandToIndex(ID_TOOLS_TOGGLECHECKIN) + 1;
 	m_toolbarMain.InsertSeparator(nPos + 1);
 
 	m_toolbarMain.SetItemWidth(nPos + 1, COMMENTSFORMAT_WIDTH, rect);
@@ -4419,6 +4422,14 @@ LRESULT CToDoListWnd::OnToDoCtrlNotifySelChange(WPARAM /*wp*/, LPARAM /*lp*/)
 	// Selection changes are visualised immediately
 	UpdateStatusBar(TDCA_ALL);
 	UpdateCommentsFormatCombo();
+
+	return 0L;
+}
+
+LRESULT CToDoListWnd::OnToDoCtrlNotifyCaretChange(WPARAM wp, LPARAM lp)
+{
+	if (m_statusBar.GetSafeHwnd())
+		m_statusBar.UpdateCaretPosition((int)wp, (int)lp);
 
 	return 0L;
 }
@@ -7697,7 +7708,7 @@ void CToDoListWnd::ReposToolbars(CDeferWndMove* pDwm, CRect& rAvailable)
 	// ensure m_cbCommentsFmt is positioned correctly
 	if (m_cbCommentsFmt.GetSafeHwnd())
 	{
-		nPos = m_toolbarMain.CommandToIndex(ID_COMMENTS_SHOWALLCHARS) + 2;
+		nPos = m_toolbarMain.CommandToIndex(ID_TOOLS_TOGGLECHECKIN) + 2;
 		m_toolbarMain.GetItemRect(nPos, rNewPos);
 
 		CRect rPrevCommentsPos = GetChildRect(&m_cbCommentsFmt);
@@ -14789,17 +14800,19 @@ void CToDoListWnd::OnCommentsShowAllChars()
 void CToDoListWnd::OnUpdateCommentsWordWrap(CCmdUI* pCmdUI)
 {
 	const CFilteredToDoCtrl& tdc = GetToDoCtrl();
+	const BOOL bApplicable = (tdc.IsCommentsSimpleText() && !tdc.IsCommentsMarkdownPreview());
 
-	pCmdUI->Enable(tdc.IsCommentsSimpleText() && tdc.HasFocus(TDCSF_COMMENTS));
-	pCmdUI->SetCheck(tdc.IsCommentsWordWrapped() ? 1 : 0);
+	pCmdUI->Enable(bApplicable);
+	pCmdUI->SetCheck((bApplicable && tdc.IsCommentsWordWrapped()) ? 1 : 0);
 }
 
 void CToDoListWnd::OnUpdateCommentsShowAllChars(CCmdUI* pCmdUI)
 {
 	const CFilteredToDoCtrl& tdc = GetToDoCtrl();
+	const BOOL bApplicable = (tdc.IsCommentsSimpleText() && !tdc.IsCommentsMarkdownPreview());
 
-	pCmdUI->Enable(tdc.IsCommentsSimpleText() && tdc.HasFocus(TDCSF_COMMENTS));
-	pCmdUI->SetCheck(tdc.AreCommentsShowingAllChars() ? 1 : 0);
+	pCmdUI->Enable(bApplicable);
+	pCmdUI->SetCheck((bApplicable && tdc.AreCommentsShowingAllChars()) ? 1 : 0);
 }
 
 BOOL CToDoListWnd::CanInsertDateAndTime() const

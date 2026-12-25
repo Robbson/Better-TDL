@@ -25,6 +25,7 @@
 #include "preferencesfilepage.h"
 #include "preferencesexportpage.h"
 #include "preferencesmultiuserpage.h"
+#include "preferencesmarkdownpage.h"
 #include "preferencesfile2page.h"
 #include "preferencestaskcalcpage.h"
 
@@ -58,7 +59,8 @@ enum
 	PREFPAGE_TASKDEF2, 		// CPreferencesTaskDef2Page
 	PREFPAGE_IMPEXP, 		// CPreferencesExportPage
 	PREFPAGE_TOOL, 			// CPreferencesToolPage
-	PREFPAGE_SHORTCUT 		// CPreferencesShortcutsPage
+	PREFPAGE_SHORTCUT, 		// CPreferencesShortcutsPage
+	PREFPAGE_MARKDOWN 		// CPreferencesMarkdownPage
 };
 
 enum // RemapAdvancedFilterNames
@@ -355,6 +357,7 @@ protected:
 	CPreferencesToolPage m_pageTools;
 	CPreferencesShortcutsPage m_pageShortcuts;
 	CPreferencesMultiUserPage m_pageMultiUser;
+	CPreferencesMarkdownPage m_pageMarkdown;
 
 	CTreeCtrl m_tcPages;
 	CEnStatic m_stPageTitle; 

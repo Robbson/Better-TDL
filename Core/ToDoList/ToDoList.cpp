@@ -18,6 +18,7 @@
 #include "tdcanonymizetasklist.h"
 #include "TDLDebugFormatGetLastErrorDlg.h"
 #include "TDCDarkMode.h"
+#include "TDLMarkdownPreviewCtrl.h"
 #include "TDCSearchParamHelper.h"
 
 #include "..\shared\encommandlineinfo.h"
@@ -519,10 +520,12 @@ BEGIN_MESSAGE_MAP(CToDoListApp, CWinApp)
 	ON_COMMAND(ID_TOOLS_CHECKFORUPDATES, OnHelpCheckForUpdates)
 	ON_COMMAND(ID_TOOLS_IMPORTPREFS, OnImportPrefs)
 	ON_COMMAND(ID_TOOLS_TOGGLEDARKMODE, OnToolsToggleDarkMode)
+	ON_COMMAND(ID_TOOLS_RELOADMARKDOWNSTYLE, OnToolsReloadMarkdownStyle)
 
 	ON_UPDATE_COMMAND_UI(ID_TOOLS_EXPORTPREFS, OnUpdateExportPrefs)
 	ON_UPDATE_COMMAND_UI(ID_TOOLS_IMPORTPREFS, OnUpdateImportPrefs)
 	ON_UPDATE_COMMAND_UI(ID_TOOLS_TOGGLEDARKMODE, OnUpdateToolsToggleDarkMode)
+	ON_UPDATE_COMMAND_UI(ID_TOOLS_RELOADMARKDOWNSTYLE, OnUpdateToolsReloadMarkdownStyle)
 
 #ifdef _DEBUG
 	ON_COMMAND(ID_DEBUG_TASKDIALOG_INFO, OnDebugTaskDialogInfo)
@@ -1786,6 +1789,26 @@ void CToDoListApp::OnUpdateToolsToggleDarkMode(CCmdUI* pCmdUI)
 {
 	pCmdUI->Enable(CTDCDarkMode::IsSupported());
 	pCmdUI->SetCheck(CTDCDarkMode::IsEnabled());
+}
+
+void CToDoListApp::OnToolsReloadMarkdownStyle()
+{
+	CPreferences prefs;
+	CString sStyleFile = prefs.GetProfileString(PREFSKEY, _T("MarkdownStyleFile"), _T(""));
+	sStyleFile = CTDLMarkdownPreviewCtrl::GetStyleFileKey(sStyleFile);
+
+	if (sStyleFile.IsEmpty())
+		sStyleFile = CTDLMarkdownPreviewCtrl::GetDefaultStyleFile();
+
+	CString sError;
+
+	if (!CTDLMarkdownPreviewCtrl::ReloadStyleFile(sStyleFile, sError))
+		CMessageBox::AfxShow(sError, (MB_OK | MB_ICONWARNING));
+}
+
+void CToDoListApp::OnUpdateToolsReloadMarkdownStyle(CCmdUI* pCmdUI)
+{
+	pCmdUI->Enable(TRUE);
 }
 
 void CToDoListApp::OnImportPrefs() 

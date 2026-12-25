@@ -20,7 +20,7 @@ static char THIS_FILE[] = __FILE__;
 //
 // Order and contents of the main toolbar are defined here, not in the
 // IDR_APP_TOOLBAR resource. Image keys refer to names in CTDCImageList
-// ('200'..'226' are the icons in IDB_APP_TOOLBAR_STD).
+// ('200'..'229' are the icons in IDB_APP_TOOLBAR_STD).
 //
 // To add a command, add a line in the required position. If its icon is
 // already in the shared image list (task icons, app toolbar strip, extra
@@ -71,8 +71,6 @@ static const TDCTOOLBARITEM MAIN_TOOLBAR_ITEMS[] =
 	//{ ID_COMMENTS_INSERTTIME,		_T("223") },
 	//{ ID_COMMENTS_INSERTDATETIME,	_T("224") },
 	//{},
-	{ ID_COMMENTS_WORDWRAP,			_T("225") },
-	{ ID_COMMENTS_SHOWALLCHARS,		_T("226") },
 };
 
 static const TDCTOOLBARSPEC MAIN_TOOLBAR_SPEC =
@@ -87,6 +85,31 @@ static const TDCTOOLBARSPEC MAIN_TOOLBAR_SPEC =
 const TDCTOOLBARSPEC& GetMainToolbarSpec()
 {
 	return MAIN_TOOLBAR_SPEC;
+}
+
+/////////////////////////////////////////////////////////////////////////////
+
+static const TDCTOOLBARITEM SIMPLE_TEXT_TOOLBAR_ITEMS[] =
+{
+	{ ID_COMMENTS_MODE_PLAINTEXT,	_T("227") },
+	{ ID_COMMENTS_MODE_READMODE,	_T("228") },
+	{ ID_COMMENTS_MODE_MARKDOWN,	_T("229") },
+	{},
+	{ ID_COMMENTS_MARKDOWN_RAWHTML,	_T("230") },
+	{ ID_COMMENTS_WORDWRAP,			_T("225") },
+	{ ID_COMMENTS_SHOWALLCHARS,		_T("226") },
+};
+
+static const TDCTOOLBARSPEC SIMPLE_TEXT_TOOLBAR_SPEC =
+{
+	_T("Simple Text"),
+	SIMPLE_TEXT_TOOLBAR_ITEMS,
+	(int)_countof(SIMPLE_TEXT_TOOLBAR_ITEMS),
+};
+
+const TDCTOOLBARSPEC& GetSimpleTextToolbarSpec()
+{
+	return SIMPLE_TEXT_TOOLBAR_SPEC;
 }
 
 /////////////////////////////////////////////////////////////////////////////

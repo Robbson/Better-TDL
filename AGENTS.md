@@ -6,7 +6,8 @@ Starting point for agents working in this repository. Read this first, then
 [docs/UI_DECOUPLING_ANALYSIS.md](docs/UI_DECOUPLING_ANALYSIS.md),
 [docs/DATA_SOURCE_COUPLING_ANALYSIS.md](docs/DATA_SOURCE_COUPLING_ANALYSIS.md),
 [docs/APPLICATION_STATE.md](docs/APPLICATION_STATE.md),
-[docs/TESTING.md](docs/TESTING.md) and
+[docs/TESTING.md](docs/TESTING.md),
+[docs/UI_GUIDELINES.md](docs/UI_GUIDELINES.md) and
 [customized/index.md](customized/index.md) (all intentional divergences from upstream).
 
 ## Repository at a glance
@@ -72,17 +73,20 @@ Core\TDLTest\Unicode_Debug\TDLTest.exe -ui -uifix      :: fixtures only, no GUI
 Core\TDLTest\Unicode_Debug\TDLTest.exe -ui -nodrag     :: locate windows, no input
 ```
 
-Before any `-ui` command that moves the mouse, play the alert and wait for the
-countdown so the user can stop using the machine:
+Before any `-ui` command that moves the mouse, run the alert as its own foreground
+command and wait for the full countdown to finish. Do not background it, run it in
+parallel with other work, or start `-ui` in the same tool call:
 
 ```powershell
 pwsh -File .\tools\ui-test-alert.ps1 -Seconds 5
 ```
 
-The script uses only built-in Windows playback (`System.Media.SoundPlayer` for a
-standard alarm WAV and `[console]::Beep` as fallback); no external audio CLI is
-needed. Do not start a mouse-moving test while the user has not acknowledged the
-alert.
+The script loops the standard alarm WAV for the whole countdown, falling back to
+`System.Media.SystemSounds` and `[console]::Beep` if playback fails; no external
+audio CLI is needed. The alert is mandatory: if it fails, you cannot confirm the
+sound/foreground, or the user has not acknowledged that the machine is free, do not
+start a mouse-moving `-ui` test — ask the user first. Do not emit test beeps or
+other sounds outside this alert.
 
 Code coverage (builds `TDLTest`, runs it under the x86 OpenCppCoverage fork, renders
 `coverage-report\`); see [docs/TESTING.md](docs/TESTING.md) §4.1 for flags and limits:
@@ -101,6 +105,14 @@ Notes:
   to `Plugins/debug|release`.
 - Runtime plugins are loaded from the **executable directory only**. Copying a DLL
   elsewhere will not make it load.
+- Incremental MSBuild does not reliably notice changes to files referenced from
+  `ToDoList.rc`, especially bitmaps. After editing `ToDoList.rc`, `resource.h`, or a
+  referenced bitmap such as `Core/ToDoList/res/app_toolbar_std.bmp`, delete the
+  generated `Core/ToDoList/Unicode_Debug/ToDoList.res` (or force a resource rebuild)
+  before building. A stale `.res` can leave the old resource embedded and cause
+  toolbar/menu assertions or missing icons even though compilation succeeds. See
+  [docs/UI_GUIDELINES.md](docs/UI_GUIDELINES.md) for toolbar image-strip and UI
+  implementation details.
 - The `-ui` harness is opt-in, needs a foreground interactive desktop, and is the
   acceptance check for splitter/scroll rendering changes. Normal `TDLTest` runs skip
   it. Debug `TDLTest` logs assertions to `%TEMP%\TDLTest_asserts.log` instead of
@@ -119,6 +131,11 @@ Core\ToDoList\Unicode_Debug\ToDoList.exe
 
 - Logging is always on in Debug builds. The log includes a timestamp, process id, the
   assertion message and a stack trace resolved with `dbghelp`/PDB when available.
+- Always check `%TEMP%\ToDoList_asserts.log` around Debug app runs: note its size/time
+  before launching and confirm it did not grow afterward. Assertions are suppressed
+  and do not stop the app, so a successful build or a usable UI does not mean the run
+  was clean. Missing toolbar icons or odd layouts are often the visible symptom of
+  assertions in `MenuIconMgr.cpp`/`TDLToolbar.cpp`.
 - Assertion dialogs are suppressed by default. The first assertion adds a red
   `Asserts (N)` menu immediately to the left of the `Debug` menu. Its submenu lists the
   distinct assertion sources with counts, most frequent first, for example
@@ -191,6 +208,17 @@ machine and waste a turn. Preferred forms:
   agent launched may be stopped.
 - Launch test runs against a copy of the tasklist in a temp folder, not the sample or the
   user's live files.
+- `-i <ini>` is only honoured if the INI file already exists; otherwise the app silently
+  falls back to the default INI (`Core/ToDoList/Unicode_Debug/ToDoList.ini` for Debug).
+  Create or copy a valid INI file before using `-i`, and avoid testing against the default
+  INI unless you intend to update its `FileStates`/MRU entries.
+- To reproduce startup-only behaviour, launch the debug exe with **no arguments** so it
+  uses the saved debug INI and its `LastActiveFile`; a bug present at startup may not
+  reproduce after opening an explicit tasklist and switching modes at runtime.
+- Close test instances you launched before rebuilding (a running exe blocks the link).
+  Before stopping any process, verify the PID from `Start-Process`, the executable path,
+  and the window title/tasklist; never stop the user's older ToDoList instance at
+  `G:\OneDrive\TDL\Better TDL\ToDoList.exe`.
 
 ## Code conventions
 
@@ -228,6 +256,7 @@ machine and waste a turn. Preferred forms:
 | Notifications | `Core/ToDoList/TDCMsg.h` |
 | Plugin contracts | `Core/Interfaces/ITaskList.h`, `IUIExtension.h`, `IImportExport.h`, `ITaskListStorage.h`, `IContentControl.h`, `IPreferences.h`, `ITransText.h`, `IEncryption.h` |
 | Preferences/localisation/theming | `Core/Interfaces/Preferences.*`, `Core/Shared/Localizer.*`, `Core/Interfaces/UITHEME.h`, `UIThemeFile.*` |
+| Toolbar/control pitfalls, icon strips, pointer-free UI checks | [docs/UI_GUIDELINES.md](docs/UI_GUIDELINES.md) |
 
 ## Core invariants (high-risk if violated)
 

@@ -22,6 +22,7 @@ const UINT WM_SETWORDWRAP = (WM_USER + 1);
 const UINT WM_GETWORDWRAP = (WM_USER + 2);
 const UINT WM_SETSHOWALLCHARS = (WM_USER + 3);
 const UINT WM_GETSHOWALLCHARS = (WM_USER + 4);
+const UINT WM_SIMPLETEXT_STATECHANGE = (WM_USER + 5);
 
 /////////////////////////////////////////////////////////////////////////////
 // CTDLSimpleTextContentCtrl window

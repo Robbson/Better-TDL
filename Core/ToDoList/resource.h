@@ -32,6 +32,7 @@
 #define IDD_PREFEXPORT_PAGE             158
 #define IDD_PREFTASKDEF2_PAGE           159
 #define IDD_PREFMULTIUSER_PAGE          180
+#define IDD_PREFMARKDOWN_PAGE           340
 #define IDD_PRINT_DIALOG                182
 #define IDD_TASKSELECTION_PAGE          183
 #define IDD_FILTER_DIALOG               186
@@ -795,7 +796,9 @@
 #define IDC_LEGACYGROUP                 1609
 #define IDC_USELEGACYHORIZONTALPADDING  1610
 #define IDC_LEGACYCOMMENTBRACKETS       1611
-#define IDC_USELEGACYHEADERFONT         1612
+#define IDC_USELEGACYHEADERFONT        1612
+#define IDC_MARKDOWNCSS                1613
+#define _APS_NEXT_CONTROL_VALUE         1614
 #define IDC_TASKATTRIBUTEBAR            1604
 #define IDC_TODIVIDER                   1493
 #define IDC_PRESERVECOMMENTS            1494
@@ -1254,6 +1257,13 @@
 #define ID_COMMENTS_INLINESPELLCHECK    34164
 #define ID_COMMENTS_COPYURL             34165
 #define ID_COMMENTS_SHOWALLCHARS        34166
+#define ID_COMMENTS_MODE_PLAINTEXT      34167
+#define ID_COMMENTS_MODE_READMODE       34168
+#define ID_COMMENTS_MODE_MARKDOWN       34169
+#define ID_COMMENTS_ZOOMIN              34170
+#define ID_COMMENTS_ZOOMOUT             34171
+#define ID_COMMENTS_ZOOMRESET           34172
+#define ID_COMMENTS_MARKDOWN_RAWHTML    34173
 #define ID_COMMENTS_LAST                34175
 #define ID_HELP_COMMANDLINE             34180
 #define ID_HELP_DONATE                  34181
@@ -1665,8 +1675,9 @@
 #define ID_MOVE_TASKVIEWTABRIGHT        34787
 #define ID_PREFERENCES_EDITUILANGUAGE   34788
 #define ID_VIEW_COMMENTSPOS_BOTTOM      34789
-#define ID_VIEW_COMMENTSPOS_RIGHT       34790
-#define ID_VIEW_COMMENTSPOS_LEFT        34791
+#define ID_VIEW_COMMENTSPOS_RIGHT      34790
+#define ID_VIEW_COMMENTSPOS_LEFT       34791
+#define ID_TOOLS_RELOADMARKDOWNSTYLE   34792
 #define IDS_FIRSTSTRING                 50601
 #define IDS_CMDLINE_FIRST               50601
 #define IDS_CMDLINE_INIFILE             50601
@@ -2930,14 +2941,20 @@
 #define IDS_TABTIP_DUEMORE              51964
 #define IDS_TABTIP_DUEEARLIEST          51965
 #define IDS_TABTIP_DUENOTLOADED         51966
+#define ID_SB_CARET                     51967
+#define IDS_SB_CARET                    51968
+#define IDS_SB_CARET_TIP                51969
+#define IDS_PREF_UIMARKDOWN             51970
+#define IDS_MARKDOWNPREVIEW_ZOOM        51971
+
 
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        340
+#define _APS_NEXT_RESOURCE_VALUE        341
 #define _APS_NEXT_COMMAND_VALUE         34816
-#define _APS_NEXT_CONTROL_VALUE         1613
+#define _APS_NEXT_CONTROL_VALUE         1615
 #define _APS_NEXT_SYMED_VALUE           108
 #endif
 #endif

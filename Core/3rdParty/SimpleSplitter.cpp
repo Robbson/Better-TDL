@@ -485,6 +485,9 @@ namespace
 {
 	BOOL CALLBACK EnumFindRichEditProc(HWND hWnd, LPARAM lParam)
 	{
+		if (!::IsWindowVisible(hWnd))
+			return TRUE;
+
 		TCHAR szClass[64] = { 0 };
 		::GetClassName(hWnd, szClass, 63);
 
@@ -508,6 +511,38 @@ BOOL CSimpleSplitter::PaneHasRichEdit(CWnd* pPane) const
 	return bFound;
 }
 
+namespace
+{
+	BOOL CALLBACK EnumFindBrowserProc(HWND hWnd, LPARAM lParam)
+	{
+		if (!::IsWindowVisible(hWnd))
+			return TRUE;
+
+		TCHAR szClass[64] = { 0 };
+		::GetClassName(hWnd, szClass, 63);
+
+		if ((lstrcmpi(szClass, _T("Shell Embedding")) == 0) ||
+			(lstrcmpi(szClass, _T("Shell DocObject View")) == 0) ||
+			(lstrcmpi(szClass, _T("Internet Explorer_Server")) == 0))
+		{
+			*((BOOL*)lParam) = TRUE;
+			return FALSE;
+		}
+
+		return TRUE;
+	}
+}
+
+BOOL CSimpleSplitter::PaneHasBrowser(CWnd* pPane) const
+{
+	if (!pPane || !pPane->GetSafeHwnd())
+		return FALSE;
+
+	BOOL bFound = FALSE;
+	::EnumChildWindows(pPane->GetSafeHwnd(), EnumFindBrowserProc, (LPARAM)&bFound);
+	return bFound;
+}
+
 void CSimpleSplitter::DoubleBufferPanes()
 {
 	for (int i = 0; i < m_aPanes.GetSize(); i++)
@@ -519,7 +554,12 @@ void CSimpleSplitter::DoubleBufferPanes()
 
 		// The task view and the comments rich edit both show partial frames while
 		// dragging. The attributes frame does not print faithfully (many child
-		// controls), so leave it on the normal path.
+		// controls), so leave it on the normal path. An embedded browser/ActiveX
+		// control (Markdown preview) also does not render through WM_PRINT and
+		// would be blitted blank, so leave it on the normal paint path too.
+		if (PaneHasBrowser(pPane))
+			continue;
+
 		if (!PaneHasTaskView(pPane) && !PaneHasRichEdit(pPane))
 			continue;
 

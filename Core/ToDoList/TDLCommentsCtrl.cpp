@@ -1152,8 +1152,13 @@ void CTDLCommentsCtrl::InitSimpleTextToolbar()
 	if (m_cbMarkdownStyle.Create((WS_CHILD | WS_VSCROLL | CBS_DROPDOWNLIST | CBS_HASSTRINGS | WS_TABSTOP),
 								 rCombo, &m_toolbar, IDC_MARKDOWNSTYLE))
 	{
-		if (m_toolbar.GetFont())
-			m_cbMarkdownStyle.SetFont(m_toolbar.GetFont());
+		CFont* pFont = CWnd::GetFont();
+
+		if (!pFont)
+			pFont = m_toolbar.CWnd::GetFont();
+
+		if (pFont)
+			m_cbMarkdownStyle.SetFont(pFont);
 
 		m_cbMarkdownStyle.RefreshStyles();
 		m_cbMarkdownStyle.SetStyleFile(CTDLMarkdownPreviewCtrl::GetCurrentStyleFile());

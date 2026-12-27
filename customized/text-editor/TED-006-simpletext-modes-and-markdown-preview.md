@@ -732,6 +732,19 @@ Behaviour details:
 - Removed the Read Mode cases from `OnSimpleTextModeCmd`/`OnUpdateSimpleTextMode` and the
   toolbar check-button list.
 
+### 6j. Markdown stylesheet combobox vertical padding (2026-12-27)
+
+- `CTDLMarkdownStyleComboBox` is created programmatically and only receives the toolbar
+  font after `Create`, so the default combobox item height left extra space above the
+  text. The control now handles `WM_SETFONT` and resets the selection-field and list item
+  heights from the current font using the same `COwnerdrawComboBoxBase` formula
+  (`GetFontPixelSize` plus edge/fudge padding), and does the same on subclassing.
+- Root cause of the remaining visual difference: `m_toolbar.GetFont()` is the default GUI
+  font (Segoe UI 9pt) because the pane toolbar does not inherit the app UI font, so the
+  combobox rendered taller than every other combobox (which use the pane/frame Tahoma 8pt
+  font). `InitSimpleTextToolbar` now sets the combobox font from the comments pane font
+  (`GetFont()`), falling back to the toolbar font, matching the main toolbar comboboxes.
+
 ### 7. Phased plan status
 
 | Phase | Status | Notes |

@@ -6,6 +6,8 @@
 #include "TDLMarkdownPreviewCtrl.h"
 
 #include "..\Shared\HoldRedraw.h"
+#include "..\Shared\DlgUnits.h"
+#include "..\Shared\GraphicsMisc.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -27,6 +29,7 @@ CTDLMarkdownStyleComboBox::~CTDLMarkdownStyleComboBox()
 }
 
 BEGIN_MESSAGE_MAP(CTDLMarkdownStyleComboBox, CComboBox)
+	ON_MESSAGE(WM_SETFONT, OnSetFont)
 END_MESSAGE_MAP()
 
 /////////////////////////////////////////////////////////////////////////////
@@ -37,6 +40,47 @@ void CTDLMarkdownStyleComboBox::PreSubclassWindow()
 	m_bStylesLoaded = FALSE;
 
 	CComboBox::PreSubclassWindow();
+
+	InitItemHeight();
+}
+
+LRESULT CTDLMarkdownStyleComboBox::OnSetFont(WPARAM /*wp*/, LPARAM /*lp*/)
+{
+	Default();
+	InitItemHeight();
+
+	return 0;
+}
+
+void CTDLMarkdownStyleComboBox::InitItemHeight()
+{
+	if (!GetSafeHwnd())
+		return;
+
+	SetItemHeight(-1, CalcMinItemHeight(FALSE));
+	SetItemHeight(0, CalcMinItemHeight(TRUE));
+}
+
+int CTDLMarkdownStyleComboBox::CalcMinItemHeight(BOOL bList) const
+{
+	int nMinHeight = GraphicsMisc::GetFontPixelSize(*this);
+
+	if (bList)
+	{
+		int nMinDLUHeight = CDlgUnits(GetParent(), TRUE).ToPixelsY(9);
+		nMinHeight = max((nMinHeight + 4), nMinDLUHeight);
+	}
+	else
+	{
+		int nFudge = 0;
+
+		if (GraphicsMisc::WantDPIScaling())
+			nFudge = GraphicsMisc::ScaleByDPIFactor(2);
+
+		nMinHeight += (nFudge + (2*GetSystemMetrics(SM_CYEDGE)));
+	}
+
+	return nMinHeight;
 }
 
 void CTDLMarkdownStyleComboBox::RefreshStyles()

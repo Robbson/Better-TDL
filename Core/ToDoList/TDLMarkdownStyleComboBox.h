@@ -28,9 +28,13 @@ protected:
 protected:
 	void BuildCombo();
 	int FindStyleFile(LPCTSTR szStyleFile) const;
+	void InitItemHeight();
+	int CalcMinItemHeight(BOOL bList) const;
 
 protected:
 	virtual void PreSubclassWindow();
+
+	afx_msg LRESULT OnSetFont(WPARAM wp, LPARAM lp);
 
 	DECLARE_MESSAGE_MAP()
 };

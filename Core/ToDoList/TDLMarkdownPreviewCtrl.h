@@ -39,6 +39,9 @@ public:
 	BOOL ResetZoom();
 	BOOL ZoomIn();
 	BOOL ZoomOut();
+	BOOL CopySelection();
+	BOOL SelectAll();
+	void FocusDocument();
 
 	static void SetCustomCss(const CString& sCss);
 	static CString GetCustomCss();
@@ -99,6 +102,7 @@ protected:
 
 protected:
 	afx_msg void OnDestroy();
+	afx_msg void OnSetFocus(CWnd* pOldWnd);
 	afx_msg void BeforeNavigate2(LPDISPATCH pDisp, VARIANT* pUrl, VARIANT* pFlags,
 								 VARIANT* pTargetFrameName, VARIANT* pPostData,
 								 VARIANT* pHeaders, VARIANT_BOOL* pCancel);

@@ -770,6 +770,28 @@ Behaviour details:
   font). `InitSimpleTextToolbar` now sets the combobox font from the comments pane font
   (`GetFont()`), falling back to the toolbar font, matching the main toolbar comboboxes.
 
+### 6l. Preview zoom scrolling and copy fixes (2026-12-27)
+
+- Scrolling with cursor keys or the mouse wheel stopped working after zooming because
+  keyboard focus could sit on the WebBrowser control's outer `Shell Embedding` window
+  (the `CTDLMarkdownPreviewCtrl` HWND and `TrackPopupMenu` owner) instead of its
+  `Internet Explorer_Server` child, which is the window that handles document scrolling.
+  `CTDLMarkdownPreviewCtrl::FocusDocument()` (`TDLMarkdownPreviewCtrl.cpp:438`) locates
+  the IE server child and focuses it; `OnSetFocus` (`:698`) forwards focus from the
+  wrapper, and `ShowContextMenu` (`:852`) restores focus after the popup menu closes.
+  This also covers `m_preview.SetFocus()` calls from mode switches and pane activation.
+- Ctrl+C and Ctrl+A in the preview were swallowed by the hidden RichEdit editor:
+  `CTDLCommentsCtrl::ProcessMessage` forwarded every key to `m_ctrlComments`, whose
+  `CTDLSimpleTextContentCtrl::ProcessMessage` handled Ctrl+C/Ctrl+A by copying/selecting
+  in the hidden control. `CTDLCommentsCtrl::ProcessMessage`
+  (`TDLCommentsCtrl.cpp:970`) now detects an active, focused preview, routes Ctrl+C and
+  Ctrl+A through `CTDLMarkdownPreviewCtrl::CopySelection()`/`SelectAll()`
+  (`ExecWB(OLECMDID_COPY/SELECTALL)`, matching the context-menu commands), and returns
+  `FALSE` for other keys so the browser handles them. The context menu itself already
+  used the same `ExecWB` commands.
+- Verified with a Debug build and `TDLTest` (`310454/310454` tests succeeded). Temporary
+  probes used an isolated temp INI/tasklist and did not modify the user's tasklists.
+
 ### 7. Phased plan status
 
 | Phase | Status | Notes |

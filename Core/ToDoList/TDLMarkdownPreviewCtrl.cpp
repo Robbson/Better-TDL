@@ -56,6 +56,31 @@ static int OpticalZoomToPercent(int nOptical)
 	return MulDiv(nOptical, 96, nDPI);
 }
 
+static HWND FindIeServerWindow(HWND hwnd)
+{
+	HWND hChild = ::GetWindow(hwnd, GW_CHILD);
+
+	while (hChild)
+	{
+		TCHAR szClass[64] = { 0 };
+
+		if (::GetClassName(hChild, szClass, _countof(szClass)) &&
+			(lstrcmp(szClass, _T("Internet Explorer_Server")) == 0))
+		{
+			return hChild;
+		}
+
+		HWND hFound = FindIeServerWindow(hChild);
+
+		if (hFound)
+			return hFound;
+
+		hChild = ::GetWindow(hChild, GW_HWNDNEXT);
+	}
+
+	return NULL;
+}
+
 /////////////////////////////////////////////////////////////////////////////
 // CTDLMarkdownPreviewCtrl
 
@@ -94,6 +119,7 @@ CTDLMarkdownPreviewCtrl::~CTDLMarkdownPreviewCtrl()
 
 BEGIN_MESSAGE_MAP(CTDLMarkdownPreviewCtrl, CWebBrowserCtrl)
 	ON_WM_DESTROY()
+	ON_WM_SETFOCUS()
 END_MESSAGE_MAP()
 
 BEGIN_EVENTSINK_MAP(CTDLMarkdownPreviewCtrl, CWebBrowserCtrl)
@@ -399,6 +425,24 @@ BOOL CTDLMarkdownPreviewCtrl::ZoomOut()
 	return SetZoom(GetZoom() - ZOOM_STEP);
 }
 
+BOOL CTDLMarkdownPreviewCtrl::CopySelection()
+{
+	return ExecCommand(OLECMDID_COPY);
+}
+
+BOOL CTDLMarkdownPreviewCtrl::SelectAll()
+{
+	return ExecCommand(OLECMDID_SELECTALL);
+}
+
+void CTDLMarkdownPreviewCtrl::FocusDocument()
+{
+	HWND hIeServer = FindIeServerWindow(GetSafeHwnd());
+
+	if (hIeServer)
+		::SetFocus(hIeServer);
+}
+
 BOOL CTDLMarkdownPreviewCtrl::ExecCommand(long nCmdID)
 {
 	if (!GetSafeHwnd() || !m_bDocReady)
@@ -651,6 +695,12 @@ void CTDLMarkdownPreviewCtrl::OnDestroy()
 	CWebBrowserCtrl::OnDestroy();
 }
 
+void CTDLMarkdownPreviewCtrl::OnSetFocus(CWnd* pOldWnd)
+{
+	CWebBrowserCtrl::OnSetFocus(pOldWnd);
+	FocusDocument();
+}
+
 void CTDLMarkdownPreviewCtrl::BeforeNavigate2(LPDISPATCH /*pDisp*/, VARIANT* pUrl, VARIANT* /*pFlags*/,
 											  VARIANT* /*pTargetFrameName*/, VARIANT* /*pPostData*/,
 											  VARIANT* /*pHeaders*/, VARIANT_BOOL* pCancel)
@@ -779,11 +829,11 @@ STDMETHODIMP CTDLMarkdownPreviewCtrl::ShowContextMenu(DWORD /*dwID*/, POINT* ppt
 	switch (nCmdID)
 	{
 	case ID_COMMENTS_COPY:
-		ExecCommand(OLECMDID_COPY);
+		CopySelection();
 		break;
 
 	case ID_COMMENTS_SELECTALL:
-		ExecCommand(OLECMDID_SELECTALL);
+		SelectAll();
 		break;
 
 	case ID_COMMENTS_ZOOMIN:
@@ -798,6 +848,8 @@ STDMETHODIMP CTDLMarkdownPreviewCtrl::ShowContextMenu(DWORD /*dwID*/, POINT* ppt
 		ResetZoom();
 		break;
 	}
+
+	FocusDocument();
 
 	return S_OK;
 }

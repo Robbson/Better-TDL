@@ -967,6 +967,39 @@ BOOL CTDLCommentsCtrl::HasFocus() const
 	return FALSE;
 }
 
+BOOL CTDLCommentsCtrl::ProcessMessage(MSG* pMsg)
+{
+	if (IsPreviewActive() && m_preview.GetSafeHwnd() && HasFocus())
+	{
+		if (pMsg->message == WM_KEYDOWN)
+		{
+			const BOOL bCtrl = Misc::IsKeyPressed(VK_CONTROL);
+			const BOOL bAlt = Misc::IsKeyPressed(VK_MENU);
+
+			if (bCtrl && !bAlt)
+			{
+				switch (pMsg->wParam)
+				{
+				case 'c':
+				case 'C':
+					m_preview.CopySelection();
+					return TRUE;
+
+				case 'a':
+				case 'A':
+					m_preview.SelectAll();
+					return TRUE;
+				}
+			}
+		}
+
+		// Let the browser handle all other keys
+		return FALSE;
+	}
+
+	return m_ctrlComments.ProcessMessage(pMsg);
+}
+
 /////////////////////////////////////////////////////////////////////////////
 // Simple Text mode toolbar and Markdown preview
 

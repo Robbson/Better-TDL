@@ -85,7 +85,6 @@ protected:
 	CString m_sPendingFragment;
 	int m_nZoom;
 	int m_nPendingZoom;
-	BOOL m_bDpiZoomRefreshed;
 
 protected:
 	void OpenLink(const CString& sUrl) const;

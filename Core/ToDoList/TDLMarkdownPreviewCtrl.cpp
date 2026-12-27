@@ -22,38 +22,6 @@ static char THIS_FILE[] = __FILE__;
 
 /////////////////////////////////////////////////////////////////////////////
 
-static void DpiDbg(LPCTSTR szFmt, ...)
-{
-	TCHAR szPath[MAX_PATH] = { 0 };
-	::GetTempPath(MAX_PATH, szPath);
-	_tcscat_s(szPath, _T("tdl_preview_dpi.log"));
-
-	CString sMsg;
-	va_list args;
-	va_start(args, szFmt);
-	sMsg.FormatV(szFmt, args);
-	va_end(args);
-	sMsg += _T("\r\n");
-
-	CStdioFile file;
-
-	if (file.Open(szPath, CFile::modeCreate | CFile::modeNoTruncate | CFile::modeWrite | CFile::typeText))
-	{
-		file.SeekToEnd();
-
-		try
-		{
-			file.WriteString(sMsg);
-		}
-		catch (CException* e)
-		{
-			e->Delete();
-		}
-
-		file.Close();
-	}
-}
-
 static BOOL IsDarkColour(COLORREF cr)
 {
 	const int nLuminance = ((GetRValue(cr) * 299) + (GetGValue(cr) * 587) + (GetBValue(cr) * 114)) / 1000;
@@ -74,6 +42,18 @@ static COLORREF BlendColour(COLORREF crFore, COLORREF crBack, int nPercentFore)
 	return RGB((GetRValue(crFore) * nPercentFore + GetRValue(crBack) * nPercentBack) / 100,
 			   (GetGValue(crFore) * nPercentFore + GetGValue(crBack) * nPercentBack) / 100,
 			   (GetBValue(crFore) * nPercentFore + GetBValue(crBack) * nPercentBack) / 100);
+}
+
+static int ZoomPercentToOptical(int nPercent)
+{
+	const int nDPI = max(1, GraphicsMisc::GetSystemDPI());
+	return max(10, min(1000, MulDiv(nPercent, nDPI, 96)));
+}
+
+static int OpticalZoomToPercent(int nOptical)
+{
+	const int nDPI = max(1, GraphicsMisc::GetSystemDPI());
+	return MulDiv(nOptical, 96, nDPI);
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -98,8 +78,7 @@ CTDLMarkdownPreviewCtrl::CTDLMarkdownPreviewCtrl()
 	m_bNavigatingBlank(FALSE),
 	m_bHasPendingFragment(FALSE),
 	m_nZoom(DEFAULT_ZOOM),
-	m_nPendingZoom(DEFAULT_ZOOM),
-	m_bDpiZoomRefreshed(FALSE)
+	m_nPendingZoom(DEFAULT_ZOOM)
 {
 	ZeroMemory(&m_lfFont, sizeof(m_lfFont));
 	GetLivePreviews().AddTail(this);
@@ -134,8 +113,6 @@ BOOL CTDLMarkdownPreviewCtrl::Create(CWnd* pParentWnd, const RECT& rect)
 
 	SetSilent(TRUE);
 	SetRegisterAsDropTarget(FALSE);
-
-	DpiDbg(_T("Create this=%p dpi=%d scale=%.2f"), this, GraphicsMisc::GetSystemDPI(), GraphicsMisc::GetDPIScaleFactor());
 
 	return TRUE;
 }
@@ -343,7 +320,7 @@ int CTDLMarkdownPreviewCtrl::GetZoom()
 		ExecWB(OLECMDID_OPTICAL_ZOOM, OLECMDEXECOPT_DONTPROMPTUSER, NULL, &varOut);
 
 		if ((V_VT(&varOut) == VT_I4) && (V_I4(&varOut) > 0))
-			m_nZoom = V_I4(&varOut);
+			m_nZoom = OpticalZoomToPercent(V_I4(&varOut));
 	}
 	catch (CException* e)
 	{
@@ -363,7 +340,7 @@ BOOL CTDLMarkdownPreviewCtrl::ExecOpticalZoom(int nZoom)
 	VARIANT varIn;
 	VariantInit(&varIn);
 	V_VT(&varIn) = VT_I4;
-	V_I4(&varIn) = max(10, min(1000, nZoom));
+	V_I4(&varIn) = ZoomPercentToOptical(nZoom);
 
 	BOOL bOK = FALSE;
 
@@ -371,11 +348,9 @@ BOOL CTDLMarkdownPreviewCtrl::ExecOpticalZoom(int nZoom)
 	{
 		ExecWB(OLECMDID_OPTICAL_ZOOM, OLECMDEXECOPT_DONTPROMPTUSER, &varIn, NULL);
 		bOK = TRUE;
-		DpiDbg(_T("ExecOpticalZoom %d ok m_nZoom=%d"), nZoom, m_nZoom);
 	}
 	catch (CException* e)
 	{
-		DpiDbg(_T("ExecOpticalZoom %d threw"), nZoom);
 		e->Delete();
 	}
 
@@ -386,7 +361,7 @@ BOOL CTDLMarkdownPreviewCtrl::ExecOpticalZoom(int nZoom)
 
 BOOL CTDLMarkdownPreviewCtrl::SetZoom(int nZoom)
 {
-	nZoom = max(10, min(1000, nZoom));
+	nZoom = max(10, min(OpticalZoomToPercent(1000), nZoom));
 
 	if (!GetSafeHwnd())
 	{
@@ -490,8 +465,6 @@ BOOL CTDLMarkdownPreviewCtrl::WriteHtmlToDocument()
 	const BSTR bstrHtml = ::SysAllocString(sHtml);
 	BOOL bOK = FALSE;
 
-	DpiDbg(_T("WriteHtml len=%d customCss=%d"), sHtml.GetLength(), s_sCustomCss.GetLength());
-
 	if (bstrHtml)
 	{
 		SAFEARRAY* psa = ::SafeArrayCreateVector(VT_VARIANT, 0, 1);
@@ -508,7 +481,6 @@ BOOL CTDLMarkdownPreviewCtrl::WriteHtmlToDocument()
 			if (SUCCEEDED(hr))
 				hr = pDoc->close();
 
-			DpiDbg(_T("WriteHtml hr=%08x"), (unsigned)hr);
 			bOK = SUCCEEDED(hr);
 
 			if (bOK)
@@ -708,8 +680,6 @@ void CTDLMarkdownPreviewCtrl::OnDocumentComplete(LPDISPATCH pDisp, VARIANT* pUrl
 	m_bDocReady = TRUE;
 	m_bNavigatingBlank = FALSE;
 
-	DpiDbg(_T("OnDocumentComplete pendingFrag=%d pendingZoom=%d refreshed=%d"), m_bHasPendingFragment, m_nPendingZoom, m_bDpiZoomRefreshed);
-
 	if (m_bHasPendingFragment)
 	{
 		m_bHasPendingFragment = FALSE;
@@ -720,15 +690,6 @@ void CTDLMarkdownPreviewCtrl::OnDocumentComplete(LPDISPATCH pDisp, VARIANT* pUrl
 	{
 		const int nZoom = m_nPendingZoom;
 		m_nPendingZoom = 0;
-
-		if (!m_bDpiZoomRefreshed)
-		{
-			m_bDpiZoomRefreshed = TRUE;
-
-			// MSHTML caches the DPI mode before the UI handler is attached,
-			// so toggle the zoom once to make it re-read DOCHOSTUIFLAG_DPI_AWARE
-			ExecOpticalZoom((nZoom > 10) ? (nZoom - 1) : (nZoom + 1));
-		}
 
 		SetZoom(nZoom);
 	}
@@ -749,13 +710,8 @@ void CTDLMarkdownPreviewCtrl::ApplyHostUIHandler(IHTMLDocument2* pDoc)
 
 	if (SUCCEEDED(hr) && pCustom)
 	{
-		HRESULT hr2 = pCustom->SetUIHandler(static_cast<IDocHostUIHandler*>(this));
-		DpiDbg(_T("SetUIHandler hr=%08x"), (unsigned)hr2);
+		pCustom->SetUIHandler(static_cast<IDocHostUIHandler*>(this));
 		pCustom->Release();
-	}
-	else
-	{
-		DpiDbg(_T("QI ICustomDoc failed hr=%08x"), (unsigned)hr);
 	}
 }
 
@@ -856,8 +812,6 @@ STDMETHODIMP CTDLMarkdownPreviewCtrl::GetHostInfo(DOCHOSTUIINFO* pInfo)
 	pInfo->dwDoubleClick = DOCHOSTUIDBLCLK_DEFAULT;
 	pInfo->pchHostCss = NULL;
 	pInfo->pchHostNS = NULL;
-
-	DpiDbg(_T("GetHostInfo this=%p cbSize=%d flags=%08x"), this, (int)pInfo->cbSize, (unsigned)pInfo->dwFlags);
 
 	return S_OK;
 }

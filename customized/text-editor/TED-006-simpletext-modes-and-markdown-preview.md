@@ -681,21 +681,45 @@ Behaviour details:
   borders/lines with anti-aliased curves: word wrap, pilcrow, document, eye, Markdown logo
   and raw HTML icons) to match the main toolbar's use of available icon space.
 
-### 6h. Preview DPI scaling (2026-12-26)
+### 6h. Preview DPI scaling (2026-12-26, resolved 2026-12-27)
 
-- The legacy MSHTML preview now opts into IE8+ high-DPI layout by including
-  `DOCHOSTUIFLAG_DPI_AWARE` in `CTDLMarkdownPreviewCtrl::GetHostInfo`. ToDoList is
-  system-DPI-aware (`res/todolist.exe.manifest`), so without the flag CSS `px` stayed at
-  physical device pixels while the RichEdit editor's font scaled with the system DPI.
-  With the flag, MSHTML computes document pixels at 96 DPI and Windows scales all CSS
-  lengths (font sizes, `line-height`, padding, table cells) uniformly.
-- MSHTML caches its DPI mode before the UI handler is attached via `ICustomDoc` (which
-  happens after the initial `about:blank` document completes), so `OnDocumentComplete`
-  performs a one-time optical-zoom toggle before applying the pending zoom level. Zoom
-  semantics are now the normal IE percentages (100% = DPI-scaled normal size).
-- `GetDefaultCss` converts the editor font's DPI-scaled `LOGFONT` height and
-  `TEXTMETRIC` line height back to 96-DPI CSS pixels so the generated fallback CSS is not
-  double-scaled when `DOCHOSTUIFLAG_DPI_AWARE` is active.
+- The legacy MSHTML preview opts into IE8+ high-DPI layout by including
+  `DOCHOSTUIFLAG_DPI_AWARE` in `CTDLMarkdownPreviewCtrl::GetHostInfo`
+  (`TDLMarkdownPreviewCtrl.cpp:805`). ToDoList is system-DPI-aware
+  (`res/todolist.exe.manifest`), so without the flag CSS `px` stayed at physical device
+  pixels while the RichEdit editor's font scaled with the system DPI. With the flag,
+  MSHTML computes document pixels at 96 DPI and Windows scales all CSS lengths (font
+  sizes, `line-height`, padding, table cells) uniformly.
+- Root cause of the initial failure: with `DOCHOSTUIFLAG_DPI_AWARE` active, MSHTML's
+  **natural** optical zoom equals the DPI factor (`175` at 168 DPI / 175%), not `100`.
+  `OLECMDID_OPTICAL_ZOOM` values are raw percentages where `100` means unscaled 96-DPI
+  CSS pixels. The earlier one-time zoom toggle in `OnDocumentComplete` (calling
+  `ExecOpticalZoom(99)` then `SetZoom(100)`) therefore collapsed the DPI-scaled layout
+  back to 100 physical pixels. The toggle and `m_bDpiZoomRefreshed` have been removed;
+  the `ICustomDoc` host handler on the `about:blank` document is sufficient.
+- `GetZoom`/`ExecOpticalZoom`/`SetZoom` (`TDLMarkdownPreviewCtrl.cpp:310-380`) now
+  convert between the user-facing percentage (`100` = DPI-scaled normal) and the raw
+  optical value using `ZoomPercentToOptical`/`OpticalZoomToPercent`
+  (`TDLMarkdownPreviewCtrl.cpp:47-56`): `MulDiv(percent, GetSystemDPI(), 96)` and the
+  inverse, clamped to `10..1000` for `ExecWB` and to `OpticalZoomToPercent(1000)` for
+  user zoom. `Zoom In/Out/Reset` and the context-menu zoom readout remain correct.
+- `GetDefaultCss` (`TDLMarkdownPreviewCtrl.cpp:520`) converts the editor font's
+  DPI-scaled `LOGFONT` height and `TEXTMETRIC` line height back to 96-DPI CSS pixels so
+  the generated fallback CSS is not double-scaled when `DOCHOSTUIFLAG_DPI_AWARE` is
+  active.
+- Verified at 175% system scaling (168 DPI, process awareness `SYSTEM_DPI_AWARE`): with
+  `GetHostInfo` flags `0x40040004` and no explicit zoom call, `ExecWB` reports natural
+  zoom `175`; a raw `<div style="width:100px;height:100px">` renders `175x175` physical
+  pixels (was `100x100` with the old zoom toggle), and `SetZoom(110)` renders `193x193`
+  with `GetZoom() == 110`. `TDLTest` passed `310454/310454` tests and the debug run
+  produced no assertion-log growth.
+- Tested and ruled out: exposing `IDocHostUIHandler` through a custom MFC
+  `COleControlSite` via `CTDLCommentsCtrl::CreateControlSite` (called `GetHostInfo`
+  earlier but did not fix the zoom-collapsed result), creating the control with
+  `WS_VISIBLE`, and document mode/`X-UA-Compatible` (MSHTML scaled in IE7/IE8 modes).
+  A WinForms harness initially appeared to contradict TDL because its reflection
+  `ExecWB` calls reported success without changing the rendered box; it never exercised
+  the zoom semantics that broke TDL. Temporary `DpiDbg` instrumentation was removed.
 
 ### 7. Phased plan status
 

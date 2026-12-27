@@ -282,3 +282,5 @@ paket-files/
 *.user
 *.aps
 *.csv
+
+detours.lib

@@ -681,6 +681,22 @@ Behaviour details:
   borders/lines with anti-aliased curves: word wrap, pilcrow, document, eye, Markdown logo
   and raw HTML icons) to match the main toolbar's use of available icon space.
 
+### 6h. Preview DPI scaling (2026-12-26)
+
+- The legacy MSHTML preview now opts into IE8+ high-DPI layout by including
+  `DOCHOSTUIFLAG_DPI_AWARE` in `CTDLMarkdownPreviewCtrl::GetHostInfo`. ToDoList is
+  system-DPI-aware (`res/todolist.exe.manifest`), so without the flag CSS `px` stayed at
+  physical device pixels while the RichEdit editor's font scaled with the system DPI.
+  With the flag, MSHTML computes document pixels at 96 DPI and Windows scales all CSS
+  lengths (font sizes, `line-height`, padding, table cells) uniformly.
+- MSHTML caches its DPI mode before the UI handler is attached via `ICustomDoc` (which
+  happens after the initial `about:blank` document completes), so `OnDocumentComplete`
+  performs a one-time optical-zoom toggle before applying the pending zoom level. Zoom
+  semantics are now the normal IE percentages (100% = DPI-scaled normal size).
+- `GetDefaultCss` converts the editor font's DPI-scaled `LOGFONT` height and
+  `TEXTMETRIC` line height back to 96-DPI CSS pixels so the generated fallback CSS is not
+  double-scaled when `DOCHOSTUIFLAG_DPI_AWARE` is active.
+
 ### 7. Phased plan status
 
 | Phase | Status | Notes |

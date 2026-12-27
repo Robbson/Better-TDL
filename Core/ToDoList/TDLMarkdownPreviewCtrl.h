@@ -85,6 +85,7 @@ protected:
 	CString m_sPendingFragment;
 	int m_nZoom;
 	int m_nPendingZoom;
+	BOOL m_bDpiZoomRefreshed;
 
 protected:
 	void OpenLink(const CString& sUrl) const;
@@ -95,6 +96,7 @@ protected:
 	CString BuildHtmlDocument(const CString& sHtmlFragment) const;
 	void EnsureBlankDocument();
 	BOOL ExecCommand(long nCmdID);
+	BOOL ExecOpticalZoom(int nZoom);
 
 protected:
 	afx_msg void OnDestroy();

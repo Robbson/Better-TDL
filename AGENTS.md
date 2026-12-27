@@ -50,9 +50,10 @@ BuildDebug.bat
 BuildRelease.bat
 ```
 
-```bat
-:: single solution build (preferred on a modern machine)
-msbuild Core\ToDoList_Core.sln /t:Build /p:Configuration="Unicode Debug" /p:Platform=Win32 /m
+```powershell
+# single solution build (preferred on a modern machine)
+# Use the host-matched MSBuild.exe and PreferredToolArchitecture (see "Windows tooling")
+& $msbuild Core\ToDoList_Core.sln /t:Build /p:Configuration="Unicode Debug" /p:Platform=Win32 /m /p:PreferredToolArchitecture=$toolArch
 ```
 
 ```bat
@@ -99,7 +100,8 @@ Notes:
 
 - `BuildDebug.bat` builds Core, then runs `TDLTest`, then builds `Plugins/ToDoList_Plugins.sln`.
 - The root batch scripts call `FindTools.bat`, which locates MSBuild, 7-Zip, rcedit and
-  ProjectZip from the environment, `PATH` or standard install locations. See
+  ProjectZip from the environment, `PATH` or standard install locations, and selects the
+  architecture-matched MSBuild and `PreferredToolArchitecture` for Win32 targets. See
   [docs/BUILDING.md](docs/BUILDING.md); do not hard-code machine-specific tool paths.
 - Outputs: `Core/<Project>/Unicode_Debug|Unicode_Release`; `ToDoList.exe` is also copied
   to `Plugins/debug|release`.
@@ -153,11 +155,33 @@ The shell tool runs **PowerShell 7 (`pwsh`)** on Windows, not a POSIX shell.
 - Some names exist only as PowerShell aliases (`ls`, `cat`, `rm`), so prefer real cmdlets and `rg` (bundled ripgrep):
   `Select-String`, `Get-Content`, `Get-ChildItem`, `Measure-Object`, or the dedicated Read/Grep/Glob tools.
 - Additionally those tools are available: `git`, `jq`, `yq`, `fd, ``fzf`, `bat`
-- `msbuild` and `cl` are **not on `PATH`**. Invoke MSBuild through the VS2022 path,
-  discovered with `vswhere.exe`:
-  `C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe`.
-  For `cl`, run a `.bat` that calls `VC\Auxiliary\Build\vcvars64.bat` first; quoting the
-  vcvars path inline from PowerShell usually fails.
+- `msbuild` and `cl` are **not on `PATH`**. Do not hard-code a Visual Studio install
+  path; discover MSBuild with `vswhere.exe` and select the binary that matches the host
+  architecture (`PROCESSOR_ARCHITECTURE` / `PROCESSOR_ARCHITEW6432`):
+  - **x64 host:** `MSBuild\Current\Bin\amd64\MSBuild.exe` and
+    `/p:PreferredToolArchitecture=x64`
+  - **ARM64 host:** `MSBuild\Current\Bin\arm64\MSBuild.exe` and
+    `/p:PreferredToolArchitecture=arm64`
+  - **x86 host** (or fallback when no native-host MSBuild is installed):
+    `MSBuild\Current\Bin\MSBuild.exe` with no `PreferredToolArchitecture` override.
+  Never use the x86 root `Bin\MSBuild.exe` on x64/ARM64 when a native `amd64`/`arm64`
+  copy exists, and do not pass `x64` on ARM64: the x86 MSBuild rejects `arm64` and keeps
+  the build on emulated tools. The root batch scripts already do this through
+  `FindTools.bat`; when invoking MSBuild directly, match both the MSBuild binary and the
+  `PreferredToolArchitecture` value. See [docs/BUILDING.md](docs/BUILDING.md) and
+  [customized/general/GEN-017-native-architecture-build-tools.md](customized/general/GEN-017-native-architecture-build-tools.md).
+
+  ```powershell
+  $hostArch = if ("$env:PROCESSOR_ARCHITECTURE $env:PROCESSOR_ARCHITEW6432" -match 'ARM64') { 'arm64' }
+              elseif ("$env:PROCESSOR_ARCHITECTURE $env:PROCESSOR_ARCHITEW6432" -match 'AMD64') { 'amd64' } else { '' }
+  $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+  $find = if ($hostArch) { "MSBuild\**\Bin\$hostArch\MSBuild.exe" } else { 'MSBuild\**\Bin\MSBuild.exe' }
+  $msbuild = & $vswhere -latest -products * -requires Microsoft.Component.MSBuild -find $find 2>$null | Select-Object -First 1
+  $toolArch = if ($hostArch -eq 'amd64') { 'x64' } elseif ($hostArch -eq 'arm64') { 'arm64' } else { $null }
+  ```
+- For `cl`, run a `.bat` that calls the appropriate `VC\Auxiliary\Build\vcvars*.bat` for
+  the host/target first (for example `vcvars64.bat` on x64 or `vcvarsarm64.bat` on
+  ARM64); quoting the vcvars path inline from PowerShell usually fails.
 - Quote Windows paths containing spaces with `& "..."`. `cmd /c` is available when a
   batch file is genuinely required.
 - Use the background-process tool for long-running servers/watchers rather than shell

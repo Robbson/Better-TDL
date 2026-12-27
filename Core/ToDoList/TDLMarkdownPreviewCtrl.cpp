@@ -10,6 +10,7 @@
 
 #include "..\Shared\EnMenu.h"
 #include "..\Shared\FileMisc.h"
+#include "..\Shared\GraphicsMisc.h"
 #include "..\Shared\Misc.h"
 #include "..\Shared\WebMisc.h"
 
@@ -20,6 +21,38 @@ static char THIS_FILE[] = __FILE__;
 #endif
 
 /////////////////////////////////////////////////////////////////////////////
+
+static void DpiDbg(LPCTSTR szFmt, ...)
+{
+	TCHAR szPath[MAX_PATH] = { 0 };
+	::GetTempPath(MAX_PATH, szPath);
+	_tcscat_s(szPath, _T("tdl_preview_dpi.log"));
+
+	CString sMsg;
+	va_list args;
+	va_start(args, szFmt);
+	sMsg.FormatV(szFmt, args);
+	va_end(args);
+	sMsg += _T("\r\n");
+
+	CStdioFile file;
+
+	if (file.Open(szPath, CFile::modeCreate | CFile::modeNoTruncate | CFile::modeWrite | CFile::typeText))
+	{
+		file.SeekToEnd();
+
+		try
+		{
+			file.WriteString(sMsg);
+		}
+		catch (CException* e)
+		{
+			e->Delete();
+		}
+
+		file.Close();
+	}
+}
 
 static BOOL IsDarkColour(COLORREF cr)
 {
@@ -65,7 +98,8 @@ CTDLMarkdownPreviewCtrl::CTDLMarkdownPreviewCtrl()
 	m_bNavigatingBlank(FALSE),
 	m_bHasPendingFragment(FALSE),
 	m_nZoom(DEFAULT_ZOOM),
-	m_nPendingZoom(DEFAULT_ZOOM)
+	m_nPendingZoom(DEFAULT_ZOOM),
+	m_bDpiZoomRefreshed(FALSE)
 {
 	ZeroMemory(&m_lfFont, sizeof(m_lfFont));
 	GetLivePreviews().AddTail(this);
@@ -100,6 +134,8 @@ BOOL CTDLMarkdownPreviewCtrl::Create(CWnd* pParentWnd, const RECT& rect)
 
 	SetSilent(TRUE);
 	SetRegisterAsDropTarget(FALSE);
+
+	DpiDbg(_T("Create this=%p dpi=%d scale=%.2f"), this, GraphicsMisc::GetSystemDPI(), GraphicsMisc::GetDPIScaleFactor());
 
 	return TRUE;
 }
@@ -319,6 +355,35 @@ int CTDLMarkdownPreviewCtrl::GetZoom()
 	return m_nZoom;
 }
 
+BOOL CTDLMarkdownPreviewCtrl::ExecOpticalZoom(int nZoom)
+{
+	if (!GetSafeHwnd() || !m_bDocReady)
+		return FALSE;
+
+	VARIANT varIn;
+	VariantInit(&varIn);
+	V_VT(&varIn) = VT_I4;
+	V_I4(&varIn) = max(10, min(1000, nZoom));
+
+	BOOL bOK = FALSE;
+
+	try
+	{
+		ExecWB(OLECMDID_OPTICAL_ZOOM, OLECMDEXECOPT_DONTPROMPTUSER, &varIn, NULL);
+		bOK = TRUE;
+		DpiDbg(_T("ExecOpticalZoom %d ok m_nZoom=%d"), nZoom, m_nZoom);
+	}
+	catch (CException* e)
+	{
+		DpiDbg(_T("ExecOpticalZoom %d threw"), nZoom);
+		e->Delete();
+	}
+
+	VariantClear(&varIn);
+
+	return bOK;
+}
+
 BOOL CTDLMarkdownPreviewCtrl::SetZoom(int nZoom)
 {
 	nZoom = max(10, min(1000, nZoom));
@@ -336,24 +401,7 @@ BOOL CTDLMarkdownPreviewCtrl::SetZoom(int nZoom)
 		return TRUE;
 	}
 
-	VARIANT varIn;
-	VariantInit(&varIn);
-	V_VT(&varIn) = VT_I4;
-	V_I4(&varIn) = nZoom;
-
-	BOOL bOK = FALSE;
-
-	try
-	{
-		ExecWB(OLECMDID_OPTICAL_ZOOM, OLECMDEXECOPT_DONTPROMPTUSER, &varIn, NULL);
-		bOK = TRUE;
-	}
-	catch (CException* e)
-	{
-		e->Delete();
-	}
-
-	VariantClear(&varIn);
+	BOOL bOK = ExecOpticalZoom(nZoom);
 
 	if (bOK)
 		m_nZoom = nZoom;
@@ -442,6 +490,8 @@ BOOL CTDLMarkdownPreviewCtrl::WriteHtmlToDocument()
 	const BSTR bstrHtml = ::SysAllocString(sHtml);
 	BOOL bOK = FALSE;
 
+	DpiDbg(_T("WriteHtml len=%d customCss=%d"), sHtml.GetLength(), s_sCustomCss.GetLength());
+
 	if (bstrHtml)
 	{
 		SAFEARRAY* psa = ::SafeArrayCreateVector(VT_VARIANT, 0, 1);
@@ -458,6 +508,7 @@ BOOL CTDLMarkdownPreviewCtrl::WriteHtmlToDocument()
 			if (SUCCEEDED(hr))
 				hr = pDoc->close();
 
+			DpiDbg(_T("WriteHtml hr=%08x"), (unsigned)hr);
 			bOK = SUCCEEDED(hr);
 
 			if (bOK)
@@ -509,6 +560,7 @@ CString CTDLMarkdownPreviewCtrl::GetDefaultCss(const LOGFONT* pLogFont, int nLin
 	CString sFontFamily = _T("'Segoe UI', Arial, sans-serif");
 	int nFontHeight = 15;
 	CString sLineHeight = _T("normal");
+	const int nDPI = max(1, GraphicsMisc::GetSystemDPI());
 
 	if (pLogFont)
 	{
@@ -520,11 +572,11 @@ CString CTDLMarkdownPreviewCtrl::GetDefaultCss(const LOGFONT* pLogFont, int nLin
 		}
 
 		if (pLogFont->lfHeight != 0)
-			nFontHeight = abs(pLogFont->lfHeight);
+			nFontHeight = MulDiv(abs(pLogFont->lfHeight), 96, nDPI);
 	}
 
 	if (nLineHeight > 0)
-		sLineHeight.Format(_T("%dpx"), nLineHeight);
+		sLineHeight.Format(_T("%dpx"), MulDiv(nLineHeight, 96, nDPI));
 
 	CString sCss;
 	sCss.Format(_T(
@@ -656,6 +708,8 @@ void CTDLMarkdownPreviewCtrl::OnDocumentComplete(LPDISPATCH pDisp, VARIANT* pUrl
 	m_bDocReady = TRUE;
 	m_bNavigatingBlank = FALSE;
 
+	DpiDbg(_T("OnDocumentComplete pendingFrag=%d pendingZoom=%d refreshed=%d"), m_bHasPendingFragment, m_nPendingZoom, m_bDpiZoomRefreshed);
+
 	if (m_bHasPendingFragment)
 	{
 		m_bHasPendingFragment = FALSE;
@@ -666,6 +720,16 @@ void CTDLMarkdownPreviewCtrl::OnDocumentComplete(LPDISPATCH pDisp, VARIANT* pUrl
 	{
 		const int nZoom = m_nPendingZoom;
 		m_nPendingZoom = 0;
+
+		if (!m_bDpiZoomRefreshed)
+		{
+			m_bDpiZoomRefreshed = TRUE;
+
+			// MSHTML caches the DPI mode before the UI handler is attached,
+			// so toggle the zoom once to make it re-read DOCHOSTUIFLAG_DPI_AWARE
+			ExecOpticalZoom((nZoom > 10) ? (nZoom - 1) : (nZoom + 1));
+		}
+
 		SetZoom(nZoom);
 	}
 
@@ -681,11 +745,17 @@ void CTDLMarkdownPreviewCtrl::ApplyHostUIHandler(IHTMLDocument2* pDoc)
 		return;
 
 	ICustomDoc* pCustom = NULL;
+	HRESULT hr = pDoc->QueryInterface(__uuidof(ICustomDoc), (void**)&pCustom);
 
-	if (SUCCEEDED(pDoc->QueryInterface(__uuidof(ICustomDoc), (void**)&pCustom)) && pCustom)
+	if (SUCCEEDED(hr) && pCustom)
 	{
-		pCustom->SetUIHandler(static_cast<IDocHostUIHandler*>(this));
+		HRESULT hr2 = pCustom->SetUIHandler(static_cast<IDocHostUIHandler*>(this));
+		DpiDbg(_T("SetUIHandler hr=%08x"), (unsigned)hr2);
 		pCustom->Release();
+	}
+	else
+	{
+		DpiDbg(_T("QI ICustomDoc failed hr=%08x"), (unsigned)hr);
 	}
 }
 
@@ -782,10 +852,12 @@ STDMETHODIMP CTDLMarkdownPreviewCtrl::GetHostInfo(DOCHOSTUIINFO* pInfo)
 		return E_POINTER;
 
 	pInfo->cbSize = sizeof(DOCHOSTUIINFO);
-	pInfo->dwFlags = (DOCHOSTUIFLAG_THEME | DOCHOSTUIFLAG_NO3DBORDER);
+	pInfo->dwFlags = (DOCHOSTUIFLAG_THEME | DOCHOSTUIFLAG_NO3DBORDER | DOCHOSTUIFLAG_DPI_AWARE);
 	pInfo->dwDoubleClick = DOCHOSTUIDBLCLK_DEFAULT;
 	pInfo->pchHostCss = NULL;
 	pInfo->pchHostNS = NULL;
+
+	DpiDbg(_T("GetHostInfo this=%p cbSize=%d flags=%08x"), this, (int)pInfo->cbSize, (unsigned)pInfo->dwFlags);
 
 	return S_OK;
 }

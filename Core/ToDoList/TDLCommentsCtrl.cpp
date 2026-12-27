@@ -1104,7 +1104,6 @@ void CTDLCommentsCtrl::InitSimpleTextToolbar()
 	static const UINT CHECK_CMDS[] =
 	{
 		ID_COMMENTS_MODE_PLAINTEXT,
-		ID_COMMENTS_MODE_READMODE,
 		ID_COMMENTS_MODE_MARKDOWN,
 		ID_COMMENTS_MARKDOWN_RAWHTML,
 		ID_COMMENTS_WORDWRAP,
@@ -1565,10 +1564,6 @@ void CTDLCommentsCtrl::OnSimpleTextModeCmd(UINT nID)
 		SetSimpleTextMode(SIMPLETEXT_MODE_PLAINTEXT);
 		break;
 
-	case ID_COMMENTS_MODE_READMODE:
-		// Deferred
-		break;
-
 	case ID_COMMENTS_MODE_MARKDOWN:
 		SetSimpleTextMode(SIMPLETEXT_MODE_MARKDOWN);
 		break;
@@ -1585,11 +1580,6 @@ void CTDLCommentsCtrl::OnUpdateSimpleTextMode(CCmdUI* pCmdUI)
 	case ID_COMMENTS_MODE_PLAINTEXT:
 		pCmdUI->Enable(bSimple);
 		pCmdUI->SetCheck((bSimple && (m_nSimpleTextMode != SIMPLETEXT_MODE_MARKDOWN)) ? 1 : 0);
-		break;
-
-	case ID_COMMENTS_MODE_READMODE:
-		pCmdUI->Enable(FALSE);
-		pCmdUI->SetCheck(0);
 		break;
 
 	case ID_COMMENTS_MODE_MARKDOWN:

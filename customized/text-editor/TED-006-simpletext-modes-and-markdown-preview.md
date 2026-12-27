@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | **Done** (Plain Text and Markdown modes, pane toolbar and preview implemented; Read Mode deferred/disabled) |
+| Status | **Done** (Plain Text and Markdown modes, pane toolbar and preview implemented; Read Mode removed from the toolbar) |
 | Upstream baseline | ToDoList 9.3.DP7 |
 | Scope | `Core/ToDoList` (`TDLCommentsCtrl`, `TDLSimpleTextContentCtrl`, `TDCSimpleTextContent`, `TDLToolbar`, comments pane), optional new core helper DLL, shared legacy IE browser control |
 | Related | [index.md](../index.md), [TED-001](../text-editor/TED-001-comments-toolbar-in-main-toolbar.md), [TED-004](TED-004-comments-auto-indent.md), [TED-005](TED-005-comments-display-toggles.md), [UI-006](../ui/UI-006-toolbar-architecture.md), [GEN-004](../general/GEN-004-webview-based-ui-extensions.md) |
@@ -720,6 +720,17 @@ Behaviour details:
   A WinForms harness initially appeared to contradict TDL because its reflection
   `ExecWB` calls reported success without changing the rendered box; it never exercised
   the zoom semantics that broke TDL. Temporary `DpiDbg` instrumentation was removed.
+
+### 6i. Read Mode button removed (2026-12-27)
+
+- The unimplemented Read Mode button was removed from the Simple Text pane toolbar
+  because the Markdown preview covers the read-only use case. `GetSimpleTextToolbarSpec()`
+  now lists Plain Text, Markdown, separator, then the editor/preview options.
+- The `ID_COMMENTS_MODE_READMODE` command ID, tooltip string, icon-strip slot (`228`) and
+  `SIMPLETEXT_MODE_READMODE` enum value remain reserved so persisted `SimpleTextMode=1`
+  values still clamp to Plain Text and the positional icon keys stay stable.
+- Removed the Read Mode cases from `OnSimpleTextModeCmd`/`OnUpdateSimpleTextMode` and the
+  toolbar check-button list.
 
 ### 7. Phased plan status
 

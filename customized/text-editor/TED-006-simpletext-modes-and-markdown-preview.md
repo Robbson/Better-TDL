@@ -739,6 +739,31 @@ Behaviour details:
   text. The control now handles `WM_SETFONT` and resets the selection-field and list item
   heights from the current font using the same `COwnerdrawComboBoxBase` formula
   (`GetFontPixelSize` plus edge/fudge padding), and does the same on subclassing.
+
+### 6k. Code-block tab width in Markdown preview (2026-12-27)
+
+- MSHTML does not support CSS `tab-size`, so code blocks rendered tabs at the
+  browser's default tab stops instead of the editor's 2-column width
+  (`TDLSimpleTextContentCtrl.cpp` `TAB_WIDTH = 2`).
+- `MarkdownConverter` now replaces the default Markdig `CodeBlockRenderer` with a
+  `TabExpandingCodeBlockRenderer`. For fenced code blocks whose opening fence is preceded
+  only by whitespace (including fences nested inside lists), it rebuilds the content lines
+  from the normalized source lines: each line's tabs are expanded to spaces at 2-column
+  stops and the opening fence's indentation width is removed as a baseline. This keeps
+  relative indentation identical to the plain-text editor (a tab after an odd fence
+  indentation expands to one space, not two) and avoids Markdig's own tab-based
+  indentation stripping shifting columns. Other code blocks fall back to expanding tabs
+  in Markdig's parsed `CodeBlock` line slices; non-fenced `StringLineGroup` tabs are
+  expanded in place before `base.Write`.
+- The source normalizer (`NormalizeSource`, formerly `NormalizeBulletPrefixes`) keeps
+  tracking fenced code blocks solely to skip custom bullet-prefix rewriting inside them;
+  its fence detection no longer limits indentation to 3 characters so nested list fences
+  are also protected. Tabs outside code blocks are untouched.
+- The earlier source-level and slice-only implementations failed for the
+  `Markdown Test.tdl` / `Code Mix` task because its fences are indented by multiple
+  tabs/spaces inside nested bullet items and mixed tabs/spaces produced inconsistent
+  relative indentation (`firstName` was over-indented versus `class`); the fence-baseline
+  source reconstruction fixes both cases.
 - Root cause of the remaining visual difference: `m_toolbar.GetFont()` is the default GUI
   font (Segoe UI 9pt) because the pane toolbar does not inherit the app UI font, so the
   combobox rendered taller than every other combobox (which use the pane/frame Tahoma 8pt

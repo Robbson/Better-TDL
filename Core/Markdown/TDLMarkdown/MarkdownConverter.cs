@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
 using Markdig;
+using Markdig.Helpers;
 using Markdig.Renderers;
 using Markdig.Renderers.Html;
 using Markdig.Syntax;
@@ -18,7 +20,124 @@ namespace TDLMarkdown
         private sealed class NormalizedMarkdown
         {
             public string Text;
+            public string[] Lines;
             public string[] LineMarkers;
+        }
+
+        private const int CodeTabWidth = 2;
+
+        // MSHTML does not support CSS tab-size, so code-block tabs are expanded
+        // using the parsed code blocks rather than a source-level fence scan,
+        // which would miss fences nested inside lists.
+        private sealed class TabExpandingCodeBlockRenderer : CodeBlockRenderer
+        {
+            private readonly string[] sourceLines;
+
+            public TabExpandingCodeBlockRenderer(string[] sourceLines)
+            {
+                this.sourceLines = sourceLines;
+            }
+
+            protected override void Write(HtmlRenderer renderer, CodeBlock obj)
+            {
+                FencedCodeBlock fenced = obj as FencedCodeBlock;
+
+                if ((fenced != null) && TryBuildFencedLines(fenced, sourceLines, out StringLineGroup lines))
+                {
+                    StringLineGroup original = obj.Lines;
+                    obj.Lines = lines;
+
+                    try
+                    {
+                        base.Write(renderer, obj);
+                    }
+                    finally
+                    {
+                        obj.Lines = original;
+                    }
+
+                    return;
+                }
+
+                ExpandSliceTabs(obj);
+                base.Write(renderer, obj);
+            }
+
+            private static void ExpandSliceTabs(CodeBlock obj)
+            {
+                StringLineGroup lines = obj.Lines;
+
+                for (int i = 0; i < lines.Count; i++)
+                {
+                    StringLine line = lines.Lines[i];
+
+                    if (line.Slice.IndexOf('\t') < 0)
+                        continue;
+
+                    string expanded = ExpandTabs(line.Slice.ToString(), CodeTabWidth);
+                    lines.Lines[i] = new StringLine(new StringSlice(expanded), line.Line, line.Position, line.Column);
+                }
+            }
+
+            private static bool TryBuildFencedLines(FencedCodeBlock fenced, string[] sourceLines, out StringLineGroup lines)
+            {
+                lines = new StringLineGroup(1);
+
+                if ((fenced.Line < 0) || (fenced.Line >= sourceLines.Length))
+                    return false;
+
+                string fenceLine = sourceLines[fenced.Line];
+                int fenceIndent = 0;
+
+                while ((fenceIndent < fenceLine.Length) && ((fenceLine[fenceIndent] == ' ') || (fenceLine[fenceIndent] == '\t')))
+                    fenceIndent++;
+
+                if (fenceIndent >= fenceLine.Length)
+                    return false;
+
+                char fenceChar = fenceLine[fenceIndent];
+
+                if ((fenceChar != '`') && (fenceChar != '~'))
+                    return false;
+
+                int baselineWidth = GetExpandedColumn(fenceLine, fenceIndent);
+                StringLineGroup result = new StringLineGroup(Math.Max(1, fenced.Lines.Count));
+
+                for (int i = 0; i < fenced.Lines.Count; i++)
+                {
+                    int lineNumber = fenced.Lines.Lines[i].Line;
+
+                    if ((lineNumber < 0) || (lineNumber >= sourceLines.Length))
+                        return false;
+
+                    string line = ExpandTabs(sourceLines[lineNumber], CodeTabWidth);
+                    int leadingSpaces = 0;
+
+                    while ((leadingSpaces < line.Length) && (line[leadingSpaces] == ' '))
+                        leadingSpaces++;
+
+                    int remove = Math.Min(baselineWidth, leadingSpaces);
+                    result.Add(new StringSlice(line.Substring(remove)));
+                }
+
+                lines = result;
+                return true;
+            }
+
+            private static int GetExpandedColumn(string line, int length)
+            {
+                int column = 0;
+
+                for (int i = 0; i < length; i++)
+                {
+                    if (line[i] == '\t')
+                        column += CodeTabWidth - (column % CodeTabWidth);
+                    else
+                        column++;
+                }
+
+                return column;
+            }
         }
 
         private static MarkdownPipeline CreatePipeline(bool allowRawHtml)
@@ -41,7 +160,7 @@ namespace TDLMarkdown
 
             // TDL-specific prefixes are rewritten to standard Markdown list markers
             // before parsing, keeping their original text for the HTML renderer.
-            NormalizedMarkdown normalized = NormalizeBulletPrefixes(markdown, ParseBulletPrefixes(bulletPrefixes));
+            NormalizedMarkdown normalized = NormalizeSource(markdown, ParseBulletPrefixes(bulletPrefixes));
             MarkdownPipeline pipeline = allowRawHtml ? Pipeline : PipelineNoHtml;
             MarkdownDocument document = Markdown.Parse(normalized.Text, pipeline);
             AnnotateListItemBullets(document, normalized.LineMarkers);
@@ -51,6 +170,12 @@ namespace TDLMarkdown
             {
                 HtmlRenderer renderer = new HtmlRenderer(writer);
                 pipeline.Setup(renderer);
+
+                TabExpandingCodeBlockRenderer codeRenderer = new TabExpandingCodeBlockRenderer(normalized.Lines);
+
+                if (!renderer.ObjectRenderers.Replace<CodeBlockRenderer>(codeRenderer))
+                    renderer.ObjectRenderers.Add(codeRenderer);
+
                 renderer.Render(document);
                 writer.Flush();
                 return writer.ToString();
@@ -125,93 +250,104 @@ namespace TDLMarkdown
             return false;
         }
 
-        private static NormalizedMarkdown NormalizeBulletPrefixes(string markdown, List<string> prefixes)
+        private static NormalizedMarkdown NormalizeSource(string markdown, List<string> prefixes)
         {
             // Normalize line endings so array indexes match Markdig's line numbers.
             string text = markdown.Replace("\r\n", "\n").Replace('\r', '\n');
             string[] lines = text.Split('\n');
             string[] lineMarkers = new string[lines.Length];
 
-            if (prefixes.Count > 0)
+            // Track fenced code blocks so prefixes inside them are left untouched.
+            char fenceChar = '\0';
+            int fenceLength = 0;
+
+            for (int nLine = 0; nLine < lines.Length; nLine++)
             {
-                // Track fenced code blocks so prefixes inside them are left untouched.
-                char fenceChar = '\0';
-                int fenceLength = 0;
+                string line = lines[nLine];
+                int nIndent = 0;
 
-                for (int nLine = 0; nLine < lines.Length; nLine++)
+                while ((nIndent < line.Length) && ((line[nIndent] == ' ') || (line[nIndent] == '\t')))
+                    nIndent++;
+
+                if (TryGetFence(line, nIndent, out char ch, out int len))
                 {
-                    string line = lines[nLine];
-                    int nIndent = 0;
-
-                    while ((nIndent < line.Length) && ((line[nIndent] == ' ') || (line[nIndent] == '\t')))
-                        nIndent++;
-
-                    if ((nIndent <= 3) && TryGetFence(line, nIndent, out char ch, out int len))
+                    if (fenceChar == '\0')
                     {
-                        if (fenceChar == '\0')
-                        {
-                            fenceChar = ch;
-                            fenceLength = len;
-                            continue;
-                        }
-
-                        if ((ch == fenceChar) && (len >= fenceLength) && string.IsNullOrWhiteSpace(line.Substring(nIndent + len).TrimStart(ch)))
-                        {
-                            fenceChar = '\0';
-                            fenceLength = 0;
-                            continue;
-                        }
+                        fenceChar = ch;
+                        fenceLength = len;
+                        continue;
                     }
 
-                    if (fenceChar != '\0')
+                    if ((ch == fenceChar) && (len >= fenceLength) && string.IsNullOrWhiteSpace(line.Substring(nIndent + len).TrimStart(ch)))
+                    {
+                        fenceChar = '\0';
+                        fenceLength = 0;
+                        continue;
+                    }
+                }
+
+                if (fenceChar != '\0')
+                    continue;
+
+                string rest = line.Substring(nIndent);
+                string markerText = null;
+
+                // Rewrite a line-leading TDL bullet prefix to a standard "-"
+                // item while remembering its original text for data-bullet.
+                foreach (string prefix in prefixes)
+                {
+                    if (!rest.StartsWith(prefix, StringComparison.Ordinal))
                         continue;
 
-                    string rest = line.Substring(nIndent);
-                    string markerText = null;
+                    markerText = prefix.TrimEnd();
 
-                    // Rewrite a line-leading TDL bullet prefix to a standard "-"
-                    // item while remembering its original text for data-bullet.
-                    foreach (string prefix in prefixes)
-                    {
-                        if (!rest.StartsWith(prefix, StringComparison.Ordinal))
-                            continue;
+                    // Preserve any extra space/tab following the prefix; only
+                    // add one space if the content starts immediately after it.
+                    string tail = rest.Substring(prefix.Length);
+                    string marker = ((tail.Length == 0) ||
+                                     ((tail[0] != ' ') && (tail[0] != '\t'))) ? "- " : "-";
 
-                        markerText = prefix.TrimEnd();
-
-                        // Preserve any extra space/tab following the prefix; only
-                        // add one space if the content starts immediately after it.
-                        string tail = rest.Substring(prefix.Length);
-                        string marker = ((tail.Length == 0) ||
-                                         ((tail[0] != ' ') && (tail[0] != '\t'))) ? "- " : "-";
-
-                        lines[nLine] = line.Substring(0, nIndent) + marker + tail;
-                        break;
-                    }
-
-                    // Standard "-", "+" and "*" items also keep their literal
-                    // marker so CSS can reproduce the plain editor output.
-                    lineMarkers[nLine] = markerText ?? GetStandardBulletMarker(rest);
+                    lines[nLine] = line.Substring(0, nIndent) + marker + tail;
+                    break;
                 }
-            }
-            else
-            {
-                // No custom prefixes configured: still record standard bullet markers.
-                for (int nLine = 0; nLine < lines.Length; nLine++)
-                {
-                    int nIndent = 0;
 
-                    while ((nIndent < lines[nLine].Length) && ((lines[nLine][nIndent] == ' ') || (lines[nLine][nIndent] == '\t')))
-                        nIndent++;
-
-                    lineMarkers[nLine] = GetStandardBulletMarker(lines[nLine].Substring(nIndent));
-                }
+                // Standard "-", "+" and "*" items also keep their literal
+                // marker so CSS can reproduce the plain editor output.
+                lineMarkers[nLine] = markerText ?? GetStandardBulletMarker(rest);
             }
 
             return new NormalizedMarkdown
             {
                 Text = string.Join("\n", lines),
+                Lines = lines,
                 LineMarkers = lineMarkers,
             };
+        }
+
+        private static string ExpandTabs(string line, int tabWidth)
+        {
+            if (line.IndexOf('\t') < 0)
+                return line;
+
+            StringBuilder builder = new StringBuilder(line.Length);
+            int column = 0;
+
+            foreach (char ch in line)
+            {
+                if (ch == '\t')
+                {
+                    int spaces = tabWidth - (column % tabWidth);
+                    builder.Append(' ', spaces);
+                    column += spaces;
+                }
+                else
+                {
+                    builder.Append(ch);
+                    column++;
+                }
+            }
+
+            return builder.ToString();
         }
 
         private static string GetStandardBulletMarker(string rest)

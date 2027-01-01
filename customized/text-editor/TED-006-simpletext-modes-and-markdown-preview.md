@@ -820,6 +820,16 @@ Behaviour details:
 - Dark mode still requires a restart (`Tools > Toggle Dark Mode`), so the override is
   rebuilt when the preview document is written after startup.
 
+### 6n. Dark mode dropdown hover colour (2027-01-02)
+
+- `CTDLMarkdownStyleComboBox` derived from plain `CComboBox` and was not owner-drawn, so
+  the Windows dark app-mode listbox drew the hovered dropdown item with a light/white
+  highlight while TDL's `WM_CTLCOLORLISTBOX` hook kept the text white. It now derives from
+  `COwnerdrawComboBoxBase`, using the shared `GetItemColors` highlight/text colours
+  (`COLOR_HIGHLIGHT` → `DM_HIGHLIGHT` blue in dark mode), matching all other comboboxes.
+  `IDC_MARKDOWNCSS` in `ToDoList.rc` gained `CBS_OWNERDRAWFIXED` for the preferences page
+  subclass; the duplicated `OnSetFont`/item-height code was replaced by the base class.
+
 ### 7. Phased plan status
 
 | Phase | Status | Notes |

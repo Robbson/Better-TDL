@@ -250,7 +250,7 @@ STYLE DS_SETFONT | WS_CHILD
 FONT 8, "Tahoma", 0, 0, 0x1
 BEGIN
     LTEXT           "Stylesheet used to render the Markdown preview:",IDC_STATIC,7,7,387,8
-    COMBOBOX        IDC_MARKDOWNCSS,7,19,200,126,CBS_DROPDOWNLIST | CBS_HASSTRINGS | WS_VSCROLL | WS_TABSTOP
+    COMBOBOX        IDC_MARKDOWNCSS,7,19,200,126,CBS_DROPDOWNLIST | CBS_OWNERDRAWFIXED | CBS_HASSTRINGS | WS_VSCROLL | WS_TABSTOP
     LTEXT           "Stylesheets are loaded from the Resources\\Markdown-Styles folder.",IDC_STATIC,7,40,387,18
     CONTROL         "Override stylesheet colours in &Dark Mode",IDC_MARKDOWNDARKOVERRIDE,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,62,387,10

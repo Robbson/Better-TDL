@@ -8,7 +8,9 @@
 /////////////////////////////////////////////////////////////////////////////
 // CTDLMarkdownStyleComboBox window
 
-class CTDLMarkdownStyleComboBox : public CComboBox
+#include "..\shared\ownerdrawcomboboxbase.h"
+
+class CTDLMarkdownStyleComboBox : public COwnerdrawComboBoxBase
 {
 public:
 	CTDLMarkdownStyleComboBox();
@@ -26,15 +28,11 @@ protected:
 	BOOL m_bStylesLoaded;
 
 protected:
-	void BuildCombo();
+	void BuildCombo() override;
 	int FindStyleFile(LPCTSTR szStyleFile) const;
-	void InitItemHeight();
-	int CalcMinItemHeight(BOOL bList) const;
 
 protected:
 	virtual void PreSubclassWindow();
-
-	afx_msg LRESULT OnSetFont(WPARAM wp, LPARAM lp);
 
 	DECLARE_MESSAGE_MAP()
 };

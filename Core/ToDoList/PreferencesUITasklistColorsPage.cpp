@@ -187,7 +187,44 @@ BOOL CPreferencesUITasklistColorsPage::OnInitDialog()
 	// disable translation of user-entered text
 	CLocalizer::EnableTranslation(m_cbAttributes, FALSE);
 	CLocalizer::EnableTranslation(m_cbTreeFonts, FALSE);
-	
+
+	// Mark settings stored separately for light and dark mode
+	static const UINT PERMODE_CTRLS[] =
+	{
+		IDC_COLORPRIORITY,
+		IDC_INDIVIDUALPRIORITYCOLORS,
+		IDC_GRADIENTPRIORITYCOLORS,
+		IDC_SCHEMEPRIORITYCOLORS,
+		IDC_USEHLSGRADIENT,
+		IDC_SPECIFYGRIDLINECOLOR,
+		IDC_ALTERNATELINECOLOR,
+		IDC_SPECIFYGROUPHEADERBKCOLOR,
+		IDC_COLORTASKBKGND,
+		IDC_COLORTEXTBYATTRIBUTE,
+		IDC_COLORTEXTBYPRIORITY,
+		IDC_COLORTASKSBYCOLOR,
+		IDC_NOCOLORTASKS,
+		IDC_STARTTASKCOLOR,
+		IDC_STARTTODAYTASKCOLOR,
+		IDC_DUETASKCOLOR,
+		IDC_DUETODAYTASKCOLOR,
+		IDC_SPECIFYDONECOLOR,
+		IDC_SPECIFYFLAGGEDCOLOR,
+		IDC_SPECIFYREFERENCECOLOR,
+	};
+
+	for (int nCtrl = 0; nCtrl < _countof(PERMODE_CTRLS); nCtrl++)
+	{
+		CWnd* pCtrl = GetDlgItem(PERMODE_CTRLS[nCtrl]);
+
+		if (pCtrl)
+		{
+			CString sLabel;
+			pCtrl->GetWindowText(sLabel);
+			pCtrl->SetWindowText(sLabel + _T("*"));
+		}
+	}
+
 	return TRUE;  // return TRUE unless you set the focus to a control
 	              // EXCEPTION: OCX Property Pages should return FALSE
 }

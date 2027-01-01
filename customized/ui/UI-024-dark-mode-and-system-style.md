@@ -256,6 +256,18 @@ colour-related and explains it in place:
 
 Do this first, without moving pages or changing keys:
 
+- **Implemented (2027-01-01):** on **User Interface > Fonts and Colours**,
+  `CPreferencesUITasklistColorsPage::OnInitDialog` appends `*` at runtime to the labels
+  of the per-mode controls (priority colouring/options/HLS, gridlines, alternate line,
+  group header background, task background colour, the four task-title colouring
+  options, and the started/starts-today/due/due-today/completed/flagged/reference task
+  colour checkboxes). The suffix is appended after dialog localisation so existing
+  translations are preserved. A footnote at the bottom of the page reads
+  `* Stored separately for Light and Dark Mode` (`IDD_PREFUITASKLISTCOLORS_PAGE`,
+  height increased to 616 DLU; long checkbox labels widened to fit the suffix).
+- Still open: mark the dark-ignored theme controls with a reason, optionally show the
+  active mode in the dialog/page, and mention per-mode colours in the toggle prompt.
+
 - Add a page-level note or info text on **User Interface > Fonts and Colours** stating
   that colours and colour options are stored separately for light and dark mode, while
   fonts and the "use tree font" options are shared.

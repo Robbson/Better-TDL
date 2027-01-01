@@ -8,6 +8,7 @@
 
 #include "..\todolist\tdcstruct.h"
 #include "..\todolist\todoitem.h"
+#include "..\Interfaces\TasklistSchemaDef.h"
 
 #include "..\shared\DateHelper.h"
 
@@ -68,6 +69,7 @@ TESTRESULT CTaskFileTest::Run()
 	TestMergeTaskAttributesExcludingEmptySrcValues();
 	TestMergeTaskAttributesPreservingNonEmptyDestValues();
 	TestMergeTaskAttributesPreservingNonEmptyDestValuesAndExcludingEmptySrcValues();
+	TestMergeTaskAttributesNormalisingHistoricalIcon();
 	TestSetGetCustomComments();
 
 	// -----------------------------------------------------
@@ -292,6 +294,43 @@ void CTaskFileTest::TestMergeTaskAttributesPreservingNonEmptyDestValuesAndExclud
 			ExpectTrue(tdiDestCopy == tdiSrcFull);
 		}
 	}
+}
+
+void CTaskFileTest::TestMergeTaskAttributesNormalisingHistoricalIcon()
+{
+	CTDCScopedTest test(*this, _T("CTaskFile::MergeTaskAttributes(HistoricalIcon)"));
+
+	CTaskFile tasksSrc;
+	HTASKITEM hSrc = tasksSrc.NewTask(CString(_T("Task")), NULL, 1, 0);
+
+	// Write the legacy sentinel directly to avoid the write-side assert
+	ExpectTrue(tasksSrc.SetTaskAttribute(hSrc, TDL_TASKICON, _T("-1")));
+
+	// Reading attributes normalises the sentinel to empty
+	{
+		TODOITEM tdi;
+		ExpectTrue(tasksSrc.GetTaskAttributes(hSrc, tdi));
+		ExpectTrue(tdi.sIcon.IsEmpty());
+	}
+
+	// Merging into an empty destination normalises the sentinel to empty
+	{
+		TODOITEM tdiDest;
+		ExpectTrue(tasksSrc.MergeTaskAttributes(hSrc, tdiDest, TDLMTA_OVERWRITEALL));
+		ExpectTrue(tdiDest.sIcon.IsEmpty());
+	}
+
+	// Merging into a destination with an icon clears the icon
+	{
+		TODOITEM tdiDest;
+		tdiDest.sIcon = _T("42");
+
+		ExpectTrue(tasksSrc.MergeTaskAttributes(hSrc, tdiDest, TDLMTA_OVERWRITEALL));
+		ExpectTrue(tdiDest.sIcon.IsEmpty());
+	}
+
+	// GetTaskIcon continues to filter the sentinel
+	ExpectTrue(Misc::IsEmpty(tasksSrc.GetTaskIcon(hSrc)));
 }
 
 void CTaskFileTest::TestSetGetCustomComments()

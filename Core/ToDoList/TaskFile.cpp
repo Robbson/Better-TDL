@@ -1905,7 +1905,7 @@ BOOL CTaskFile::MergeTaskAttributes(HTASKITEM hSrcTask, TODOITEM& tdiDest, const
 		GETATTRIB(TDCA_CREATEDBY,		TDL_TASKCREATEDBY,		tdiDest.sCreatedBy = GetTaskString(hSrcTask, TDL_TASKCREATEDBY));
 		GETATTRIB(TDCA_EXTERNALID,		TDL_TASKEXTERNALID,		tdiDest.sExternalID = GetTaskString(hSrcTask, TDL_TASKEXTERNALID));
 		GETATTRIB(TDCA_VERSION,			TDL_TASKVERSION,		tdiDest.sVersion = GetTaskString(hSrcTask, TDL_TASKVERSION));
-		GETATTRIB(TDCA_ICON,			TDL_TASKICON,			tdiDest.sIcon = GetTaskString(hSrcTask, TDL_TASKICON));
+		GETATTRIB(TDCA_ICON,			TDL_TASKICON,			tdiDest.sIcon = GetTaskIcon(hSrcTask));
 		GETATTRIB(TDCA_LASTMODBY,		TDL_TASKLASTMODBY,		tdiDest.sLastModifiedBy = GetTaskString(hSrcTask, TDL_TASKLASTMODBY));
 
 		GETATTRIB(TDCA_FLAG,			TDL_TASKFLAG,			tdiDest.bFlagged = IsTaskFlagged(hSrcTask, bCalc));

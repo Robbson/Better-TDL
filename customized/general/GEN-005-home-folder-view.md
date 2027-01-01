@@ -76,12 +76,16 @@ conversion are retried as ANSI. Top-level rows remain bold because the tree rend
 always bolds tasks whose parent is the root (`TDLTaskCtrlBase.cpp:2368`); this is existing
 upstream behaviour, not a Home setting.
 
-Row colouring is text-only and mirrors the MRU tasklist switcher, except that closed
-`.tdl` files use a lighter gray (`RGB(150,150,150)`) and other files use dark brown
-(`RGB(101,67,33)`) so they remain distinguishable from bold open titles. When an open
-`.tdl` row has a tasklist tab colour, that colour is used as the row background while the
-text colour still reflects the open/modified state; for dark tab colours the text switches
-to the best contrasting colour, matching the adaptive tab title colour:
+Row colouring mirrors the MRU tasklist switcher, except that closed `.tdl` files use a
+lighter gray (`RGB(150,150,150)`) and other files use dark brown (`RGB(101,67,33)`) so
+they remain distinguishable from bold open titles. Per-task colours are text-only unless
+the `ColorTaskBackground` preference (`TDCS_TASKCOLORISBACKGROUND`, "Use a task's colour
+for its title background") is enabled; that preference is stored per mode and defaults to
+`TRUE` in dark mode, so in dark mode Home rows use the task colour as the title background
+with the best contrasting text. When an open `.tdl` row has a tasklist tab colour and no
+task colour background applies, that colour is used as the row background while the text
+colour still reflects the open/modified state; for dark tab colours the text switches to
+the best contrasting colour, matching the adaptive tab title colour:
 
 | State | Text colour | Background |
 |---|---|---|
@@ -95,7 +99,9 @@ to the best contrasting colour, matching the adaptive tab title colour:
 `CToDoListWnd::OnFileHome` creates or refreshes a normal `CFilteredToDoCtrl` with no file
 path, loads the generated `CTaskFile` through the new public
 `CToDoCtrl::LoadVirtualTasks`, calls `SetReadonly(TRUE)`, clears the column configuration
-down to the fixed set above, forces text-only per-task colours, and adds it as a tab. The
+down to the fixed set above, disables priority/attribute/none title colouring so per-task
+colours apply, and applies the `ColorTaskBackground` preference (`TDCS_TASKCOLORISBACKGROUND`)
+from the active mode's preferences, and adds it as a tab. The
 tab is marked with `CToDoCtrl::IsHomeFolderView()`; `IsPristine()` returns false for it so
 it can coexist with an empty untitled tasklist, and it is excluded from session save and
 from time-tracker/reminder registration. Drag/drop is explicitly disabled

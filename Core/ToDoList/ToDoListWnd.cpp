@@ -2845,8 +2845,7 @@ void CToDoListWnd::SetHomeFolderViewStyles(CFilteredToDoCtrl& tdc)
 	if (tdc.HasStyle(TDCS_COLORTEXTBYATTRIBUTE))
 		styles[TDCS_COLORTEXTBYATTRIBUTE] = FALSE;
 
-	if (tdc.HasStyle(TDCS_TASKCOLORISBACKGROUND))
-		styles[TDCS_TASKCOLORISBACKGROUND] = FALSE;
+	styles[TDCS_TASKCOLORISBACKGROUND] = Prefs().GetColorTaskBackground();
 
 	tdc.ModifyStyles(styles);
 }

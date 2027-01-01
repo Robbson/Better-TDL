@@ -469,6 +469,11 @@ Date checkboxes:
 
 Colour picker:
 
+- Automatic task colour (`0`/`CLR_NONE` in the task data) is now normalised to
+  `CLR_DEFAULT` when refreshing `m_crColour`. Previously the legacy bar passed the raw
+  `0` colour to `CColourPickerEx`, which drew the "Sample Text" caption in black even in
+  dark mode. With `CLR_DEFAULT` the picker uses `GetSysColor(COLOR_WINDOWTEXT)`, so the
+  sample text is white on the dark control background and remains black in light mode.
 - `CTDLTaskAttributeBarCtrl::OnCommand()` now calls the base class first. MFC performs
   control notification reflection inside `CWnd::OnCommand()`, so the previous early
   `return TRUE` prevented `CColourPickerEx` from receiving its reflected `BN_CLICKED`

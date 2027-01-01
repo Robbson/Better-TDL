@@ -1166,10 +1166,15 @@ void CTDLTaskAttributeBarCtrl::RefreshAllValues()
 
 		COLORREF crColor = CLR_DEFAULT;
 
-		if (m_multitasker.GetTasksColor(m_aSelectedTaskIDs, crColor))
+		if (m_multitasker.GetTasksColor(m_aSelectedTaskIDs, crColor) &&
+			(crColor != 0) && (crColor != CLR_NONE))
+		{
 			m_crColour = crColor;
+		}
 		else
+		{
 			m_crColour = CLR_DEFAULT;
+		}
 
 		if (m_multitasker.GetTasksDate(m_aSelectedTaskIDs, TDCD_START, date) && IsCtrlDateSet(date))
 		{

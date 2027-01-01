@@ -19,7 +19,8 @@ static char THIS_FILE[] = __FILE__;
 
 CPreferencesMarkdownPage::CPreferencesMarkdownPage()
 	:
-	CPreferencesPageBase(IDD_PREFMARKDOWN_PAGE)
+	CPreferencesPageBase(IDD_PREFMARKDOWN_PAGE),
+	m_bDarkModeOverride(TRUE)
 {
 }
 
@@ -33,6 +34,7 @@ void CPreferencesMarkdownPage::DoDataExchange(CDataExchange* pDX)
 
 	DDX_Control(pDX, IDC_MARKDOWNCSS, m_cbStyle);
 	m_cbStyle.DDX(pDX, m_sStyleFile);
+	DDX_Check(pDX, IDC_MARKDOWNDARKOVERRIDE, m_bDarkModeOverride);
 }
 
 BEGIN_MESSAGE_MAP(CPreferencesMarkdownPage, CPreferencesPageBase)
@@ -59,6 +61,8 @@ void CPreferencesMarkdownPage::LoadPreferences(const IPreferences* pPrefs, LPCTS
 
 	if (m_sStyleFile.IsEmpty())
 		m_sStyleFile = CTDLMarkdownPreviewCtrl::GetDefaultStyleFile();
+
+	m_bDarkModeOverride = pPrefs->GetProfileInt(szKey, _T("MarkdownDarkModeOverride"), TRUE);
 }
 
 void CPreferencesMarkdownPage::SavePreferences(IPreferences* pPrefs, LPCTSTR szKey) const
@@ -69,4 +73,5 @@ void CPreferencesMarkdownPage::SavePreferences(IPreferences* pPrefs, LPCTSTR szK
 		sStyleFile = CTDLMarkdownPreviewCtrl::GetDefaultStyleFile();
 
 	pPrefs->WriteProfileString(szKey, _T("MarkdownStyleFile"), sStyleFile);
+	pPrefs->WriteProfileInt(szKey, _T("MarkdownDarkModeOverride"), m_bDarkModeOverride);
 }

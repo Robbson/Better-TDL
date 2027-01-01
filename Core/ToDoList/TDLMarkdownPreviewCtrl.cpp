@@ -8,6 +8,7 @@
 #include "ToDoItem.h"
 #include "resource.h"
 
+#include "..\Shared\DarkMode.h"
 #include "..\Shared\EnMenu.h"
 #include "..\Shared\FileMisc.h"
 #include "..\Shared\GraphicsMisc.h"
@@ -56,6 +57,82 @@ static int OpticalZoomToPercent(int nOptical)
 	return MulDiv(nOptical, 96, nDPI);
 }
 
+struct MDCSSCOLOURS
+{
+	COLORREF crBack;
+	COLORREF crText;
+	COLORREF crMuted;
+	COLORREF crBorder;
+	COLORREF crCodeBack;
+	COLORREF crLink;
+	COLORREF crTableAlt;
+};
+
+static MDCSSCOLOURS GetMarkdownCssColours()
+{
+	MDCSSCOLOURS cols;
+
+	cols.crBack = GetSysColor(COLOR_WINDOW);
+	cols.crText = GetSysColor(COLOR_WINDOWTEXT);
+
+	const BOOL bDark = IsDarkColour(cols.crBack);
+
+	cols.crMuted = BlendColour(cols.crText, cols.crBack, 65);
+	cols.crBorder = BlendColour(cols.crText, cols.crBack, bDark ? 22 : 14);
+	cols.crCodeBack = BlendColour(cols.crText, cols.crBack, bDark ? 8 : 5);
+	cols.crLink = (bDark ? RGB(88, 166, 255) : RGB(9, 105, 218));
+	cols.crTableAlt = BlendColour(cols.crText, cols.crBack, 3);
+
+	return cols;
+}
+
+static CString GetDarkOverrideCss()
+{
+	const MDCSSCOLOURS cols = GetMarkdownCssColours();
+
+	if (!IsDarkColour(cols.crBack))
+		return _T("");
+
+	const CString sBack(FormatColour(cols.crBack));
+	const CString sText(FormatColour(cols.crText));
+	const CString sMuted(FormatColour(cols.crMuted));
+	const CString sBorder(FormatColour(cols.crBorder));
+	const CString sCodeBack(FormatColour(cols.crCodeBack));
+	const CString sLink(FormatColour(cols.crLink));
+	const CString sTableAlt(FormatColour(cols.crTableAlt));
+
+	CString sCss;
+	sCss.Format(_T(
+		"html, body { background: %s !important; color: %s !important; }\n"
+		"h5, h6 { color: %s !important; }\n"
+		"h2, hr { border-color: %s !important; }\n"
+		"a { color: %s !important; }\n"
+		"blockquote { color: %s !important; border-left-color: %s !important; }\n"
+		"code, pre { background-color: %s !important; color: %s !important; }\n"
+		"pre code { background-color: transparent !important; }\n"
+		"table th, table td { border-color: %s !important; }\n"
+		"table th { background-color: %s !important; }\n"
+		"table tr:nth-child(2n) { background-color: %s !important; }\n"
+		"kbd { border-color: %s !important; background-color: %s !important; color: %s !important; }\n"),
+		(LPCTSTR)sBack,
+		(LPCTSTR)sText,
+		(LPCTSTR)sMuted,
+		(LPCTSTR)sBorder,
+		(LPCTSTR)sLink,
+		(LPCTSTR)sMuted,
+		(LPCTSTR)sBorder,
+		(LPCTSTR)sCodeBack,
+		(LPCTSTR)sText,
+		(LPCTSTR)sBorder,
+		(LPCTSTR)sTableAlt,
+		(LPCTSTR)sTableAlt,
+		(LPCTSTR)sBorder,
+		(LPCTSTR)sCodeBack,
+		(LPCTSTR)sText);
+
+	return sCss;
+}
+
 static HWND FindIeServerWindow(HWND hwnd)
 {
 	HWND hChild = ::GetWindow(hwnd, GW_CHILD);
@@ -86,6 +163,7 @@ static HWND FindIeServerWindow(HWND hwnd)
 
 static CString s_sCustomCss;
 static CString s_sCurrentStyleFile;
+static BOOL s_bDarkModeOverride = TRUE;
 
 static CList<CTDLMarkdownPreviewCtrl*, CTDLMarkdownPreviewCtrl*>& GetLivePreviews()
 {
@@ -151,6 +229,16 @@ void CTDLMarkdownPreviewCtrl::SetCustomCss(const CString& sCss)
 CString CTDLMarkdownPreviewCtrl::GetCustomCss()
 {
 	return s_sCustomCss;
+}
+
+void CTDLMarkdownPreviewCtrl::SetDarkModeOverride(BOOL bEnable)
+{
+	s_bDarkModeOverride = bEnable;
+}
+
+BOOL CTDLMarkdownPreviewCtrl::GetDarkModeOverride()
+{
+	return s_bDarkModeOverride;
 }
 
 CString CTDLMarkdownPreviewCtrl::GetStyleFolder()
@@ -556,22 +644,35 @@ CString CTDLMarkdownPreviewCtrl::BuildCss() const
 	sCustomCss.Trim();
 
 	if (!sCustomCss.IsEmpty())
-		return s_sCustomCss;
+	{
+		if (s_bDarkModeOverride && CDarkMode::IsEnabled())
+		{
+			CString sOverrideCss(GetDarkOverrideCss());
+
+			if (!sOverrideCss.IsEmpty())
+			{
+				sCustomCss += _T("\n");
+				sCustomCss += sOverrideCss;
+			}
+		}
+
+		return sCustomCss;
+	}
 
 	return GetDefaultCss(m_bHasFont ? &m_lfFont : NULL, m_nLineHeight);
 }
 
 CString CTDLMarkdownPreviewCtrl::GetDefaultCss(const LOGFONT* pLogFont, int nLineHeight)
 {
-	const COLORREF crBack = GetSysColor(COLOR_WINDOW);
-	const COLORREF crText = GetSysColor(COLOR_WINDOWTEXT);
-	const BOOL bDark = IsDarkColour(crBack);
+	const MDCSSCOLOURS cols = GetMarkdownCssColours();
 
-	const COLORREF crMuted = BlendColour(crText, crBack, 65);
-	const COLORREF crBorder = BlendColour(crText, crBack, bDark ? 22 : 14);
-	const COLORREF crCodeBack = BlendColour(crText, crBack, bDark ? 8 : 5);
-	const COLORREF crLink = (bDark ? RGB(88, 166, 255) : RGB(9, 105, 218));
-	const COLORREF crTableAlt = BlendColour(crText, crBack, 3);
+	const COLORREF crBack = cols.crBack;
+	const COLORREF crText = cols.crText;
+	const COLORREF crMuted = cols.crMuted;
+	const COLORREF crBorder = cols.crBorder;
+	const COLORREF crCodeBack = cols.crCodeBack;
+	const COLORREF crLink = cols.crLink;
+	const COLORREF crTableAlt = cols.crTableAlt;
 
 	CString sFontFamily = _T("'Segoe UI', Arial, sans-serif");
 	int nFontHeight = 15;

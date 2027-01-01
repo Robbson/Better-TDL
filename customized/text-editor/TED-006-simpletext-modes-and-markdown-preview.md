@@ -792,6 +792,34 @@ Behaviour details:
 - Verified with a Debug build and `TDLTest` (`310454/310454` tests succeeded). Temporary
   probes used an isolated temp INI/tasklist and did not modify the user's tasklists.
 
+### 6m. Markdown preview dark-mode colour override (2026-12-27)
+
+- The file-based stylesheets (`Resources\Markdown-Styles\Default.css` and the other
+  shipped styles) hard-code light colours and were used verbatim by
+  `CTDLMarkdownPreviewCtrl::BuildCss()`, so the preview stayed light in TDL dark mode.
+  The generated fallback `GetDefaultCss()` remained dark-aware (it derives colours from
+  `GetSysColor(COLOR_WINDOW/COLOR_WINDOWTEXT)` and `IsDarkColour`) but is bypassed
+  whenever a stylesheet loads, which is the normal case because
+  `CTDLSimpleTextContentCtrl::LoadPreferences` falls back to `Default.css`.
+- `BuildCss()` now appends a dark override block after the user stylesheet when
+  `CDarkMode::IsEnabled()` and the new preference `Preferences\MarkdownDarkModeOverride`
+  (default `1`) is enabled. The override reuses the generated-CSS palette
+  (`GetMarkdownCssColours()`: base window/text, muted text, borders, code background,
+  link colour, alternate table rows) and overrides `html, body` background/text,
+  muted headings, links, borders (`h2`, `hr`), blockquotes, `code`/`pre`, table borders
+  and striping, and `kbd`, using `!important` so it wins over the loaded stylesheet.
+  `pre code` keeps a transparent background to avoid double code blocks.
+- The Markdown preferences page (`User Interface > General > Markdown`) gained the
+  checkbox **Override stylesheet colours in Dark Mode**
+  (`IDC_MARKDOWNDARKOVERRIDE`) with an explanatory note. `CPreferencesMarkdownPage`
+  loads/saves `MarkdownDarkModeOverride`; `CTDLSimpleTextContentCtrl::LoadPreferences`
+  applies it via `CTDLMarkdownPreviewCtrl::SetDarkModeOverride`. Because app-only
+  preference updates call `RefreshPreview()` after `LoadPreferences`, toggling the
+  option refreshes the visible preview without switching modes. Users whose stylesheet
+  already supplies dark colours can turn the override off.
+- Dark mode still requires a restart (`Tools > Toggle Dark Mode`), so the override is
+  rebuilt when the preview document is written after startup.
+
 ### 7. Phased plan status
 
 | Phase | Status | Notes |

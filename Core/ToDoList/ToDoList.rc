@@ -251,7 +251,10 @@ FONT 8, "Tahoma", 0, 0, 0x1
 BEGIN
     LTEXT           "Stylesheet used to render the Markdown preview:",IDC_STATIC,7,7,387,8
     COMBOBOX        IDC_MARKDOWNCSS,7,19,200,126,CBS_DROPDOWNLIST | CBS_HASSTRINGS | WS_VSCROLL | WS_TABSTOP
-    LTEXT           "Stylesheets are loaded from the Resources\\Markdown-Styles folder.",IDC_STATIC,7,40,387,24
+    LTEXT           "Stylesheets are loaded from the Resources\\Markdown-Styles folder.",IDC_STATIC,7,40,387,18
+    CONTROL         "Override stylesheet colours in &Dark Mode",IDC_MARKDOWNDARKOVERRIDE,
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,62,387,10
+    LTEXT           "Appends dark-mode colours for the background, text, links, code and tables to the selected stylesheet. Turn off if the stylesheet provides its own dark colours.",IDC_STATIC,7,74,387,24
 END
 
 IDD_PREFSHORTCUTS_PAGE DIALOGEX 0, 0, 401, 239

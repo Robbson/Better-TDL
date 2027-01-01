@@ -812,6 +812,8 @@ void CTDLSimpleTextContentCtrl::LoadPreferences(const IPreferences* pPrefs, LPCW
 	else
 		CTDLMarkdownPreviewCtrl::SetCustomCss(_T(""));
 
+	CTDLMarkdownPreviewCtrl::SetDarkModeOverride(pPrefs->GetProfileInt(_T("Preferences"), _T("MarkdownDarkModeOverride"), TRUE));
+
 	if (!bAppOnly)
 	{
 		BOOL bWordWrap = pPrefs->GetProfileInt(szKey, _T("WordWrap"), TRUE);

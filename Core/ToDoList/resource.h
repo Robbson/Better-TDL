@@ -798,7 +798,8 @@
 #define IDC_LEGACYCOMMENTBRACKETS       1611
 #define IDC_USELEGACYHEADERFONT        1612
 #define IDC_MARKDOWNCSS                1613
-#define _APS_NEXT_CONTROL_VALUE         1614
+#define IDC_MARKDOWNDARKOVERRIDE       1614
+#define _APS_NEXT_CONTROL_VALUE         1615
 #define IDC_TASKATTRIBUTEBAR            1604
 #define IDC_TODIVIDER                   1493
 #define IDC_PRESERVECOMMENTS            1494

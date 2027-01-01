@@ -22,6 +22,7 @@ public:
 
 protected:
 	CString m_sStyleFile;
+	BOOL m_bDarkModeOverride;
 	CTDLMarkdownStyleComboBox m_cbStyle;
 
 protected:

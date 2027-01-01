@@ -148,3 +148,4 @@ Rules of thumb:
 | UI-021 | Tasklist tab tooltip lists due-status reasons; zero header date no longer marks delay-loaded tabs overdue | Done (built; TDLTest passes) | [UI-021-tab-tooltip-due-reasons.md](ui/UI-021-tab-tooltip-due-reasons.md) |
 | UI-022 | Assertion summary menu instead of assertion dialogs | Done (built Debug/Release; runtime-verified with temporary asserts) | [UI-022-assert-menu.md](ui/UI-022-assert-menu.md) |
 | UI-023 | Status bar caret line/column for the comments editor | Done (built; TDLTest passes; interactive check pending) | [UI-023-status-bar-caret-position.md](ui/UI-023-status-bar-caret-position.md) |
+| UI-024 | Dark mode, Windows dark style integration and colour theming | Proposed (analysis and design; no implementation) | [UI-024-dark-mode-and-system-style.md](ui/UI-024-dark-mode-and-system-style.md) |

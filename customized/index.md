@@ -97,6 +97,7 @@ Rules of thumb:
 | GEN-017 | Native-architecture MSBuild and compiler host selection | In progress (implemented; host/tool selection verified on ARM64; full plugin build pending) | [GEN-017-native-architecture-build-tools.md](general/GEN-017-native-architecture-build-tools.md) |
 | GEN-018 | Fast incremental core build (library PCH, `BuildFast.bat`) | Done (built Debug/Release; TDLTest passes; timings measured) | [GEN-018-fast-incremental-core-build.md](general/GEN-018-fast-incremental-core-build.md) |
 | GEN-019 | Per-machine INI configuration seeded from `ToDoList.ini`; shipped default INI | Done (Release built and runtime-verified; Debug compile verified) | [GEN-019-per-machine-ini-config.md](general/GEN-019-per-machine-ini-config.md) |
+| GEN-020 | External task content sources (hybrid tasklists) | Proposed (analysis/design; no implementation) | [GEN-020-external-task-content-sources.md](general/GEN-020-external-task-content-sources.md) |
 
 ### Performance (`PERF`)
 

@@ -2,6 +2,9 @@
 
 **Status:** Done (built; TDLTest passes; basic open/activate/close flow manually verified)
 
+Related: [GEN-020](GEN-020-external-task-content-sources.md) (general external task
+content sources; the Home Folder view is a usage scenario).
+
 ## Goal
 
 Give the application a browser-style "home" location: a read-only tree of a

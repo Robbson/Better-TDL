@@ -92,6 +92,8 @@ script `PUSHD`es to its own folder):
 
 ```bat
 BuildDebug.bat        :: core Debug + TDLTest + Plugins Debug
+BuildFast.bat         :: fast core-only Debug build (no plugins, no post-build copies)
+BuildFast.bat test    :: fast core Debug build plus TDLTest (does not run the tests)
 BuildRelease.bat      :: core Release + TDLTest + Plugins Release, then both zip scripts
 BuildReleaseZip.bat   :: version, symbols and binary zip only (needs existing Release build)
 BuildCodeZip.bat      :: source zips only
@@ -99,6 +101,19 @@ CleanDebug.bat        :: MSBuild clean, Debug configurations
 CleanRelease.bat      :: MSBuild clean, Release configurations
 CopyResToBuildFolders.bat :: copy Resources and sample tasklists into build folders
 ```
+
+`BuildFast.bat` is the quick edit/compile loop (a one-file change takes a few seconds): it
+builds only `Core\ToDoList\ToDoList.vcxproj` and its project references, with
+`PreBuildEventUseInBuild`/`PostBuildEventUseInBuild` disabled. Outputs land in
+`Core\ToDoList\Unicode_Debug` and `Core\ToDoListLib\Unicode_Debug`; the copies into
+`Plugins\debug`, the plugin projects, the test run in `TDLTest`'s post-build event and the
+`version.h` refresh are skipped, so use `BuildDebug.bat` for a full verification. It does
+not pause and returns the MSBuild exit code. See
+[customized/general/GEN-018-fast-incremental-core-build.md](../customized/general/GEN-018-fast-incremental-core-build.md).
+
+`ToDoListLib` compiles with a precompiled header (`StdAfxLib.cpp` creates
+`ToDoListLib.pch` from `StdAfx.h`); every library `.cpp` includes `stdafx.h` first, except
+`TDLDebugFormatGetLastErrorDlg.cpp` which is marked `PrecompiledHeader=NotUsing`.
 
 `BuildReleaseZip.bat` reads the version from
 `Core\ToDoList\Unicode_Release\ToDoList.exe`, so build Release before running it. It also

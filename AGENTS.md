@@ -46,9 +46,20 @@ check.
 
 ```bat
 :: from repo root
-BuildDebug.bat
+BuildDebug.bat          :: full verification: core + TDLTest + Plugins Debug
+BuildFast.bat           :: fast core-only Debug compile check (~3 s after one-file edit)
+BuildFast.bat test      :: fast core + TDLTest build (does not run the tests)
 BuildRelease.bat
 ```
+
+Use `BuildFast.bat` for the edit/compile loop (see
+[customized/general/GEN-018-fast-incremental-core-build.md](customized/general/GEN-018-fast-incremental-core-build.md)).
+It builds only `Core\ToDoList\ToDoList.vcxproj` (and its references) with the pre/post-build
+events skipped, so it does not copy outputs to `Plugins\debug`, build plugins or refresh
+`version.h`. Run `BuildDebug.bat` before finishing work that affects plugins or packaging.
+`ToDoListLib` uses a precompiled header (`StdAfxLib.cpp` creates it); every `Core\ToDoList`
+`.cpp` must include `stdafx.h` as its first token or be marked `PrecompiledHeader=NotUsing`
+in `Core\ToDoListLib\ToDoListLib.vcxproj`.
 
 ```powershell
 # single solution build (preferred on a modern machine)

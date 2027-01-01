@@ -2,5 +2,6 @@
   "dotnet.preferCSharpExtension": true,
   "cSpell.words": [
     "Markdig's"
-  ]
+  ],
+  "xml.workspaceIndex.enabled": true
 }

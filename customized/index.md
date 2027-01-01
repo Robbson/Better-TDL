@@ -95,6 +95,7 @@ Rules of thumb:
 | GEN-015 | Better-TDL release archive names and `ToDoList_Release` layout | In progress (implemented; end-to-end release build pending) | [GEN-015-release-archive-layout.md](general/GEN-015-release-archive-layout.md) |
 | GEN-016 | Split config into portable general, per-PC session and machine-path files; shipped default presets | Proposed (analysis/design; no implementation) | [GEN-016-split-config-files.md](general/GEN-016-split-config-files.md) |
 | GEN-017 | Native-architecture MSBuild and compiler host selection | In progress (implemented; host/tool selection verified on ARM64; full plugin build pending) | [GEN-017-native-architecture-build-tools.md](general/GEN-017-native-architecture-build-tools.md) |
+| GEN-018 | Fast incremental core build (library PCH, `BuildFast.bat`) | Done (built Debug/Release; TDLTest passes; timings measured) | [GEN-018-fast-incremental-core-build.md](general/GEN-018-fast-incremental-core-build.md) |
 
 ### Performance (`PERF`)
 

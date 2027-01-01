@@ -62,6 +62,8 @@
       <RuntimeTypeInfo>true</RuntimeTypeInfo>
       <PreprocessorDefinitions>_DEBUG;WIN32;_WINDOWS;UNICODE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerListingLocation>$(SolutionDir)$(ProjectName)\Unicode_Debug\</AssemblerListingLocation>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>StdAfx.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(SolutionDir)$(ProjectName)\Unicode_Debug\ToDoListLib.pch</PrecompiledHeaderOutputFile>
       <ObjectFileName>$(SolutionDir)$(ProjectName)\Unicode_Debug\</ObjectFileName>
       <ProgramDataBaseFileName>$(SolutionDir)$(ProjectName)\Unicode_Debug\</ProgramDataBaseFileName>
@@ -93,6 +95,8 @@
       <RuntimeTypeInfo>true</RuntimeTypeInfo>
       <PreprocessorDefinitions>NDEBUG;WIN32;_WINDOWS;UNICODE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <AssemblerListingLocation>$(SolutionDir)$(ProjectName)\Unicode_Release\</AssemblerListingLocation>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>StdAfx.h</PrecompiledHeaderFile>
       <PrecompiledHeaderOutputFile>$(SolutionDir)$(ProjectName)\Unicode_Release\ToDoListLib.pch</PrecompiledHeaderOutputFile>
       <ObjectFileName>$(SolutionDir)$(ProjectName)\Unicode_Release\</ObjectFileName>
       <ProgramDataBaseFileName>$(SolutionDir)$(ProjectName)\Unicode_Release\</ProgramDataBaseFileName>
@@ -112,6 +116,12 @@
     </Lib>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="..\ToDoList\StdAfxLib.cpp">
+      <PrecompiledHeader>Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="..\ToDoList\TDLDebugFormatGetLastErrorDlg.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="..\ToDoList\FilteredToDoCtrl.cpp" />
     <ClCompile Include="..\ToDoList\MultiTaskFile.cpp" />
     <ClCompile Include="..\ToDoList\PreferencesDlg.cpp" />
@@ -209,7 +219,6 @@
     <ClCompile Include="..\ToDoList\TDLCustomToolbar.cpp" />
     <ClCompile Include="..\ToDoList\TDLToolbar.cpp" />
     <ClCompile Include="..\ToDoList\TDLHomeFolder.cpp" />
-    <ClCompile Include="..\ToDoList\TDLDebugFormatGetLastErrorDlg.cpp" />
     <ClCompile Include="..\ToDoList\TDLDialog.cpp" />
     <ClCompile Include="..\ToDoList\TDLExportDlg.cpp" />
     <ClCompile Include="..\ToDoList\TDLFileEncodingComboBox.cpp" />

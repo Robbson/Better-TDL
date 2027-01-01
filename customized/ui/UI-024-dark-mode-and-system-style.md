@@ -1,6 +1,6 @@
 # UI-024: Dark mode, Windows dark style integration and colour theming
 
-Status: **Proposed** (analysis and design; no implementation)
+Status: **In progress** (analysis, design and a title-bar/Windows-chrome prototype; colour theming not implemented)
 
 ## Goal
 
@@ -137,12 +137,17 @@ Even with TDL dark mode on, the caption and menus stay light by design:
 If TDL opted into Windows dark chrome while its own dark mode is on:
 
 - **Affected (Windows/UxTheme-drawn):** title bar/frame (with the DWM attribute),
-  menu bar and popup menus, scrollbars, standard controls drawn through themes
-  (buttons, checkboxes, radios, combos, edits, headers, list/tree views, tooltips,
-  progress bars, month calendar, status bars), system dialogs (currently deliberately
-  excluded by TDL's dark mode: `s_hwndCurrentExclusion`, `IsFileDialog`,
+  popup menus and submenus (dark app-mode drawing), scrollbars, standard controls drawn
+  through themes (buttons, checkboxes, radios, combos, edits, headers, list/tree views,
+  tooltips, progress bars, month calendar, status bars), system dialogs (currently
+  deliberately excluded by TDL's dark mode: `s_hwndCurrentExclusion`, `IsFileDialog`,
   `MySetWindowTheme`, `DarkMode.cpp:1610-1646`, `:1353-1382`), and the Preferences
   property-sheet list (already `Explorer`-themed, `PreferencesDlg.cpp:295`).
+- **Classic menu bar strip is not themed:** the Windows app-mode opt-in does not theme
+  the menu bar strip on Windows 11. Handling the undocumented
+  `WM_UAHDRAWMENU`/`WM_UAHDRAWMENUITEM` messages to overdraw it was tried and rejected
+  (see the prototype findings below) because it broke menu opening/behaviour. A real
+  solution needs a proper custom menu bar control/owner-draw design, not overdrawing.
 - **Not affected (TDL custom-drawn):** task tree/list rows, attribute bar, filter bar,
   custom toolbar, status bar, comments editor, home view, and the tasklist tab bar's
   text, close button, tag, per-tab colour bar, drag marker and background
@@ -300,6 +305,50 @@ leaving light mode untouched:
   also become dark; otherwise keep them excluded deliberately.
 - Honour the scope toggles from the Colour Theme page (e.g. a user can disable Windows
   chrome and keep only TDL's client-area dark mode).
+
+#### Prototype findings (2027-01-01)
+
+A first prototype in `Core/Shared/DarkMode.cpp` now calls the uxtheme app-mode opt-in
+(`SetPreferredAppMode(ForceDark)` plus `FlushMenuThemes`) when `CDarkMode::Enable(TRUE)`
+runs, allows dark mode for top-level windows (`AllowDarkModeForWindow`) and applies
+`DWMWA_USE_IMMERSIVE_DARK_MODE` (20, falling back to 19) to top-level windows on
+`WM_NCCREATE`/`WM_CREATE`/`WM_INITDIALOG`/`WM_SHOWWINDOW` and via `EnumWindows` in
+`Enable`. Observed in a Debug build with dark mode on (temp INI/tasklist):
+
+- **Darkened:** main window and dialog title bars (black caption with white text), popup
+  menus and submenus (Windows dark menu drawing), and the existing TDL dark
+  tasklist/client area and dialog controls.
+- **Menu bar strip stays light:** the classic menu bar strip is not themed by the
+  Windows app-mode opt-in on this Windows 11 build. Overdrawing it by handling
+  `WM_UAHDRAWMENU`/`WM_UAHDRAWMENUITEM` was tried and rejected (below).
+- **Not affected by Windows chrome:** the custom-drawn toolbar, filter bar and tasklist
+  tab bar stay light because they are TDL-drawn surfaces using UI-theme colours
+  (`m_theme`), not Windows theme parts. They belong to the TDL palette/scope work
+  (steps 1 and 4) and need explicit dark colours.
+- The process-wide `GetSysColor` hooks did not visibly break the dark title bar or
+  dialog controls in this quick pass, but a full audit (tab text, custom controls,
+  system dialogs) is still required before shipping.
+
+#### Rejected: overdrawing the menu bar via `WM_UAHDRAWMENU` (2027-01-01)
+
+Tried handling the undocumented `WM_UAHDRAWMENU`/`WM_UAHDRAWMENUITEM` messages in
+`WindowProcEx` to paint the menu bar strip dark (fill `MENUBARINFO.rcBar` and draw item
+text/highlight). Findings, kept for future reference:
+
+- The HDC provided with `WM_UAHDRAWMENU` uses **screen coordinates**; offsetting
+  `rcBar`/`GetMenuItemRect` by the window origin shifted the drawn bar by the window
+  border (~12 px), leaving the native light menu bar visible around it.
+- Drawing during window creation/hidden state caused the main frame to stay hidden while
+  a painted menu bar appeared on screen ("only menu bar visible, no app"); restricting
+  drawing to `IsWindowVisible(hWnd)` avoided that symptom.
+- Even with coordinates and visibility fixed, overdrawing the menu bar introduced
+  behavioural problems: the menu did not open properly and other menu interactions
+  broke. The approach was reverted; `DM_MENU`/`DM_MENUHILIGHT` and the `COLOR_MENU`
+  remaps were removed too (they did not darken the strip and were unnecessary once the
+  overdraw was removed).
+- Do not re-attempt by overdrawing the system menu bar. Darkening the strip would
+  require a proper custom menu bar control or a complete owner-draw design that keeps
+  all menu interaction/accelerators/hover/disabled/check states working.
 
 ### 4. Configurable base background and chrome palette
 

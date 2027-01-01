@@ -109,6 +109,73 @@ static HRESULT STDAPICALLTYPE MyGetThemeColor(HTHEME hTheme, int iPartId, int iS
 static HRESULT STDAPICALLTYPE MyDrawThemeBackground(HTHEME hTheme, HDC hdc, int iPartId, int iStateId, const RECT *pRect, const RECT *pClipRect);
 static HRESULT STDAPICALLTYPE MyDrawThemeText(HTHEME hTheme, HDC hdc, int iPartId, int iStateId, LPCWSTR szText, int nTextLen, DWORD dwTextFlags, DWORD dwTextFlags2, LPCRECT pRect);
 
+typedef int (WINAPI *PFNSETPREFERREDAPPMODE)(int);
+typedef BOOL (WINAPI *PFNALLOWDARKMODEFORWINDOW)(HWND, BOOL);
+typedef void (WINAPI *PFNFLUSHMENUTHEMES)();
+
+static void SetWindowsDarkAppMode(BOOL bEnable)
+{
+	HMODULE hUxTheme = ::LoadLibrary(_T("UxTheme.dll"));
+
+	if (hUxTheme)
+	{
+		PFNSETPREFERREDAPPMODE pFn = (PFNSETPREFERREDAPPMODE)::GetProcAddress(hUxTheme, MAKEINTRESOURCEA(135));
+
+		if (pFn)
+			pFn(bEnable ? 2 : 0); // 2 = ForceDark, 0 = Default
+
+		PFNFLUSHMENUTHEMES pFlush = (PFNFLUSHMENUTHEMES)::GetProcAddress(hUxTheme, MAKEINTRESOURCEA(136));
+
+		if (pFlush)
+			pFlush();
+	}
+}
+
+static void AllowDarkModeForWindow(HWND hWnd, BOOL bAllow)
+{
+	HMODULE hUxTheme = ::GetModuleHandle(_T("UxTheme.dll"));
+
+	if (hUxTheme)
+	{
+		PFNALLOWDARKMODEFORWINDOW pFn = (PFNALLOWDARKMODEFORWINDOW)::GetProcAddress(hUxTheme, MAKEINTRESOURCEA(133));
+
+		if (pFn)
+			pFn(hWnd, bAllow);
+	}
+}
+
+static void ApplyDarkTitleBar(HWND hWnd, BOOL bDark)
+{
+	if (!hWnd || !::IsWindow(hWnd))
+		return;
+
+	if (!(::GetWindowLong(hWnd, GWL_STYLE) & WS_CAPTION))
+		return;
+
+	AllowDarkModeForWindow(hWnd, bDark);
+
+	BOOL bValue = bDark;
+
+	if (!GraphicsMisc::DwmSetWindowAttributeEx(hWnd, 20, &bValue, sizeof(bValue)))
+		GraphicsMisc::DwmSetWindowAttributeEx(hWnd, 19, &bValue, sizeof(bValue));
+}
+
+static BOOL CALLBACK ApplyDarkTitleBarProc(HWND hWnd, LPARAM lParam)
+{
+	DWORD dwPID = 0;
+	::GetWindowThreadProcessId(hWnd, &dwPID);
+
+	if (dwPID == ::GetCurrentProcessId())
+		ApplyDarkTitleBar(hWnd, (BOOL)lParam);
+
+	return TRUE;
+}
+
+static void ApplyDarkTitleBarToTopLevelWindows(BOOL bDark)
+{
+	::EnumWindows(ApplyDarkTitleBarProc, (LPARAM)bDark);
+}
+
 //////////////////////////////////////////////////////////////////////
 
 DWORD (WINAPI *TrueGetSysColor)(int nColor) = GetSysColor;
@@ -159,6 +226,8 @@ void CDarkMode::Enable(BOOL bEnable)
 
 	if (bEnable)
 	{
+		SetWindowsDarkAppMode(TRUE);
+
 		VERIFY(DetourTransactionBegin() == 0);
 		VERIFY(DetourUpdateThread(GetCurrentThread()) == 0);
 
@@ -199,6 +268,8 @@ void CDarkMode::Enable(BOOL bEnable)
 		}
 
 		VERIFY(DetourTransactionCommit() == 0);
+
+		ApplyDarkTitleBarToTopLevelWindows(TRUE);
 	}
 	else
 	{
@@ -229,6 +300,9 @@ void CDarkMode::Enable(BOOL bEnable)
 			VERIFY(DetourDetach(&(PVOID&)TrueDrawThemeText, MyDrawThemeText) == 0);
 
 		VERIFY(DetourTransactionCommit() == 0);
+
+		ApplyDarkTitleBarToTopLevelWindows(FALSE);
+		SetWindowsDarkAppMode(FALSE);
 
 		UnhookAll();
 	}
@@ -1251,6 +1325,11 @@ BOOL WindowProcEx(HWND hWnd, UINT nMsg, WPARAM wp, LPARAM lp, LRESULT& lr)
 
 	switch (nMsg)
 	{
+	case WM_NCCREATE:
+	case WM_CREATE:
+		ApplyDarkTitleBar(hWnd, TRUE);
+		break;
+
 	case WM_CTLCOLORDLG:
 		if (WantDarkMode(hWnd))
 		{
@@ -1337,6 +1416,8 @@ BOOL WindowProcEx(HWND hWnd, UINT nMsg, WPARAM wp, LPARAM lp, LRESULT& lr)
 		break;
 
 	case WM_INITDIALOG:
+		ApplyDarkTitleBar(hWnd, TRUE);
+
 		if (CDialogHelper::HasStyle(hWnd, (WS_POPUP | WS_CAPTION)))
 		{
 			if (CWinClasses::IsMFCCommonDialog(hWnd, WCD_FONT) || IsIEFontDialog(hWnd))
@@ -1358,6 +1439,8 @@ BOOL WindowProcEx(HWND hWnd, UINT nMsg, WPARAM wp, LPARAM lp, LRESULT& lr)
 	case WM_SHOWWINDOW:	// Leave hooking as late as possible
 		if (wp)
 		{
+			ApplyDarkTitleBar(hWnd, TRUE);
+
 			if (CDialogHelper::IsChildOrSame(s_hwndCurrentExclusion, hWnd))
 				return FALSE;
 

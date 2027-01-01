@@ -39,10 +39,12 @@ task data.
 2. An INI file with the same path/name as a tasklist passed on the command line
    (this also enables multi-instance mode).
 3. The default INI:
-   - `<exe folder>\ToDoList.ini` when that folder is writable,
-   - otherwise `%APPDATA%\Abstractspoon\ToDoList\ToDoList.ini`,
-   - when both exist, the more recently modified one wins
-     (`Core/ToDoList/ToDoList.cpp:590-647`).
+   - `<exe folder>\ToDoList-<computer-name>.ini` when available,
+   - otherwise `%APPDATA%\Abstractspoon\ToDoList\ToDoList-<computer-name>.ini`,
+   - if the machine-specific file does not exist yet, it is copied from a base
+     `ToDoList.ini` (or from the shipped `Resources\ToDoList.ini` default when no base
+     file exists); later starts use only the machine-specific file and do not modify the
+     base file ([GEN-019](../customized/general/GEN-019-per-machine-ini-config.md)).
 4. If no INI is available/usable, HKCU `Software\AbstractSpoon\ToDoList`
    (`Core/ToDoList/ToDoList.cpp:1173-1213`).
 
@@ -97,7 +99,7 @@ flowchart TD
     C -->|"ResetPrefs() deletes last holder"| D
     C -->|"DoExit(): OnNcDestroy or hold destructor"| D
     C -->|"Process crash / power loss"| E["Nothing flushed since last explicit save"]
-    D --> F["ToDoList.ini (UTF-16)"]
+    D --> F["ToDoList-<machine>.ini (UTF-16)"]
 ```
 
 ---

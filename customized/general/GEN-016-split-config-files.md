@@ -2,7 +2,8 @@
 
 **Status:** Proposed (analysis and design only; no implementation)
 
-Related: [GEN-010](GEN-010-shared-ini-session-state.md) (sharing a single INI; portability
+Related: [GEN-019](GEN-019-per-machine-ini-config.md) (simplified per-machine INI
+implementation), [GEN-010](GEN-010-shared-ini-session-state.md) (sharing a single INI; portability
 gaps), [GEN-013](GEN-013-ini-compatibility-migration.md) (safe INI migration), [GEN-002](GEN-002-quoted-ini-values.md)
 (INI value quoting), [GEN-008](GEN-008-build-script-portability.md) and [GEN-015](GEN-015-release-archive-layout.md)
 (packaging shipped files), [UI-016](../ui/UI-016-default-custom-toolbar.md) (code-defined

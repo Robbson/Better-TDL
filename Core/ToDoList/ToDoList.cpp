@@ -20,6 +20,7 @@
 #include "TDCDarkMode.h"
 #include "TDLMarkdownPreviewCtrl.h"
 #include "TDCSearchParamHelper.h"
+#include "TDLHomeFolder.h"
 
 #include "..\shared\encommandlineinfo.h"
 #include "..\shared\driveinfo.h"
@@ -875,54 +876,198 @@ BOOL CToDoListApp::ValidateTasklistPath(CString& sPath)
 	return FALSE;
 }
 
+static CString GetMachineIniPath(LPCTSTR szBaseIniPath)
+{
+	CString sFolder = FileMisc::GetFolderFromFilePath(szBaseIniPath);
+	CString sName = FileMisc::GetFileNameFromPath(szBaseIniPath, FALSE);
+	CString sMachineIni;
+	sMachineIni.Format(_T("%s-%s.ini"), sName, CTDLHomeFolder::GetMachineKey());
+
+	return FileMisc::GetFullPath(sMachineIni, sFolder);
+}
+
+static BOOL CopyIniFileForMachine(LPCTSTR szSrcPath, LPCTSTR szDestPath)
+{
+	if (FileMisc::FileExists(szDestPath))
+		return TRUE;
+
+	CString sDestFolder = FileMisc::GetFolderFromFilePath(szDestPath);
+
+	if (!FileMisc::FolderExists(sDestFolder))
+		FileMisc::CreateFolder(sDestFolder);
+
+	if (!FileMisc::IsFolderWritable(sDestFolder))
+		return FALSE;
+
+	if (!FileMisc::CopyFile(szSrcPath, szDestPath, FALSE, TRUE))
+		return FALSE;
+
+	FileMisc::LogText(_T("Copied ini '%s' to machine-specific ini '%s'\n"), szSrcPath, szDestPath);
+	return TRUE;
+}
+
 BOOL CToDoListApp::GetDefaultIniPath(CString& sIniPath, BOOL bCheckExists)
 {
 	CString sExePath = FileMisc::GetAppFilePath();
 	CString sExeFolder = FileMisc::GetAppFolder();
 	
 	// Preferred default location is app folder for portability
-	CString sExeIniPath = FileMisc::ReplaceExtension(sExePath, _T("ini"));
+	CString sExeBaseIni = FileMisc::ReplaceExtension(sExePath, _T("ini"));
 	
 	// However may already be in AppData/Roaming from previous version
-	CString sAppDataIniPath;
-	VERIFY (FileMisc::GetSpecialFilePath(CSIDL_APPDATA, APPDATAINI, sAppDataIniPath));
+	CString sAppDataBaseIni;
+	VERIFY (FileMisc::GetSpecialFilePath(CSIDL_APPDATA, APPDATAINI, sAppDataBaseIni));
 
-	BOOL bHasAppDataIni = FileMisc::FileExists(sAppDataIniPath);
-	BOOL bHasExeIni = FileMisc::FileExists(sExeIniPath);
+	CString sExeMachineIni = GetMachineIniPath(sExeBaseIni);
+	CString sAppDataMachineIni = GetMachineIniPath(sAppDataBaseIni);
+
+	BOOL bHasExeMachineIni = FileMisc::FileExists(sExeMachineIni);
+	BOOL bHasAppDataMachineIni = FileMisc::FileExists(sAppDataMachineIni);
 	
-	CString sTestIni;
-
-	if (bHasExeIni && bHasAppDataIni)
+	if (bHasExeMachineIni || bHasAppDataMachineIni)
 	{
-		// Prefer most recently modified file
-		if (FileMisc::GetFileLastModified(sExeIniPath) > 
-			FileMisc::GetFileLastModified(sAppDataIniPath))
+		CString sTestIni;
+
+		if (bHasExeMachineIni && bHasAppDataMachineIni)
 		{
-			sTestIni = sExeIniPath;
+			// Prefer most recently modified file
+			if (FileMisc::GetFileLastModified(sExeMachineIni) >= 
+				FileMisc::GetFileLastModified(sAppDataMachineIni))
+			{
+				sTestIni = sExeMachineIni;
+			}
+			else
+			{
+				sTestIni = sAppDataMachineIni;
+			}
+		}
+		else if (bHasExeMachineIni)
+		{
+			sTestIni = sExeMachineIni;
 		}
 		else
 		{
-			sTestIni = sAppDataIniPath;
+			sTestIni = sAppDataMachineIni;
 		}
-		
-		FileMisc::LogText(_T("Using newer ini '%s'\n"), sTestIni);
+
+		FileMisc::LogText(_T("Using machine-specific ini '%s'\n"), sTestIni);
+
+		if (ValidateIniPath(sTestIni, bCheckExists))
+		{
+			sIniPath = sTestIni;
+			return TRUE;
+		}
 	}
-	else if (bHasExeIni)
+
+	// No machine-specific ini yet so look for a base ini to seed from
+	BOOL bHasExeBaseIni = FileMisc::FileExists(sExeBaseIni);
+	BOOL bHasAppDataBaseIni = FileMisc::FileExists(sAppDataBaseIni);
+	CString sBaseIni;
+
+	if (bHasExeBaseIni && bHasAppDataBaseIni)
 	{
-		sTestIni = sExeIniPath;
+		// Prefer most recently modified file
+		if (FileMisc::GetFileLastModified(sExeBaseIni) >= 
+			FileMisc::GetFileLastModified(sAppDataBaseIni))
+		{
+			sBaseIni = sExeBaseIni;
+		}
+		else
+		{
+			sBaseIni = sAppDataBaseIni;
+		}
 	}
-	else if (bHasAppDataIni)
+	else if (bHasExeBaseIni)
 	{
-		sTestIni = sAppDataIniPath;
+		sBaseIni = sExeBaseIni;
 	}
-	else if (FileMisc::IsFolderWritable(sExeFolder))
+	else if (bHasAppDataBaseIni)
 	{
-		sTestIni = sExeIniPath;
+		sBaseIni = sAppDataBaseIni;
 	}
-	else
+
+	if (!sBaseIni.IsEmpty())
 	{
-		sTestIni = sAppDataIniPath;
+		CString sMachineIni = GetMachineIniPath(sBaseIni);
+
+		if (!bCheckExists)
+		{
+			if (ValidateIniPath(sMachineIni, FALSE))
+			{
+				sIniPath = sMachineIni;
+				return TRUE;
+			}
+
+			if ((sMachineIni.CompareNoCase(sAppDataMachineIni) != 0) &&
+				ValidateIniPath(sAppDataMachineIni, FALSE))
+			{
+				sIniPath = sAppDataMachineIni;
+				return TRUE;
+			}
+		}
+		else
+		{
+			if (CopyIniFileForMachine(sBaseIni, sMachineIni) &&
+				ValidateIniPath(sMachineIni, TRUE))
+			{
+				sIniPath = sMachineIni;
+				return TRUE;
+			}
+
+			// Base may be in a read-only folder so try AppData instead
+			if ((sMachineIni.CompareNoCase(sAppDataMachineIni) != 0) &&
+				CopyIniFileForMachine(sBaseIni, sAppDataMachineIni) &&
+				ValidateIniPath(sAppDataMachineIni, TRUE))
+			{
+				sIniPath = sAppDataMachineIni;
+				return TRUE;
+			}
+
+			// Fall back to the base file itself
+			if (ValidateIniPath(sBaseIni, TRUE))
+			{
+				FileMisc::LogText(_T("Using base ini '%s' because machine-specific ini could not be created\n"), sBaseIni);
+				sIniPath = sBaseIni;
+				return TRUE;
+			}
+		}
 	}
+
+	// No base ini exists so seed from the shipped default template
+	CString sDefaultIni = FileMisc::GetAppResourceFolder(_T("Resources\\ToDoList.ini"));
+
+	if (bCheckExists && FileMisc::FileExists(sDefaultIni))
+	{
+		CStringArray aTargetBases;
+
+		if (FileMisc::IsFolderWritable(sExeFolder))
+		{
+			aTargetBases.Add(sExeBaseIni);
+			aTargetBases.Add(sAppDataBaseIni);
+		}
+		else
+		{
+			aTargetBases.Add(sAppDataBaseIni);
+			aTargetBases.Add(sExeBaseIni);
+		}
+
+		for (int nTarget = 0; nTarget < aTargetBases.GetSize(); nTarget++)
+		{
+			CString sMachineIni = GetMachineIniPath(aTargetBases[nTarget]);
+
+			if (CopyIniFileForMachine(sDefaultIni, sMachineIni) &&
+				ValidateIniPath(sMachineIni, TRUE))
+			{
+				FileMisc::LogText(_T("Seeded machine-specific ini '%s' from default '%s'\n"), sMachineIni, sDefaultIni);
+				sIniPath = sMachineIni;
+				return TRUE;
+			}
+		}
+	}
+
+	// Else pick the writable default location
+	CString sTestBaseIni = (FileMisc::IsFolderWritable(sExeFolder) ? sExeBaseIni : sAppDataBaseIni);
+	CString sTestIni = GetMachineIniPath(sTestBaseIni);
 
 	if (ValidateIniPath(sTestIni, bCheckExists))
 	{
@@ -1816,6 +1961,7 @@ void CToDoListApp::OnImportPrefs()
 	// default location is always app folder
 	CString sIniPath(FileMisc::GetAppFilePath());
 	FileMisc::ReplaceExtension(sIniPath, _T("ini"));
+	sIniPath = GetMachineIniPath(sIniPath);
 	
 	// scope the prefs object so that no outstanding references
 	// are held if we need to re-initialise it
@@ -1883,11 +2029,9 @@ void CToDoListApp::OnExportPrefs()
 	if (reg.Open(HKEY_CURRENT_USER, APPREGKEY, TRUE) == ERROR_SUCCESS)
 	{
 		// default location is always app folder
-		CString sAppPath = FileMisc::GetAppFilePath();
-
-		CString sIniPath(sAppPath);
-		sIniPath.MakeLower();
-		sIniPath.Replace(_T("exe"), _T("ini"));
+		CString sIniPath(FileMisc::GetAppFilePath());
+		FileMisc::ReplaceExtension(sIniPath, _T("ini"));
+		sIniPath = GetMachineIniPath(sIniPath);
 		
 		// scope the prefs object so that no outstanding references
 		// are held if we need to re-initialise it

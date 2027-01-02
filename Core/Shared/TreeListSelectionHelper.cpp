@@ -40,8 +40,6 @@ void CTreeListSelectionHelper::DeselectAll()
 
 void CTreeListSelectionHelper::SyncListSelection(BOOL bUpdate)
 {
-	BOOL bMultiSel = ((m_list.GetSelectedCount() > 1) || (GetCount() > 1));
-
 	// Clear existing selection which also invalidates each affected item
 	CTreeListSyncer::ClearListSelection(m_list);
 
@@ -67,9 +65,7 @@ void CTreeListSelectionHelper::SyncListSelection(BOOL bUpdate)
 	if (bUpdate)
 	{
 		m_tree.UpdateWindow();
-		
-		if (bMultiSel)
-			m_list.UpdateWindow();
+		m_list.UpdateWindow();
 	}
 }
 

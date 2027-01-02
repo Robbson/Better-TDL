@@ -892,6 +892,12 @@ Behaviour details:
   `RestoreFocusIfPreviewStole()` likewise leaves focus alone if the previous focus
   was already inside the preview, so an actively used preview is never pulled back
   to the task view.
+- Task selection in the tree and the adjacent columns table are painted
+  independently. `CTreeListSelectionHelper::SyncListSelection()` force-updated the
+  tree but only force-updated the list for multi-selection. Because the Markdown
+  preview renders synchronously inside the selection-change notification, the
+  table's queued paint waited until preview rendering finished. The list is now
+  updated immediately for single selection too, so both panes highlight together.
 
 ### 7. Phased plan status
 

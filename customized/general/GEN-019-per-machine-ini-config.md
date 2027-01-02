@@ -56,7 +56,7 @@ three-store split from [GEN-016](GEN-016-split-config-files.md).
 
 ### Default production INI
 
-Added `ToDoList.ini` to the root of `D:\Dev\windows\TDL\ToDoList_Resources` (separate
+Added `ToDoList.ini` to the root of `..\ToDoList_Resources` (separate
 resources repository). It is based on the current Debug `ToDoList.ini` with:
 
 - all `[FileStates]` / `[FileStates\...]` sections removed;
@@ -73,7 +73,7 @@ startup seeding finds it on a fresh installation.
 ## Files touched
 
 - `Core/ToDoList/ToDoList.cpp`
-- `D:\Dev\windows\TDL\ToDoList_Resources\ToDoList.ini` (separate repository)
+- `..\ToDoList_Resources\ToDoList.ini` (separate repository)
 - `customized/general/GEN-019-per-machine-ini-config.md`
 - `customized/index.md`
 - `customized/general/GEN-016-split-config-files.md` (cross-reference)

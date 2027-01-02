@@ -152,3 +152,4 @@ Rules of thumb:
 | UI-022 | Assertion summary menu instead of assertion dialogs | Done (built Debug/Release; runtime-verified with temporary asserts) | [UI-022-assert-menu.md](ui/UI-022-assert-menu.md) |
 | UI-023 | Status bar caret line/column for the comments editor | Done (built; TDLTest passes; interactive check pending) | [UI-023-status-bar-caret-position.md](ui/UI-023-status-bar-caret-position.md) |
 | UI-024 | Dark mode, Windows dark style integration and colour theming | In progress (Windows dark chrome prototype: dark title bars and popup menus; menu bar strip still light; per-mode `*` markers on Fonts and Colours page; colour theming not implemented) | [UI-024-dark-mode-and-system-style.md](ui/UI-024-dark-mode-and-system-style.md) |
+| UI-025 | Borderless tasklist selection band | Done (built; interactive check pending) | [UI-025-borderless-task-selection.md](ui/UI-025-borderless-task-selection.md) |

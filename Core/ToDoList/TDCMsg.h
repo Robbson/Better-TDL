@@ -45,6 +45,7 @@ const UINT WM_TDCM_DISPLAYLINK				= ::RegisterWindowMessage(_T("WM_TDCM_DISPLAYL
 const UINT WM_TDCM_LENGTHYOPERATION			= ::RegisterWindowMessage(_T("WM_TDCM_LENGTHYOPERATION"));		// wParam = start/stop, lParam = text to display
 const UINT WM_TDCM_IMPORTFROMDROP			= ::RegisterWindowMessage(_T("WM_TDCM_IMPORTFROMDROP"));		// wParam = hwnd, lParam = TDCDROPIMPORT*
 const UINT WM_TDCM_CANIMPORTFROMDROP		= ::RegisterWindowMessage(_T("WM_TDCM_CANIMPORTFROMDROP"));		// wParam = hwnd, lParam = TDCDROPIMPORT*
+const UINT WM_TDCM_PRESERVESELECTIONFOCUS	= ::RegisterWindowMessage(_T("WM_TDCM_PRESERVESELECTIONFOCUS"));	// wParam = TRUE/FALSE
 
 // CTDLTaskAttributeListCtrl
 const UINT WM_TDCN_ATTRIBUTEEDITED			= ::RegisterWindowMessage(_T("WM_TDCN_ATTRIBUTEEDITED"));		// wParam = <TDC_ATTRIBUTE>, lParam = TRUE for TDCA_TIMEESTIMATE/SPENT if only the time units changed

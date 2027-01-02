@@ -2318,7 +2318,7 @@ GM_ITEMSTATE CTDLTaskListCtrl::GetListItemState(int nItem) const
 		{
 			DWORD dwTaskID = GetTaskID(nItem);
 
-			if (HasFocus() || (dwTaskID == m_dwEditTitleTaskID))
+			if (IsSelectionFocused() || (dwTaskID == m_dwEditTitleTaskID))
 				return GMIS_SELECTED;
 
 			// else 

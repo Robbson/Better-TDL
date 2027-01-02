@@ -29,6 +29,47 @@ static BOOL IsDarkColour(COLORREF cr)
 	return (nLuminance < 128);
 }
 
+class CPreviewFocusPreserver
+{
+public:
+	explicit CPreviewFocusPreserver(HWND hwndPreview)
+		: m_hwndPreview(hwndPreview), m_hwndPrevFocus(NULL), m_hwndView(NULL)
+	{
+		m_hwndPrevFocus = ::GetFocus();
+
+		if (!m_hwndPrevFocus || (m_hwndPrevFocus == m_hwndPreview) ||
+			::IsChild(m_hwndPreview, m_hwndPrevFocus))
+		{
+			m_hwndPrevFocus = NULL;
+			return;
+		}
+
+		m_hwndView = ::GetParent(m_hwndPrevFocus);
+
+		if (m_hwndView)
+			::SendMessage(m_hwndView, WM_TDCM_PRESERVESELECTIONFOCUS, TRUE, 0);
+	}
+
+	~CPreviewFocusPreserver()
+	{
+		if (m_hwndView && ::IsWindow(m_hwndView))
+			::SendMessage(m_hwndView, WM_TDCM_PRESERVESELECTIONFOCUS, FALSE, 0);
+
+		if (m_hwndPrevFocus && ::IsWindow(m_hwndPrevFocus))
+		{
+			const HWND hwndFocus = ::GetFocus();
+
+			if (hwndFocus && ((hwndFocus == m_hwndPreview) || ::IsChild(m_hwndPreview, hwndFocus)))
+				::SetFocus(m_hwndPrevFocus);
+		}
+	}
+
+private:
+	HWND m_hwndPreview;
+	HWND m_hwndPrevFocus;
+	HWND m_hwndView;
+};
+
 static CString FormatColour(COLORREF cr)
 {
 	CString sColour;
@@ -451,6 +492,8 @@ BOOL CTDLMarkdownPreviewCtrl::ExecOpticalZoom(int nZoom)
 	if (!GetSafeHwnd() || !m_bDocReady)
 		return FALSE;
 
+	CPreviewFocusPreserver focusPreserver(GetSafeHwnd());
+
 	VARIANT varIn;
 	VariantInit(&varIn);
 	V_VT(&varIn) = VT_I4;
@@ -627,6 +670,13 @@ BOOL CTDLMarkdownPreviewCtrl::SetHtml(const CString& sHtmlFragment)
 
 BOOL CTDLMarkdownPreviewCtrl::WriteHtmlToDocument()
 {
+	HWND hwndPreview = GetSafeHwnd();
+
+	if (!hwndPreview)
+		return FALSE;
+
+	CPreviewFocusPreserver focusPreserver(hwndPreview);
+
 	LPDISPATCH pDispatch = GetDocument();
 
 	if (!pDispatch)

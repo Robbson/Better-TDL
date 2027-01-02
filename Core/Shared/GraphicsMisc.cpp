@@ -1707,24 +1707,37 @@ BOOL GraphicsMisc::DrawExplorerItemSelection(CDC* pDC, HWND hwnd, GM_ITEMSTATE n
 
 		if (bWantDraw)
 		{
-			CThemed th(hwnd, _T("Explorer::ListView"));
-
-			switch (nState)
+			if (dwFlags & GMIB_NOBORDER)
 			{
-			case GMIS_SELECTED:
-				// Draw twice to intensify the colour
-				th.DrawBackground(pDC, LVP_LISTITEM, LIS_MORESELECTED, rDraw, prClip);
-				th.DrawBackground(pDC, LVP_LISTITEM, LIS_MORESELECTED, rDraw, prClip);
-				break;
+				CRect rFill(rDraw);
 
-			case GMIS_SELECTEDNOTFOCUSED:
-			case GMIS_DROPHILITED:
-				th.DrawBackground(pDC, LVP_LISTITEM, LIS_MORESELECTED, rDraw, prClip);
-				break;
-			
-			default:
-				ASSERT(0);
-				return FALSE;
+				if (prClip)
+					rFill.IntersectRect(prClip, rDraw);
+
+				if (!rFill.IsRectEmpty())
+					pDC->FillSolidRect(rFill, GetExplorerItemSelectionBackColor(nState, dwFlags));
+			}
+			else
+			{
+				CThemed th(hwnd, _T("Explorer::ListView"));
+
+				switch (nState)
+				{
+				case GMIS_SELECTED:
+					// Draw twice to intensify the colour
+					th.DrawBackground(pDC, LVP_LISTITEM, LIS_MORESELECTED, rDraw, prClip);
+					th.DrawBackground(pDC, LVP_LISTITEM, LIS_MORESELECTED, rDraw, prClip);
+					break;
+
+				case GMIS_SELECTEDNOTFOCUSED:
+				case GMIS_DROPHILITED:
+					th.DrawBackground(pDC, LVP_LISTITEM, LIS_MORESELECTED, rDraw, prClip);
+					break;
+				
+				default:
+					ASSERT(0);
+					return FALSE;
+				}
 			}
 			bDrawn = TRUE;
 		}
@@ -1757,7 +1770,7 @@ BOOL GraphicsMisc::DrawExplorerItemSelection(CDC* pDC, HWND hwnd, GM_ITEMSTATE n
 				return FALSE;
 			}
 		
-			DrawRect(pDC, rDraw, crFill, crBorder, 0, dwClassicBorders, (bTransparent ? 128 : 255));
+			DrawRect(pDC, rDraw, crFill, crBorder, 0, ((dwFlags & GMIB_NOBORDER) ? GMDR_NONE : dwClassicBorders), (bTransparent ? 128 : 255));
 			bDrawn = TRUE;
 		}
 	}

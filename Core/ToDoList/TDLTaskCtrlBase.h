@@ -182,6 +182,7 @@ public:
 		
 	void SetFocus() { CTreeListSyncer::SetFocus(); }
 	BOOL HasFocus() const { return CTreeListSyncer::HasFocus(); }
+	BOOL IsSelectionFocused() const { return (HasFocus() || m_bPreserveSelectionFocus); }
 	
 	// sort functions
 	void Sort(TDC_COLUMN nBy, BOOL bAllowToggle = TRUE); // calling twice with the same param will toggle ascending attrib
@@ -293,6 +294,7 @@ protected:
 
 private:
 	BOOL m_bBoundSelecting;
+	BOOL m_bPreserveSelectionFocus;
 	BOOL m_bAutoFitSplitter;
 	int m_nColumnsItemHeight;
 	BOOL m_bUpdatingColumnsHeight;
@@ -313,6 +315,7 @@ protected:
 	afx_msg void OnContextMenu(CWnd* pWnd, CPoint point);
 	afx_msg void OnMeasureItem(int nIDCtl, LPMEASUREITEMSTRUCT lpMeasureItemStruct);
 	afx_msg LRESULT OnSetFont(WPARAM wp, LPARAM lp);
+	afx_msg LRESULT OnPreserveSelectionFocus(WPARAM wp, LPARAM lp);
 
 	DECLARE_MESSAGE_MAP()
 

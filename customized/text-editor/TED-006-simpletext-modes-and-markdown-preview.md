@@ -878,6 +878,20 @@ Behaviour details:
   `RestoreFocusIfPreviewStole()` restores it if showing the browser moves focus into
   the preview when the comments pane did not have focus. This keeps opening the preview
   from the toolbar from stealing task-view focus again.
+- Selecting another task while the preview was already active (and startup with
+  Markdown mode persisted) still moved focus from the task tree to the
+  `Internet Explorer_Server` child because MSHTML's `document.write`/`close` in
+  `CTDLMarkdownPreviewCtrl::WriteHtmlToDocument()` re-activated the browser.
+  `WriteHtmlToDocument()` and `ExecOpticalZoom()` now capture the focused window
+  before operating and restore it only when focus moved into the preview and was
+  not already inside the preview. While the browser operation is in progress they
+  notify the previous focus window's parent via
+  `WM_TDCM_PRESERVESELECTIONFOCUS`, which makes the task view keep using the
+  focused selection colour for that transient focus loss instead of repainting the
+  inactive colour (no blue/light-blue/blue flicker and no full-list redraw).
+  `RestoreFocusIfPreviewStole()` likewise leaves focus alone if the previous focus
+  was already inside the preview, so an actively used preview is never pulled back
+  to the task view.
 
 ### 7. Phased plan status
 

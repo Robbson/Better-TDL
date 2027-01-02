@@ -236,6 +236,7 @@ CTDLTaskCtrlBase::CTDLTaskCtrlBase(const CTDCImageList& ilIcons,
 	m_dwLargestTaskID(100), // for initial width calculation
 	m_nColorByAttribID(TDCA_NONE),
 	m_bBoundSelecting(FALSE),
+	m_bPreserveSelectionFocus(FALSE),
 	m_comparer(data, mgrContent),
 	m_multitasker(data, mgrContent),
 	m_calculator(data),
@@ -286,6 +287,7 @@ BEGIN_MESSAGE_MAP(CTDLTaskCtrlBase, CWnd)
 	ON_WM_HELPINFO()
 	ON_WM_CONTEXTMENU()
 	ON_MESSAGE(WM_SETFONT, OnSetFont)
+	ON_REGISTERED_MESSAGE(WM_TDCM_PRESERVESELECTIONFOCUS, OnPreserveSelectionFocus)
 END_MESSAGE_MAP()
 
 ///////////////////////////////////////////////////////////////////////////
@@ -378,6 +380,12 @@ LRESULT CTDLTaskCtrlBase::OnSetFont(WPARAM wp, LPARAM lp)
 	m_fAveCharWidth = GraphicsMisc::GetAverageCharWidth(Tasks(), (HFONT)wp);
 
 	return lr;
+}
+
+LRESULT CTDLTaskCtrlBase::OnPreserveSelectionFocus(WPARAM wp, LPARAM /*lp*/)
+{
+	m_bPreserveSelectionFocus = (wp != 0);
+	return 0L;
 }
 
 int CTDLTaskCtrlBase::OnToolHitTest(CPoint point, TOOLINFO * pTI) const
@@ -2841,7 +2849,7 @@ LRESULT CTDLTaskCtrlBase::OnListCustomDraw(NMLVCUSTOMDRAW* pLVCD, const CIntArra
 					// Draw selection using the non-full width item rect
 					if (bSelected)
 					{
-						DWORD dwFlags = GMIB_THEMECLASSIC;
+						DWORD dwFlags = (GMIB_THEMECLASSIC | GMIB_NOBORDER);
 
 						// if the columns are on the right we clip the column selection
 						// on the left so it looks continuous with the title selection
@@ -2941,7 +2949,7 @@ DWORD CTDLTaskCtrlBase::OnPostPaintTaskTitle(const NMCUSTOMDRAW& nmcd, BOOL bFil
 			// Draw selection ----------------------------------------
 			if (!m_bSavingToImage)
 			{
-				DWORD dwFlags = (GMIB_THEMECLASSIC | GMIB_EXTENDRIGHT | GMIB_PREDRAW | GMIB_POSTDRAW);
+				DWORD dwFlags = (GMIB_THEMECLASSIC | GMIB_EXTENDRIGHT | GMIB_PREDRAW | GMIB_POSTDRAW | GMIB_NOBORDER);
 
 				// if the columns are on the right we clip the title selection
 				// so it looks continuous with the column selection

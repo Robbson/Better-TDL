@@ -1503,6 +1503,9 @@ void CTDLCommentsCtrl::RestoreFocusIfPreviewStole(HWND hwndPrevFocus)
 	if (!hPreview || !hFocus || !hwndPrevFocus || !::IsWindow(hwndPrevFocus))
 		return;
 
+	if ((hwndPrevFocus == hPreview) || ::IsChild(hPreview, hwndPrevFocus))
+		return;
+
 	if ((hFocus == hPreview) || ::IsChild(hPreview, hFocus))
 		::SetFocus(hwndPrevFocus);
 }

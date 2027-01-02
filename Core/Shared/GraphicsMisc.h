@@ -61,6 +61,7 @@ enum // DrawExplorerItemSelection
 	GMIB_THEMECLASSIC	= 0x0010,
 	GMIB_PREDRAW		= 0x0020,
 	GMIB_POSTDRAW		= 0x0040,
+	GMIB_NOBORDER		= 0x0080,
 };
 
 enum GM_OLECURSOR // OLE drag'n'drop cursors

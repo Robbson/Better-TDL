@@ -518,6 +518,14 @@ BOOL CTDLMarkdownPreviewCtrl::CopySelection()
 	return ExecCommand(OLECMDID_COPY);
 }
 
+BOOL CTDLMarkdownPreviewCtrl::CopyHtml()
+{
+	if (m_sHtml.IsEmpty() || !GetSafeHwnd())
+		return FALSE;
+
+	return Misc::CopyTexttoClipboard(m_sHtml, GetSafeHwnd());
+}
+
 BOOL CTDLMarkdownPreviewCtrl::SelectAll()
 {
 	return ExecCommand(OLECMDID_SELECTALL);
@@ -594,6 +602,7 @@ BOOL CTDLMarkdownPreviewCtrl::WriteHtmlToDocument()
 	ApplyHostUIHandler(pDoc);
 
 	const CString sHtml = BuildHtmlDocument(m_sPendingFragment);
+	m_sHtml = sHtml;
 	const BSTR bstrHtml = ::SysAllocString(sHtml);
 	BOOL bOK = FALSE;
 
@@ -939,6 +948,10 @@ STDMETHODIMP CTDLMarkdownPreviewCtrl::ShowContextMenu(DWORD /*dwID*/, POINT* ppt
 	{
 	case ID_COMMENTS_COPY:
 		CopySelection();
+		break;
+
+	case ID_COMMENTS_COPYHTML:
+		CopyHtml();
 		break;
 
 	case ID_COMMENTS_SELECTALL:

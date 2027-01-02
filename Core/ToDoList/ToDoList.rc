@@ -3510,6 +3510,7 @@ BEGIN
     POPUP "MarkdownPreview"
     BEGIN
         MENUITEM "&Copy\tCtrl+C",               ID_COMMENTS_COPY
+        MENUITEM "Copy &HTML",                  ID_COMMENTS_COPYHTML
         MENUITEM "Select &All\tCtrl+A",         ID_COMMENTS_SELECTALL
         MENUITEM SEPARATOR
         MENUITEM "Zoom &In",                    ID_COMMENTS_ZOOMIN

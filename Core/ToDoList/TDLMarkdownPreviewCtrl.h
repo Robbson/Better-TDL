@@ -40,6 +40,7 @@ public:
 	BOOL ZoomIn();
 	BOOL ZoomOut();
 	BOOL CopySelection();
+	BOOL CopyHtml();
 	BOOL SelectAll();
 	void FocusDocument();
 
@@ -88,6 +89,7 @@ protected:
 	BOOL m_bNavigatingBlank;
 	BOOL m_bHasPendingFragment;
 	CString m_sPendingFragment;
+	CString m_sHtml;
 	int m_nZoom;
 	int m_nPendingZoom;
 

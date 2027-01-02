@@ -1266,6 +1266,7 @@
 #define ID_COMMENTS_ZOOMRESET           34172
 #define ID_COMMENTS_MARKDOWN_RAWHTML    34173
 #define ID_COMMENTS_LAST                34175
+#define ID_COMMENTS_COPYHTML            34176
 #define ID_HELP_COMMANDLINE             34180
 #define ID_HELP_DONATE                  34181
 #define ID_EDIT_CLEARTASKCOLOR          34182

@@ -845,6 +845,17 @@ Behaviour details:
   `h1`-`h6` gets `margin-top: 0`, and the first nested blocks of the first body block get
   `margin-top: 0` (avoids double spacing for a loose first list).
 
+### 6p. Copy generated preview HTML (2027-01-02)
+
+- Added **Copy HTML** (`ID_COMMENTS_COPYHTML`, `resource.h:34176`) to the preview context
+  menu (`IDR_MISC` submenu `MM_MARKDOWNPREVIEW` in `ToDoList.rc`). It copies the complete
+  generated HTML document (including the inline `<style>` block and the Markdig body
+  fragment) that was last written to the view via `document.write`.
+- `CTDLMarkdownPreviewCtrl::WriteHtmlToDocument()` now caches the generated document in
+  `m_sHtml` (`TDLMarkdownPreviewCtrl.cpp`), and `CopyHtml()` puts it on the clipboard with
+  `Misc::CopyTexttoClipboard` (`TDLMarkdownPreviewCtrl.cpp`). The menu command is handled
+  in `ShowContextMenu` alongside Copy/Select All/Zoom.
+
 ### 7. Phased plan status
 
 | Phase | Status | Notes |

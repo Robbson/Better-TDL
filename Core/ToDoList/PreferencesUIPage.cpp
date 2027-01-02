@@ -10,13 +10,8 @@
 
 #include "..\shared\misc.h"
 #include "..\shared\enstring.h"
-#include "..\shared\themed.h"
-#include "..\shared\filemisc.h"
-#include "..\shared\darkmode.h"
 
 #include "..\Interfaces\Preferences.h"
-
-#include "..\3rdParty\OSVersion.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -91,7 +86,6 @@ void CPreferencesUIPage::DoDataExchange(CDataExchange* pDX)
 	DDX_Check(pDX, IDC_MULTISELFILTER, m_bMultiSelFilters);
 	DDX_Check(pDX, IDC_RESTORETASKLISTFILTERS, m_bRestoreTasklistFilters);
 	DDX_Check(pDX, IDC_AUTOREFILTER, m_bAutoRefilter);
-	DDX_Check(pDX, IDC_USEUITHEME, m_bUseUITheme);
 	DDX_Check(pDX, IDC_SHOWDEFAULTTASKICONS, m_bShowDefaultTaskIcons);
 	DDX_Check(pDX, IDC_CLICKTASKICONEDITICON, m_bClickTaskIconEditsIcon);
 	DDX_Check(pDX, IDC_SHOWDEFAULTFILTERS, m_bShowDefaultFilters);
@@ -100,7 +94,6 @@ void CPreferencesUIPage::DoDataExchange(CDataExchange* pDX)
 	//}}AFX_DATA_MAP
 	DDX_Check(pDX, IDC_STACKFIELDSANDCOMMENTS, m_bStackEditFieldsAndComments);
 	DDX_Check(pDX, IDC_STACKCOMMENTSABOVEFIELDS, m_bStackCommentsAboveEditFields);
-	DDX_Control(pDX, IDC_UITHEMEFILE, m_cbThemes);
 	DDX_Radio(pDX, IDC_MATCHTITLES, (int&)m_nTitleFilterOption);
 	DDX_CBIndex(pDX, IDC_NEWTASKPOSITION, (int&)m_nNewTaskPos);
 	DDX_CBIndex(pDX, IDC_NEWSUBTASKPOSITION, (int&)m_nNewSubtaskPos);
@@ -118,13 +111,10 @@ void CPreferencesUIPage::DoDataExchange(CDataExchange* pDX)
 	DDX_Check(pDX, IDC_USELEGACYHORIZONTALPADDING, m_bUseLegacyHorizontalPadding);
 	DDX_Check(pDX, IDC_USELEGACYHEADERFONT, m_bUseLegacyHeaderFont);
 	DDX_Check(pDX, IDC_USELEGACYBORDERLESSSELECTION, m_bUseLegacyBorderlessSelection);
-
-	m_cbThemes.DDX(pDX, m_sUIThemeFile);
 }
 
 BEGIN_MESSAGE_MAP(CPreferencesUIPage, CPreferencesPageBase)
 	//{{AFX_MSG_MAP(CPreferencesUIPage)
-	ON_BN_CLICKED(IDC_USEUITHEME, OnUseuitheme)
 	//}}AFX_MSG_MAP
 	ON_BN_CLICKED(IDC_STACKFIELDSANDCOMMENTS, OnStackEditFieldsAndComments)
 END_MESSAGE_MAP()
@@ -150,8 +140,6 @@ void CPreferencesUIPage::InitTooltips()
 	AddTooltip(IDC_STACKCOMMENTSABOVEFIELDS, IDS_PREFTIP_UI_STACKCOMMENTS);
 	AddTooltip(IDC_SHOWEDITMENUASCOLUMNS, IDS_PREFTIP_UI_SHOWEDITMENU);
 	AddTooltip(IDC_FOCUSTREEONENTER, IDS_PREFTIP_UI_FOCUSENTER);
-	AddTooltip(IDC_USEUITHEME, IDS_PREFTIP_UI_THEME);
-	AddTooltip(IDC_UITHEMEFILE, IDS_PREFTIP_UI_THEME);
 	AddTooltip(IDC_SHOWDEFAULTTASKICONS, IDS_PREFTIP_UI_DEFAULTICONS);
 	AddTooltip(IDC_CLICKTASKICONEDITICON, IDS_PREFTIP_UI_CLICKTASKICON);
 	AddTooltip(IDC_SHOWTASKLISTCLOSEBTNONTAB, IDS_PREFTIP_UI_CLOSEBTN);
@@ -185,7 +173,6 @@ void CPreferencesUIPage::InitTooltips()
 
 void CPreferencesUIPage::AddSearchText(CStringArray& aText) const
 {
-	aText.Add(m_sUIThemeFile);
 	aText.Add(m_sCommentBulletPrefixes);
 }
 
@@ -203,18 +190,6 @@ void CPreferencesUIPage::OnFirstShow()
 	AddGroupLine(IDC_TASKVIEWSGROUP);
 
 	GetDlgItem(IDC_STACKCOMMENTSABOVEFIELDS)->EnableWindow(m_bStackEditFieldsAndComments);
-
-	// theming only available if XP themes are active
-	if (CThemed::IsAppThemed() && !CDarkMode::IsEnabled())
-	{
-		m_cbThemes.SetThemePath(m_sUIThemeFile);
-		GetDlgItem(IDC_UITHEMEFILE)->EnableWindow(m_bUseUITheme);
-	}
-	else
-	{
-		GetDlgItem(IDC_USEUITHEME)->EnableWindow(FALSE);
-		GetDlgItem(IDC_UITHEMEFILE)->EnableWindow(FALSE);
-	}
 	
 	m_lbTaskViews.ModifyStyleEx(0, WS_EX_CLIENTEDGE);
 }
@@ -249,8 +224,6 @@ void CPreferencesUIPage::LoadPreferences(const IPreferences* pPrefs, LPCTSTR szK
 	m_bRestoreTasklistFilters = pPrefs->GetProfileInt(szKey, _T("RestoreTasklistFilters"), TRUE);
 	m_bAutoRefilter = pPrefs->GetProfileInt(szKey, _T("AutoRefilter"), TRUE);
 	m_bAutoResort = pPrefs->GetProfileInt(szKey, _T("AutoResort"), TRUE);
-	m_bUseUITheme = CThemed::IsAppThemed() && pPrefs->GetProfileInt(szKey, _T("UseUITheme"), TRUE);
-	m_sUIThemeFile = pPrefs->GetProfileString(szKey, _T("UIThemeFile"), _T(".\\ThemeBlue.xml"));
 	m_nTitleFilterOption = pPrefs->GetProfileEnum(szKey, _T("TitleFilterOption"), PUIP_MATCHONTITLECOMMENTS);
 	m_bShowDefaultTaskIcons = pPrefs->GetProfileInt(szKey, _T("ShowDefaultTaskIcons"), TRUE);
 	m_bClickTaskIconEditsIcon = pPrefs->GetProfileInt(szKey, _T("ClickTaskIconEditsIcon"), TRUE);
@@ -332,7 +305,6 @@ void CPreferencesUIPage::SavePreferences(IPreferences* pPrefs, LPCTSTR szKey) co
 	pPrefs->WriteProfileInt(szKey, _T("RestoreTasklistFilters"), m_bRestoreTasklistFilters);
 	pPrefs->WriteProfileInt(szKey, _T("AutoRefilter"), m_bAutoRefilter);
 	pPrefs->WriteProfileInt(szKey, _T("AutoResort"), m_bAutoResort);
-	pPrefs->WriteProfileInt(szKey, _T("UseUITheme"), m_bUseUITheme);
 	pPrefs->WriteProfileInt(szKey, _T("TitleFilterOption"), m_nTitleFilterOption);
 	pPrefs->WriteProfileInt(szKey, _T("ShowDefaultTaskIcons"), m_bShowDefaultTaskIcons);
 	pPrefs->WriteProfileInt(szKey, _T("ClickTaskIconEditsIcon"), m_bClickTaskIconEditsIcon);
@@ -350,8 +322,6 @@ void CPreferencesUIPage::SavePreferences(IPreferences* pPrefs, LPCTSTR szKey) co
 
 	CPreferences::WriteProfileArray(pPrefs, COMMENT_BULLET_PREFIXES_KEY, aBulletPrefixes);
 
-	pPrefs->WriteProfileString(szKey, _T("UIThemeFile"), m_sUIThemeFile);
-
 	// task views
 	pPrefs->DeleteProfileSection(_T("Preferences\\ViewVisibility"));
 
@@ -365,23 +335,6 @@ void CPreferencesUIPage::SavePreferences(IPreferences* pPrefs, LPCTSTR szKey) co
 		CString sKey = Misc::MakeKey(_T("Hidden%d"), nView);
 		pPrefs->WriteProfileString(_T("Preferences\\ViewVisibility"), sKey, aViews[nView]);
 	}
-}
-
-void CPreferencesUIPage::OnUseuitheme() 
-{
-	UpdateData();
-	GetDlgItem(IDC_UITHEMEFILE)->EnableWindow(m_bUseUITheme);
-
-	CPreferencesPageBase::OnControlChange();
-}
-
-CString CPreferencesUIPage::GetUITheme() const 
-{ 
-	if (m_bUseUITheme && !CDarkMode::IsEnabled())
-		return FileMisc::GetFullPath(m_sUIThemeFile, FileMisc::GetAppResourceFolder() + "\\Themes");
-	
-	// else
-	return _T("");
 }
 
 int CPreferencesUIPage::GetDefaultTaskViews(CStringArray& aTypeIDs) const

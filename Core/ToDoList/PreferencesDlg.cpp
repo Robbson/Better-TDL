@@ -136,6 +136,7 @@ const UINT PREFPAGE_PATH_IDS[] =
 	IDS_PREF_UI,
 	IDS_PREF_UIVISIBILITY,
 	IDS_PREF_UITASK,
+	IDS_PREF_UIFONTS,
 	IDS_PREF_UITASKCOLOR,
 	IDS_PREF_TOOLBAR,
 	IDS_PREF_TASK,
@@ -196,6 +197,7 @@ CPreferencesDlg::CPreferencesDlg(CShortcutManager* pShortcutMgr,
 	CPreferencesDlgBase::AddPage(&m_pageUI);
 	CPreferencesDlgBase::AddPage(&m_pageUIVisibility);
 	CPreferencesDlgBase::AddPage(&m_pageUITasklist);
+	CPreferencesDlgBase::AddPage(&m_pageUIFonts);
 	CPreferencesDlgBase::AddPage(&m_pageUITasklistColors);
 	CPreferencesDlgBase::AddPage(&m_pageUICustomToolbar);
 	CPreferencesDlgBase::AddPage(&m_pageTask);
@@ -494,6 +496,7 @@ void CPreferencesDlg::AddPagesToTree(BOOL bDoSearch)
 		AddPageToTree(&m_pageUICustomToolbar, IDS_PREF_TOOLBAR, IDC_TOPOFPAGE, bDoSearch);
 		AddPageToTree(&m_pageUIVisibility, IDS_PREF_UIVISIBILITY, IDC_TOPOFPAGE, bDoSearch);
 		AddPageToTree(&m_pageUITasklist, IDS_PREF_UITASK, IDC_TOPOFPAGE, bDoSearch);
+		AddPageToTree(&m_pageUIFonts, IDS_PREF_UIFONTS, IDC_TOPOFPAGE, bDoSearch);
 		AddPageToTree(&m_pageUITasklistColors, IDS_PREF_UITASKCOLOR, IDC_TOPOFPAGE, bDoSearch);
 
 		if (AddPageToTree(&m_pageTask, IDS_PREF_TASK, IDC_TOPOFPAGE, bDoSearch))
@@ -696,7 +699,7 @@ void CPreferencesDlg::OnShowPage(const CPreferencesPageBase* pPage)
 		}
 		break;
 
-	case PREFPAGE_UIFONTCOLOR:
+	case PREFPAGE_UITHEMECOLOR:
 		{
 			ASSERT(pPage == &m_pageUITasklistColors);
 
@@ -942,7 +945,7 @@ LRESULT CPreferencesDlg::OnControlChange(WPARAM wp, LPARAM lp)
 	// Per-page handling
 	const CPreferencesPageBase* pPage = (const CPreferencesPageBase*)wp;
 
-	if (pPage == &m_pageUITasklistColors)
+	if (pPage == &m_pageUIFonts)
 	{
 		switch (lp)
 		{
@@ -1033,9 +1036,9 @@ void CPreferencesDlg::GetDefaultTaskAttributes(TODOITEM& tdiDefault) const
 
 BOOL CPreferencesDlg::IncrementTreeFontSize(BOOL bLarger, HFONT hFontFallback) 
 { 
-	if (m_pageUITasklistColors.IncrementTreeFontSize(bLarger, hFontFallback))
+	if (m_pageUIFonts.IncrementTreeFontSize(bLarger, hFontFallback))
 	{
-		CPreferencesPageBase* pPage = &m_pageUITasklistColors;
+		CPreferencesPageBase* pPage = &m_pageUIFonts;
 		pPage->SavePreferences(m_prefs, PREFSKEY);
 
 		return TRUE;
@@ -1047,9 +1050,9 @@ BOOL CPreferencesDlg::IncrementTreeFontSize(BOOL bLarger, HFONT hFontFallback)
 
 BOOL CPreferencesDlg::RestoreTreeFontSize(HFONT hFontFallback) 
 { 
-	if (m_pageUITasklistColors.RestoreTreeFontSize(hFontFallback))
+	if (m_pageUIFonts.RestoreTreeFontSize(hFontFallback))
 	{
-		CPreferencesPageBase* pPage = &m_pageUITasklistColors;
+		CPreferencesPageBase* pPage = &m_pageUIFonts;
 		pPage->SavePreferences(m_prefs, PREFSKEY);
 		
 		return TRUE;

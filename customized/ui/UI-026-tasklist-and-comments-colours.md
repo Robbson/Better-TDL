@@ -45,7 +45,7 @@ candidates were deliberately left out for now:
 
 ## What changed
 
-New settings on **Preferences > User Interface > Fonts and Colours**, in a new
+New settings on **Preferences > User Interface > Theme and Colours**, in a new
 **Tasklist & Comments Colours** group. Each has a checkbox to opt in (unchecked means
 the existing system/dark default) and a colour button:
 
@@ -59,7 +59,8 @@ the existing system/dark default) and a colour button:
 
 All five boolean keys were added to `NUMERICPREFS` and all five colour keys to
 `COLORPREFS` in `Core/ToDoList/TDCDarkMode.cpp`, so they are stored separately for light
-and dark mode and the page shows the existing `*` per-mode marker.
+and dark mode; the page shows a single hint at the top explaining that all colours and
+colour options are stored separately for light and dark mode.
 
 Files:
 

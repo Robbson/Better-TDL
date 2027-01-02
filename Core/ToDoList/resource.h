@@ -33,6 +33,7 @@
 #define IDD_PREFTASKDEF2_PAGE           159
 #define IDD_PREFMULTIUSER_PAGE          180
 #define IDD_PREFMARKDOWN_PAGE           340
+#define IDD_PREFUIFONTS_PAGE            341
 #define IDD_PRINT_DIALOG                182
 #define IDD_TASKSELECTION_PAGE          183
 #define IDD_FILTER_DIALOG               186
@@ -813,7 +814,9 @@
 #define IDC_SPECIFYCOMMENTSTEXTCOLOR    1626
 #define IDC_SETCOMMENTSTEXTCOLOR        1627
 #define IDC_TASKLISTCOLORSGROUP         1628
-#define _APS_NEXT_CONTROL_VALUE         1629
+#define IDC_THEMESELECTIONGROUP         1629
+#define IDC_ATTRIBUTECOLORSGROUP        1630
+#define _APS_NEXT_CONTROL_VALUE         1631
 #define IDC_TASKATTRIBUTEBAR            1604
 #define IDC_TODIVIDER                   1493
 #define IDC_PRESERVECOMMENTS            1494
@@ -2969,6 +2972,7 @@
 #define IDS_PREFTIP_COL_TASKLISTCOMMENTS 51976
 #define IDS_PREFTIP_COL_COMMENTSBK      51977
 #define IDS_PREFTIP_COL_COMMENTSTEXT    51978
+#define IDS_PREF_UIFONTS                51979
 
 
 // Next default values for new objects

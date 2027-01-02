@@ -29,6 +29,7 @@ protected:
 	void TestQuotedStrings();
 	void TestCommentBulletPrefixes();
 	void TestCommentTabSize();
+	void TestFontPreferences();
 	void TestTasklistAndCommentsColors();
 	void TestSearchIndexDialogTemplates();
 	void TestSearchIndexMatching();

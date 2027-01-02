@@ -8,7 +8,6 @@
 //
 
 #include "TDLTaskViewListBox.h"
-#include "tdlthemecombobox.h"
 #include "tdcenum.h"
 
 #include "..\shared\preferencesbase.h"
@@ -51,7 +50,6 @@ public:
 	BOOL GetRestoreTasklistFilters() const { return m_bRestoreTasklistFilters; }
 	BOOL GetReFilterOnModify() const { return m_bAutoRefilter; }
 	BOOL GetReSortOnModify() const { return m_bAutoResort; }
-	CString GetUITheme() const;
 	PUIP_MATCHTITLE GetTitleFilterOption() const { return m_nTitleFilterOption; }
 	BOOL GetShowDefaultTaskIcons() const { return m_bShowDefaultTaskIcons; }
 	BOOL GetClickTaskIconEditsIcon() const { return m_bClickTaskIconEditsIcon; }
@@ -83,8 +81,6 @@ protected:
 	BOOL	m_bMultiSelFilters;
 	BOOL	m_bRestoreTasklistFilters;
 	BOOL	m_bAutoRefilter;
-	CString	m_sUIThemeFile;
-	BOOL	m_bUseUITheme;
 	BOOL	m_bShowDefaultTaskIcons;
 	BOOL	m_bClickTaskIconEditsIcon;
 	BOOL	m_bShowDefaultFilters;
@@ -111,7 +107,6 @@ protected:
 	PUIP_LOCATION	m_nCtrlsPos;
 
 	const CUIExtensionMgr* m_pMgrUIExt;
-	CTDLThemeComboBox m_cbThemes;
 	CSpinButtonCtrl m_spinCommentTabSize;
 
 // Overrides
@@ -130,7 +125,6 @@ protected:
 protected:
 	// Generated message map functions
 	//{{AFX_MSG(CPreferencesUIPage)
-	afx_msg void OnUseuitheme();
 	//}}AFX_MSG
 	afx_msg void OnStackEditFieldsAndComments();
 	DECLARE_MESSAGE_MAP()

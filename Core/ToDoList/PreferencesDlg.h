@@ -20,6 +20,7 @@
 #include "preferencesuivisibilitypage.h"
 #include "preferencesuipage.h"
 #include "preferencesuitasklistpage.h"
+#include "preferencesuifontspage.h"
 #include "preferencesuitasklistcolorspage.h"
 #include "preferencesshortcutspage.h"
 #include "preferencesfilepage.h"
@@ -51,7 +52,8 @@ enum
 	PREFPAGE_UI, 			// CPreferencesUIPage
 	PREFPAGE_UIVIS, 		// CPreferencesUIVisibilityPage
 	PREFPAGE_UITASK, 		// CPreferencesUITasklistPage
-	PREFPAGE_UIFONTCOLOR, 	// CPreferencesUITasklistColorsPage
+	PREFPAGE_UIFONTS, 		// CPreferencesUIFontsPage
+	PREFPAGE_UITHEMECOLOR, 	// CPreferencesUITasklistColorsPage (Theme and Colours)
 	PREFPAGE_TOOLBAR, 		// CPreferencesUICustomToolbarPage
 	PREFPAGE_TASK, 			// CPreferencesTaskPage
 	PREFPAGE_TASKCALC, 		// CPreferencesTaskCalcPage
@@ -254,7 +256,6 @@ public:
 	BOOL GetRestoreTasklistFilters() const { return m_pageUI.GetRestoreTasklistFilters(); }
 	BOOL GetReFilterOnModify() const { return m_pageUI.GetReFilterOnModify(); }
 	BOOL GetReSortOnModify() const { return m_pageUI.GetReSortOnModify(); }
-	CString GetUIThemeFile() const { return m_pageUI.GetUITheme(); }
 	FILTER_TITLE GetTitleFilterOption() const;
 	BOOL GetShowDefaultTaskIcons() const { return m_pageUI.GetShowDefaultTaskIcons(); }
 	BOOL GetClickTaskIconEditsIcon() const { return m_pageUI.GetClickTaskIconEditsIcon(); }
@@ -264,6 +265,7 @@ public:
 	BOOL GetStackEditFieldsAndComments() const { return m_pageUI.GetStackEditFieldsAndComments(); }
 	BOOL GetStackCommentsAboveEditFields() const { return m_pageUI.GetStackCommentsAboveEditFields(); }
 	BOOL GetIncludeWebLinksInCommentsPaste() const { return m_pageUI.GetIncludeWebLinksInCommentsPaste(); }
+	int GetCommentTabSize() const { return m_pageUI.GetCommentTabSize(); }
 
 	// CPreferencesUICustomToolbarPage
 	BOOL HasCustomToolbar() const { return m_pageUICustomToolbar.HasToolbarButtons(); }
@@ -308,21 +310,23 @@ public:
 	BOOL GetShowMixedCompletionState() const { return m_pageUITasklist.GetShowMixedCompletionState(); }
 	BOOL GetNumPriorityRiskLevels() const { return m_pageUITasklist.GetNumPriorityRiskLevels(); }
 
-	// CPreferencesUITasklistColorsPage
+	// CPreferencesUIFontsPage
+	BOOL GetCommentsUseTreeFont() const { return m_pageUIFonts.GetCommentsUseTreeFont(); }
+	BOOL GetRemindersUseTreeFont() const { return m_pageUIFonts.GetRemindersUseTreeFont(); }
+	BOOL GetFindTasksUseTreeFont() const { return m_pageUIFonts.GetFindTasksUseTreeFont(); }
+	BOOL GetTreeFont(CString& sFaceName, int& nPointSize) const { return m_pageUIFonts.GetTreeFont(sFaceName, nPointSize); }
+	BOOL IncrementTreeFontSize(BOOL bLarger, HFONT hFontFallback);
+	BOOL CanIncrementTreeFontSize(BOOL bLarger, HFONT hFontFallback) const { return m_pageUIFonts.CanIncrementTreeFontSize(bLarger, hFontFallback); }
+	BOOL RestoreTreeFontSize(HFONT hFontFallback);
+	BOOL GetCommentsFont(CString& sFaceName, int& nPointSize) const { return m_pageUIFonts.GetCommentsFont(sFaceName, nPointSize); }
+
+	// CPreferencesUITasklistColorsPage (Theme and Colours)
 	int GetTextColorOption() const { return m_pageUITasklistColors.GetTextColorOption(); }
 	BOOL GetColorTaskBackground() const { return m_pageUITasklistColors.GetColorTaskBackground(); }
-	BOOL GetCommentsUseTreeFont() const { return m_pageUITasklistColors.GetCommentsUseTreeFont(); }
-	BOOL GetRemindersUseTreeFont() const { return m_pageUITasklistColors.GetRemindersUseTreeFont(); }
-	BOOL GetFindTasksUseTreeFont() const { return m_pageUITasklistColors.GetFindTasksUseTreeFont(); }
 	BOOL GetColorPriority() const { return m_pageUITasklistColors.GetColorPriority(); }
 	int GetPriorityColors(CDWordArray& aColors) const { return m_pageUITasklistColors.GetPriorityColors(aColors); }
 	void GetDueTaskColors(COLORREF& crDue, COLORREF& crDueToday) const { m_pageUITasklistColors.GetDueTaskColors(crDue, crDueToday); }
 	void GetStartedTaskColors(COLORREF& crStarted, COLORREF& crStartedToday) const { m_pageUITasklistColors.GetStartedTaskColors(crStarted, crStartedToday); }
-	BOOL GetTreeFont(CString& sFaceName, int& nPointSize) const { return m_pageUITasklistColors.GetTreeFont(sFaceName, nPointSize); }
-	BOOL IncrementTreeFontSize(BOOL bLarger, HFONT hFontFallback);
-	BOOL CanIncrementTreeFontSize(BOOL bLarger, HFONT hFontFallback) const { return m_pageUITasklistColors.CanIncrementTreeFontSize(bLarger, hFontFallback); }
-	BOOL RestoreTreeFontSize(HFONT hFontFallback);
-	BOOL GetCommentsFont(CString& sFaceName, int& nPointSize) const { return m_pageUITasklistColors.GetCommentsFont(sFaceName, nPointSize); }
 	COLORREF GetGridlineColor() const { return m_pageUITasklistColors.GetGridlineColor(); }
 	COLORREF GetDoneTaskColor() const { return m_pageUITasklistColors.GetDoneTaskColor(); }
 	COLORREF GetFlaggedTaskColor() const { return m_pageUITasklistColors.GetFlaggedTaskColor(); }
@@ -335,6 +339,7 @@ public:
 	COLORREF GetCommentsBackgroundColor() const { return m_pageUITasklistColors.GetCommentsBackgroundColor(); }
 	COLORREF GetCommentsTextColor() const { return m_pageUITasklistColors.GetCommentsTextColor(); }
 	TDC_ATTRIBUTE GetAttributeColors(CTDCColorMap& colors) const { return m_pageUITasklistColors.GetAttributeColors(colors); }
+	CString GetUIThemeFile() const { return m_pageUITasklistColors.GetUITheme(); }
 
 	// CPreferencesToolPage
 	int GetUserTools(CTDCUserToolArray& aTools) const { return m_pageTools.GetUserTools(aTools); }
@@ -354,6 +359,7 @@ protected:
 	CPreferencesUIPage m_pageUI;
 	CPreferencesUIVisibilityPage m_pageUIVisibility;
 	CPreferencesUITasklistPage m_pageUITasklist;
+	CPreferencesUIFontsPage m_pageUIFonts;
 	CPreferencesUITasklistColorsPage m_pageUITasklistColors;
 	CPreferencesUICustomToolbarPage m_pageUICustomToolbar;
 	CPreferencesTaskPage m_pageTask;

@@ -62,6 +62,9 @@
     <ClCompile Include="..\ToDoList\PreferencesUIPage.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\ToDoList\PreferencesUIFontsPage.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="..\ToDoList\PreferencesUITasklistColorsPage.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -581,6 +584,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\ToDoList\PreferencesUIPage.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ToDoList\PreferencesUIFontsPage.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\ToDoList\PreferencesUITasklistColorsPage.h">

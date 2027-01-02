@@ -49,7 +49,8 @@ User Interface
   Main Toolbar                 (custom toolbar page)
   Column/Attribute Visibility
   Tasklist Attributes
-  Fonts and Colours
+  Fonts
+  Theme and Colours
 Tasks
   Time Tracking / Task Time
   Attribute Calculations

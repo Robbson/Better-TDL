@@ -67,12 +67,12 @@ tasklist colour preferences is kept separately:
 | `[Preferences\Colors]` values | `Gridlines`, `TaskDone`, `TaskStart`, `TaskStartToday`, `TaskDue`, `TaskDueToday`, `AlternateLines`, `Flagged`, `Reference`, `GroupHeaderBkgnd`, `PriorityLow`, `PriorityHigh` |
 | `[Preferences\Colors]` arrays | `PriorityColors`, `PriorityScheme`, `AttribColors` |
 
-These are exactly the colour-related settings of the single
-**User Interface > Fonts and Colours** page
+These are exactly the colour-related settings of the
+**User Interface > Theme and Colours** page
 (`Core/ToDoList/PreferencesUITasklistColorsPage.cpp:980-1090` load,
-`:1148-1209` save; page title `Core/ToDoList/ToDoList.rc:4419`). The page also
-contains shared settings (fonts, `CommentsUseTreeFont`, `RemindersUseTreeFont`,
-`FindTasksUseTreeFont`) with no visual distinction.
+`:1148-1209` save; page title `Core/ToDoList/ToDoList.rc:4419`). Fonts were split onto a
+separate **User Interface > Fonts** page (`CPreferencesUIFontsPage`) by
+[UI-027](UI-027-preferences-fonts-and-theme-colours-pages.md).
 
 Each mode has its own defaults for the swapped keys (`NUMERICPREFS`/`COLORPREFS`
 `[LM_DEFAULT]` vs `[DM_DEFAULT]` columns); for example `ColorTaskBackground` defaults
@@ -81,7 +81,7 @@ Each mode has its own defaults for the swapped keys (`NUMERICPREFS`/`COLORPREFS`
 ### Who decides the base background colour
 
 The default base background is still hard-coded, but the tasklist background/text and the
-comments editor background/text can now be overridden per mode in **Fonts and Colours**
+comments editor background/text can now be overridden per mode in **Theme and Colours**
 (see [UI-026](UI-026-tasklist-and-comments-colours.md)). With no override, the "not so
 dark grey" used by the task tree, the text editor and most controls is the hard-coded
 constant:
@@ -185,10 +185,11 @@ If TDL opted into Windows dark chrome while its own dark mode is on:
 
 ## Gaps and insights
 
-1. **No discoverability.** Nothing in the UI says which settings are per-mode. The
-   toggle prompt does not mention it, and the Fonts and Colours page mixes shared
-   (fonts) and per-mode (colours) settings without markers. Users can only discover the
-   split empirically or from the source/INI.
+1. **No discoverability.** The toggle prompt does not mention per-mode storage. The
+   Theme and Colours page now has a hint at the top explaining that all colours and
+   colour options are stored separately for Light and Dark Mode (fonts were split onto
+   their own page by [UI-027](UI-027-preferences-fonts-and-theme-colours-pages.md));
+   previously individual controls carried a `*` suffix.
 2. **No indication of the active snapshot.** The dialog does not show that it is editing
    the dark or light colour set, or that the values will be stored under `DM_`/`LM_`.
 3. **Silently disabled settings.** The UI theme controls are disabled in dark mode
@@ -239,11 +240,11 @@ colour-related and explains it in place:
   (`DM_WINDOW`), panel/chrome background (`DM_3DFACE`), text, highlight, disabled text,
   menu/title-bar colours — with defaults matching today's constants and a
   **Reset to defaults** button (see step 4).
-- **Tasklist colours:** the colour section currently on Fonts and Colours moves here
-  (fonts stay on a Fonts page or in a clearly separated Fonts group), keeping the
-  existing per-mode storage or the simplified model from step 5. Includes priority and
-  attribute colour schemes, gridlines, done/due/start colours, alternate lines, flagged,
-  reference, group header background and `ColorTaskBackground`.
+- **Tasklist colours:** the colour section on Theme and Colours (fonts are now on the
+  separate Fonts page from [UI-027](UI-027-preferences-fonts-and-theme-colours-pages.md))
+  keeps the existing per-mode storage or the simplified model from step 5. Includes
+  priority and attribute colour schemes, gridlines, done/due/start colours, alternate
+  lines, flagged, reference, group header background and `ColorTaskBackground`.
 - **UI theme:** theme selection (`UseUITheme`/`UIThemeFile`) moves here with an explicit
   note that UI themes apply to light mode only unless dark theme files are added; this
   replaces the silent disabling in dark mode.
@@ -261,21 +262,22 @@ colour-related and explains it in place:
 
 Do this first, without moving pages or changing keys:
 
-- **Implemented (2027-01-01):** on **User Interface > Fonts and Colours**,
+- **Implemented (2027-01-01):** on **User Interface > Theme and Colours** (formerly Fonts
+  and Colours),
   `CPreferencesUITasklistColorsPage::OnInitDialog` appends `*` at runtime to the labels
   of the per-mode controls (priority colouring/options/HLS, gridlines, alternate line,
   group header background, task background colour, the four task-title colouring
   options, and the started/starts-today/due/due-today/completed/flagged/reference task
   colour checkboxes). The suffix is appended after dialog localisation so existing
-  translations are preserved. A footnote at the bottom of the page reads
-  `* Stored separately for Light and Dark Mode` (`IDD_PREFUITASKLISTCOLORS_PAGE`,
-  height increased to 616 DLU; long checkbox labels widened to fit the suffix).
+  translations are preserved. The page now shows a single hint at the top
+  (`All colours and colour options below are stored separately for Light and Dark Mode.`
+  in `IDD_PREFUITASKLISTCOLORS_PAGE`) instead of the earlier per-control `*` suffix.
 - Still open: mark the dark-ignored theme controls with a reason, optionally show the
   active mode in the dialog/page, and mention per-mode colours in the toggle prompt.
 
-- Add a page-level note or info text on **User Interface > Fonts and Colours** stating
+- Add a page-level note or info text on **User Interface > Theme and Colours** stating
   that colours and colour options are stored separately for light and dark mode, while
-  fonts and the "use tree font" options are shared.
+  fonts and the "use tree font" options are shared on the **Fonts** page.
 - Mark the per-mode controls (for example a `(per mode)` suffix or an info icon with a
   tooltip) for the keys in the table above.
 - Give the dark-ignored theme controls a reason: keep `UseUITheme`/`UIThemeFile`

@@ -12,8 +12,11 @@
 #include "..\shared\graphicsmisc.h"
 #include "..\shared\ColorBrewer.h"
 #include "..\shared\darkmode.h"
+#include "..\shared\themed.h"
+#include "..\shared\filemisc.h"
 
 #include "..\3rdparty\colordef.h"
+#include "..\3rdParty\OSVersion.h"
 
 #ifdef _DEBUG
 #define new DEBUG_NEW
@@ -23,7 +26,6 @@ static char THIS_FILE[] = __FILE__;
 
 /////////////////////////////////////////////////////////////////////////////
 
-const int DEFFONTSIZE = 8;
 const TDC_ATTRIBUTE DEFCOLORATTRIB = TDCA_CATEGORY;
 
 const COLORREF DEF_LIGHTGRAY = RGB(240, 240, 240);
@@ -74,14 +76,13 @@ void CPreferencesUITasklistColorsPage::DoDataExchange(CDataExchange* pDX)
 	//{{AFX_DATA_MAP(CPreferencesUITasklistColorsPage)
 	DDX_Control(pDX, IDC_PRIORITYSCHEMES, m_cbPriorityScheme);
 	DDX_Control(pDX, IDC_ATTRIBUTETOCOLORBY, m_cbColorByAttribute);
+	DDX_Check(pDX, IDC_USEUITHEME, m_bUseUITheme);
+	DDX_Control(pDX, IDC_UITHEMEFILE, m_cbThemes);
 	DDX_Check(pDX, IDC_COLORTASKBKGND, m_bColorTaskBackground);
 	DDX_Check(pDX, IDC_USEHLSGRADIENT, m_bHLSColorGradient);
 	DDX_Check(pDX, IDC_ALTERNATELINECOLOR, m_bSpecifyAlternateLineColor);
 	DDX_Check(pDX, IDC_SPECIFYGROUPHEADERBKCOLOR, m_bSpecifyGroupHeaderBkgndColor);
 	//}}AFX_DATA_MAP
-	DDX_Check(pDX, IDC_COMMENTSUSETREEFONT, m_bCommentsUseTreeFont);
-	DDX_Check(pDX, IDC_REMINDERSUSETREEFONT, m_bRemindersUseTreeFont);
-	DDX_Check(pDX, IDC_FINDTASKSUSETREEFONT, m_bFindTasksUseTreeFont);
 	DDX_CBString(pDX, IDC_ATTRIBUTECOLORS, m_sSelAttribValue);
 	DDX_Control(pDX, IDC_SETATTRIBUTECOLOR, m_btAttribColor);
 	DDX_Control(pDX, IDC_SETGROUPHEADERBKCOLOR, m_btGroupHeaderBkgndColor);
@@ -107,12 +108,6 @@ void CPreferencesUITasklistColorsPage::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_SETDUETODAYTASKCOLOR, m_btDueTodayColor);
 	DDX_Control(pDX, IDC_SETDONECOLOR, m_btDoneColor);
 	DDX_Control(pDX, IDC_SETGRIDLINECOLOR, m_btGridlineColor);
-	DDX_Control(pDX, IDC_TREEFONTSIZE, m_cbTreeFontSize);
-	DDX_Control(pDX, IDC_TREEFONTLIST, m_cbTreeFonts);
-	DDX_Control(pDX, IDC_COMMENTSFONTSIZE, m_cbCommentsFontSize);
-	DDX_Control(pDX, IDC_COMMENTSFONTLIST, m_cbCommentsFonts);
-	DDX_Check(pDX, IDC_SPECIFYTREEFONT, m_bSpecifyTreeFont);
-	DDX_Check(pDX, IDC_SPECIFYCOMMENTSFONT, m_bSpecifyCommentsFont);
 	DDX_Check(pDX, IDC_SPECIFYGRIDLINECOLOR, m_bSpecifyGridColor);
 	DDX_Check(pDX, IDC_SPECIFYDONECOLOR, m_bSpecifyDoneColor);
 	DDX_Check(pDX, IDC_SPECIFYFLAGGEDCOLOR, m_bSpecifyFlaggedColor);
@@ -128,12 +123,9 @@ void CPreferencesUITasklistColorsPage::DoDataExchange(CDataExchange* pDX)
 	DDX_CBIndex(pDX, IDC_PRIORITYCOLORS, m_nSelPriorityColor);
 	DDX_Control(pDX, IDC_PRIORITYCOLORS, m_cbPriorityColors);
 
-	CDialogHelper::DDX_CBValue(pDX, m_cbTreeFontSize, m_nTreeFontSize, 9);
-	CDialogHelper::DDX_CBValue(pDX, m_cbCommentsFontSize, m_nCommentsFontSize, 9);
 	CDialogHelper::DDX_CBData(pDX, m_cbColorByAttribute, m_nColorAttribute, DEFCOLORATTRIB);
 
-	m_cbTreeFonts.DDX(pDX, m_sTreeFont);
-	m_cbCommentsFonts.DDX(pDX, m_sCommentsFont);
+	m_cbThemes.DDX(pDX, m_sUIThemeFile);
 	m_cbPriorityScheme.DDX(pDX, m_aPriorityScheme);
 }
 
@@ -141,16 +133,11 @@ BEGIN_MESSAGE_MAP(CPreferencesUITasklistColorsPage, CPreferencesPageBase)
 	//{{AFX_MSG_MAP(CPreferencesUITasklistColorsPage)
 	ON_BN_CLICKED(IDC_SETALTLINECOLOR, OnAltlinecolor)
 	ON_BN_CLICKED(IDC_ALTERNATELINECOLOR, OnSpecifyAlternatelinecolor)
-	ON_BN_CLICKED(IDC_COMMENTSUSETREEFONT, OnCommentsusetreefont)
-	ON_BN_CLICKED(IDC_SPECIFYCOMMENTSFONT, OnSpecifycommentsfont)
+	ON_BN_CLICKED(IDC_USEUITHEME, OnUseuitheme)
 	ON_BN_CLICKED(IDC_POPULATEATTRIBLIST, OnPopulateattriblist)
 	ON_BN_CLICKED(IDC_SETATTRIBUTECOLOR, OnSetAttribValuecolor)
 	ON_CBN_EDITCHANGE(IDC_ATTRIBUTECOLORS, OnEditAttribValue)
 	ON_CBN_SELCHANGE(IDC_ATTRIBUTECOLORS, OnSelchangeAttribValue)
-	ON_CBN_SELCHANGE(IDC_COMMENTSFONTLIST, OnSelchangeCommentsFont)
-	ON_CBN_SELCHANGE(IDC_COMMENTSFONTSIZE, OnSelchangeCommentsFont)
-	ON_CBN_SELCHANGE(IDC_TREEFONTLIST, OnSelchangeTreeFont)
-	ON_CBN_SELCHANGE(IDC_TREEFONTSIZE, OnSelchangeTreeFont)
 	ON_BN_CLICKED(IDC_COLORTEXTBYATTRIBUTE, OnChangeTextColorOption)
 	ON_BN_CLICKED(IDC_COLORTASKSBYCOLOR, OnChangeTextColorOption)
 	ON_BN_CLICKED(IDC_COLORTEXTBYPRIORITY, OnChangeTextColorOption)
@@ -165,7 +152,6 @@ BEGIN_MESSAGE_MAP(CPreferencesUITasklistColorsPage, CPreferencesPageBase)
 	ON_BN_CLICKED(IDC_SETDUETASKCOLOR, OnSetduetaskcolor)
 	ON_BN_CLICKED(IDC_DUETODAYTASKCOLOR, OnDuetodaytaskcolor)
 	ON_BN_CLICKED(IDC_SETDUETODAYTASKCOLOR, OnSetduetodaytaskcolor)
-	ON_BN_CLICKED(IDC_SPECIFYTREEFONT, OnSpecifytreefont)
 	ON_BN_CLICKED(IDC_SETGRIDLINECOLOR, OnSetgridlinecolor)
 	ON_BN_CLICKED(IDC_SPECIFYGRIDLINECOLOR, OnSpecifygridlinecolor)
 	ON_BN_CLICKED(IDC_SETDONECOLOR, OnSetdonecolor)
@@ -207,49 +193,6 @@ BOOL CPreferencesUITasklistColorsPage::OnInitDialog()
 
 	// disable translation of user-entered text
 	CLocalizer::EnableTranslation(m_cbAttributes, FALSE);
-	CLocalizer::EnableTranslation(m_cbTreeFonts, FALSE);
-
-	// Mark settings stored separately for light and dark mode
-	static const UINT PERMODE_CTRLS[] =
-	{
-		IDC_COLORPRIORITY,
-		IDC_INDIVIDUALPRIORITYCOLORS,
-		IDC_GRADIENTPRIORITYCOLORS,
-		IDC_SCHEMEPRIORITYCOLORS,
-		IDC_USEHLSGRADIENT,
-		IDC_SPECIFYGRIDLINECOLOR,
-		IDC_ALTERNATELINECOLOR,
-		IDC_SPECIFYGROUPHEADERBKCOLOR,
-		IDC_COLORTASKBKGND,
-		IDC_COLORTEXTBYATTRIBUTE,
-		IDC_COLORTEXTBYPRIORITY,
-		IDC_COLORTASKSBYCOLOR,
-		IDC_NOCOLORTASKS,
-		IDC_STARTTASKCOLOR,
-		IDC_STARTTODAYTASKCOLOR,
-		IDC_DUETASKCOLOR,
-		IDC_DUETODAYTASKCOLOR,
-		IDC_SPECIFYDONECOLOR,
-		IDC_SPECIFYFLAGGEDCOLOR,
-		IDC_SPECIFYREFERENCECOLOR,
-		IDC_SPECIFYTASKLISTBKCOLOR,
-		IDC_SPECIFYTASKLISTTEXTCOLOR,
-		IDC_SPECIFYTASKLISTCOMMENTSCOLOR,
-		IDC_SPECIFYCOMMENTSBKCOLOR,
-		IDC_SPECIFYCOMMENTSTEXTCOLOR,
-	};
-
-	for (int nCtrl = 0; nCtrl < _countof(PERMODE_CTRLS); nCtrl++)
-	{
-		CWnd* pCtrl = GetDlgItem(PERMODE_CTRLS[nCtrl]);
-
-		if (pCtrl)
-		{
-			CString sLabel;
-			pCtrl->GetWindowText(sLabel);
-			pCtrl->SetWindowText(sLabel + _T("*"));
-		}
-	}
 
 	return TRUE;  // return TRUE unless you set the focus to a control
 	              // EXCEPTION: OCX Property Pages should return FALSE
@@ -257,15 +200,8 @@ BOOL CPreferencesUITasklistColorsPage::OnInitDialog()
 
 void CPreferencesUITasklistColorsPage::InitTooltips()
 {
-	AddTooltip(IDC_SPECIFYTREEFONT, IDS_PREFTIP_COL_TASKFONT);
-	AddTooltip(IDC_TREEFONTLIST, IDS_PREFTIP_COL_TASKFONT);
-	AddTooltip(IDC_TREEFONTSIZE, IDS_PREFTIP_COL_TASKFONT);
-	AddTooltip(IDC_COMMENTSUSETREEFONT, IDS_PREFTIP_COL_SAMECOMMENTS);
-	AddTooltip(IDC_REMINDERSUSETREEFONT, IDS_PREFTIP_COL_SAMEREMINDERS);
-	AddTooltip(IDC_FINDTASKSUSETREEFONT, IDS_PREFTIP_COL_SAMEFIND);
-	AddTooltip(IDC_SPECIFYCOMMENTSFONT, IDS_PREFTIP_COL_COMMENTSFONT);
-	AddTooltip(IDC_COMMENTSFONTLIST, IDS_PREFTIP_COL_COMMENTSFONT);
-	AddTooltip(IDC_COMMENTSFONTSIZE, IDS_PREFTIP_COL_COMMENTSFONT);
+	AddTooltip(IDC_USEUITHEME, IDS_PREFTIP_UI_THEME);
+	AddTooltip(IDC_UITHEMEFILE, IDS_PREFTIP_UI_THEME);
 	AddTooltip(IDC_COLORPRIORITY, IDS_PREFTIP_COL_COLORPRIORITY);
 	AddTooltip(IDC_INDIVIDUALPRIORITYCOLORS, IDS_PREFTIP_COL_INDIVIDUAL);
 	AddTooltip(IDC_GRADIENTPRIORITYCOLORS, IDS_PREFTIP_COL_GRADIENT);
@@ -315,10 +251,7 @@ void CPreferencesUITasklistColorsPage::InitTooltips()
 
 void CPreferencesUITasklistColorsPage::AddSearchText(CStringArray& aText) const
 {
-	CFontNameComboBox::GetFontNames(aText);
-
-	aText.Add(m_sTreeFont);
-	aText.Add(m_sCommentsFont);
+	aText.Add(m_sUIThemeFile);
 	aText.Add(m_sSelAttribValue);
 
 	for (int nColor = 0; nColor < m_aAttribColors.GetSize(); nColor++)
@@ -329,8 +262,22 @@ void CPreferencesUITasklistColorsPage::OnFirstShow()
 {
 	CPreferencesPageBase::OnFirstShow();
 
+	AddGroupLine(IDC_THEMESELECTIONGROUP);
 	AddGroupLine(IDC_TASKCOLOURGROUP);
 	AddGroupLine(IDC_TASKLISTCOLORSGROUP);
+	AddGroupLine(IDC_ATTRIBUTECOLORSGROUP);
+
+	// theming only available if XP themes are active
+	if (CThemed::IsAppThemed() && !CDarkMode::IsEnabled())
+	{
+		m_cbThemes.SetThemePath(m_sUIThemeFile);
+		GetDlgItem(IDC_UITHEMEFILE)->EnableWindow(m_bUseUITheme);
+	}
+	else
+	{
+		GetDlgItem(IDC_USEUITHEME)->EnableWindow(FALSE);
+		GetDlgItem(IDC_UITHEMEFILE)->EnableWindow(FALSE);
+	}
 
 	GetDlgItem(IDC_GRADIENTPRIORITYCOLORS)->EnableWindow(m_bColorPriority);
 	GetDlgItem(IDC_INDIVIDUALPRIORITYCOLORS)->EnableWindow(m_bColorPriority);
@@ -340,25 +287,12 @@ void CPreferencesUITasklistColorsPage::OnFirstShow()
 	GetDlgItem(IDC_USEHLSGRADIENT)->EnableWindow(m_bColorPriority && (m_nPriorityColorOption == PRIORITYOPT_GRADIENT));
 	GetDlgItem(IDC_PRIORITYSCHEMES)->EnableWindow(m_bColorPriority && (m_nPriorityColorOption == PRIORITYOPT_SCHEME));
 
-	GetDlgItem(IDC_TREEFONTSIZE)->EnableWindow(m_bSpecifyTreeFont);
-	GetDlgItem(IDC_TREEFONTSIZELABEL)->EnableWindow(m_bSpecifyTreeFont);
-	GetDlgItem(IDC_TREEFONTLIST)->EnableWindow(m_bSpecifyTreeFont);
-	GetDlgItem(IDC_COMMENTSUSETREEFONT)->EnableWindow(m_bSpecifyTreeFont);
-	GetDlgItem(IDC_REMINDERSUSETREEFONT)->EnableWindow(m_bSpecifyTreeFont);
-	GetDlgItem(IDC_FINDTASKSUSETREEFONT)->EnableWindow(m_bSpecifyTreeFont);
-	GetDlgItem(IDC_SPECIFYCOMMENTSFONT)->EnableWindow(!m_bCommentsUseTreeFont || !m_bSpecifyTreeFont);
-
 	BOOL bColorByAttrib = (m_nTextColorOption == TEXTOPT_ATTRIB);
 	BOOL bHasAttrib = (m_nColorAttribute != TDCA_NONE);
 
 	GetDlgItem(IDC_ATTRIBUTETOCOLORBY)->EnableWindow(bColorByAttrib);
 	GetDlgItem(IDC_ATTRIBUTECOLORS)->EnableWindow(bColorByAttrib && bHasAttrib);
 	GetDlgItem(IDC_POPULATEATTRIBLIST)->EnableWindow(bColorByAttrib && bHasAttrib);
-
-	BOOL bEnableCommentsFont = m_bSpecifyCommentsFont && (!m_bSpecifyTreeFont || !m_bCommentsUseTreeFont);
-	GetDlgItem(IDC_COMMENTSFONTSIZE)->EnableWindow(bEnableCommentsFont);
-	GetDlgItem(IDC_COMMENTSFONTSIZELABEL)->EnableWindow(bEnableCommentsFont);
-	GetDlgItem(IDC_COMMENTSFONTLIST)->EnableWindow(bEnableCommentsFont);
 
 	m_btPriorityColor.EnableWindow(m_bColorPriority && (m_nPriorityColorOption == PRIORITYOPT_INDIVIDUAL));
 	m_btPriorityLowColor.EnableWindow(m_bColorPriority && (m_nPriorityColorOption == PRIORITYOPT_GRADIENT));
@@ -504,6 +438,23 @@ void CPreferencesUITasklistColorsPage::OnColorPriority()
 	CPreferencesPageBase::OnControlChange();
 }
 
+void CPreferencesUITasklistColorsPage::OnUseuitheme()
+{
+	UpdateData();
+	GetDlgItem(IDC_UITHEMEFILE)->EnableWindow(m_bUseUITheme);
+
+	CPreferencesPageBase::OnControlChange();
+}
+
+CString CPreferencesUITasklistColorsPage::GetUITheme() const
+{
+	if (m_bUseUITheme && !CDarkMode::IsEnabled())
+		return FileMisc::GetFullPath(m_sUIThemeFile, FileMisc::GetAppResourceFolder() + "\\Themes");
+
+	// else
+	return _T("");
+}
+
 int CPreferencesUITasklistColorsPage::GetPriorityColors(CDWordArray& aColors) const 
 { 
 	aColors.RemoveAll();
@@ -578,144 +529,6 @@ void CPreferencesUITasklistColorsPage::OnSelchangePrioritycolors()
 		m_btPriorityColor.EnableWindow(FALSE);
 
 	CPreferencesPageBase::OnControlChange();
-}
-
-void CPreferencesUITasklistColorsPage::OnSpecifytreefont() 
-{
-	UpdateData();
-
-	GetDlgItem(IDC_TREEFONTLIST)->EnableWindow(m_bSpecifyTreeFont);
-	GetDlgItem(IDC_TREEFONTSIZE)->EnableWindow(m_bSpecifyTreeFont);
-	GetDlgItem(IDC_TREEFONTSIZELABEL)->EnableWindow(m_bSpecifyTreeFont);
-	GetDlgItem(IDC_COMMENTSUSETREEFONT)->EnableWindow(m_bSpecifyTreeFont);
-	GetDlgItem(IDC_REMINDERSUSETREEFONT)->EnableWindow(m_bSpecifyTreeFont);
-	GetDlgItem(IDC_FINDTASKSUSETREEFONT)->EnableWindow(m_bSpecifyTreeFont);
-
-	BOOL bCommentsUseTreeFont = (m_bSpecifyTreeFont && m_bCommentsUseTreeFont);
-
-	GetDlgItem(IDC_SPECIFYCOMMENTSFONT)->EnableWindow(!bCommentsUseTreeFont);
-	GetDlgItem(IDC_COMMENTSFONTSIZE)->EnableWindow(m_bSpecifyCommentsFont && !bCommentsUseTreeFont);
-	GetDlgItem(IDC_COMMENTSFONTSIZELABEL)->EnableWindow(m_bSpecifyCommentsFont && !bCommentsUseTreeFont);
-	GetDlgItem(IDC_COMMENTSFONTLIST)->EnableWindow(m_bSpecifyCommentsFont && !bCommentsUseTreeFont);
-
-	CPreferencesPageBase::OnControlChange();
-}
-
-BOOL CPreferencesUITasklistColorsPage::GetTreeFont(CString& sFaceName, int& nPointSize) const
-{
-	if (m_bSpecifyTreeFont)
-	{
-		sFaceName = m_sTreeFont;
-		nPointSize = m_nTreeFontSize;
-	}
-
-	return m_bSpecifyTreeFont;
-}
-
-BOOL CPreferencesUITasklistColorsPage::GetTreeFont(CString& sFaceName, int& nPointSize, HFONT hFontFallback) const
-{
-	if (!hFontFallback)
-	{
-		ASSERT(0);
-		return FALSE;
-	}
-
-	if (!GetTreeFont(sFaceName, nPointSize))
-		nPointSize = GraphicsMisc::GetFontNameAndPointSize(hFontFallback, sFaceName);
-
-	return TRUE;
-}
-
-BOOL CPreferencesUITasklistColorsPage::IncrementTreeFontSize(BOOL bLarger, HFONT hFontFallback)
-{
-	CString sFaceName;
-	int nPointSize;
-
-	VERIFY(GetTreeFont(sFaceName, nPointSize, hFontFallback));
-	
-	int nNewSize = GetNextTreeFontIncrement(nPointSize, bLarger);
-
-	if (nNewSize == nPointSize)
-		return FALSE;
-
-	// else
-	m_nTreeFontSize = nNewSize;
-	m_sTreeFont = sFaceName;
-	m_bSpecifyTreeFont = TRUE;
-	
-	return TRUE;
-}
-
-int CPreferencesUITasklistColorsPage::GetNextTreeFontIncrement(int nPointSize, BOOL bLarger) const
-{
-	static int FONTSIZES[] = { 8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24 };
-	static int NUM_FONTSIZES = (sizeof(FONTSIZES) / sizeof(int));
-
-	int nFind = NUM_FONTSIZES;
-
-	while (nFind--)
-	{
-		if (FONTSIZES[nFind] == nPointSize)
-			break;
-	}
-
-	if (nFind == -1)
-	{
-		if (nPointSize < FONTSIZES[0])
-			nFind = 0;
-		else
-			nFind = (NUM_FONTSIZES - 1);
-	}
-
-	nFind += (bLarger ? 1 : -1);
-	nFind = max(0, min(nFind, (NUM_FONTSIZES - 1)));
-
-	return FONTSIZES[nFind];
-}
-
-BOOL CPreferencesUITasklistColorsPage::CanIncrementTreeFontSize(BOOL bLarger, HFONT hFontFallback) const
-{
-	CString sFaceName;
-	int nPointSize;
-
-	VERIFY(GetTreeFont(sFaceName, nPointSize, hFontFallback));
-
-	return (GetNextTreeFontIncrement(nPointSize, bLarger) != nPointSize);
-}
-
-BOOL CPreferencesUITasklistColorsPage::RestoreTreeFontSize(HFONT hFontDefault)
-{
-	CString sFaceName;
-	int nPointSize;
-
-	if (!GetTreeFont(sFaceName, nPointSize))
-		return FALSE;
-
-	CString sDefFaceName;
-	int nDefPointSize = GraphicsMisc::GetFontNameAndPointSize(hFontDefault, sDefFaceName);
-
-	// If the font name is the same just turn off the tree font altogether
-	if (sFaceName == sDefFaceName)
-	{
-		m_bSpecifyTreeFont = FALSE;
-	}
-	else 
-	{
-		m_nTreeFontSize = nDefPointSize;
-	}
-	
-	return TRUE;
-}
-
-BOOL CPreferencesUITasklistColorsPage::GetCommentsFont(CString& sFaceName, int& nPointSize) const
-{
-	if ((m_bSpecifyTreeFont && m_bCommentsUseTreeFont) || !m_bSpecifyCommentsFont)
-		return FALSE;
-
-	sFaceName = m_sCommentsFont;
-	nPointSize = m_nCommentsFontSize;
-
-	return m_bSpecifyCommentsFont;
 }
 
 void CPreferencesUITasklistColorsPage::OnSetgridlinecolor() 
@@ -1019,47 +832,6 @@ LRESULT CPreferencesUITasklistColorsPage::OnAttribValueDeleted(WPARAM /*wParam*/
 	return 0L;
 }
 
-void CPreferencesUITasklistColorsPage::OnCommentsusetreefont() 
-{
-	UpdateData();
-
-	BOOL bCommentsUseTreeFont = (m_bCommentsUseTreeFont && m_bSpecifyTreeFont);
-
-	GetDlgItem(IDC_SPECIFYCOMMENTSFONT)->EnableWindow(!bCommentsUseTreeFont);
-	GetDlgItem(IDC_COMMENTSFONTSIZE)->EnableWindow(m_bSpecifyCommentsFont && !bCommentsUseTreeFont);
-	GetDlgItem(IDC_COMMENTSFONTSIZELABEL)->EnableWindow(m_bSpecifyCommentsFont && !bCommentsUseTreeFont);
-	GetDlgItem(IDC_COMMENTSFONTLIST)->EnableWindow(m_bSpecifyCommentsFont && !bCommentsUseTreeFont);
-
-	CPreferencesPageBase::OnControlChange(IDC_COMMENTSFONTLIST);
-}
-
-void CPreferencesUITasklistColorsPage::OnSpecifycommentsfont() 
-{
-	UpdateData();
-	
-	BOOL bCommentsUseTreeFont = (m_bCommentsUseTreeFont && m_bSpecifyTreeFont);
-	GetDlgItem(IDC_COMMENTSFONTSIZE)->EnableWindow(m_bSpecifyCommentsFont && !bCommentsUseTreeFont);
-	GetDlgItem(IDC_COMMENTSFONTSIZELABEL)->EnableWindow(m_bSpecifyCommentsFont && !bCommentsUseTreeFont);
-	GetDlgItem(IDC_COMMENTSFONTLIST)->EnableWindow(m_bSpecifyCommentsFont && !bCommentsUseTreeFont);
-	
-	CPreferencesPageBase::OnControlChange(IDC_COMMENTSFONTLIST);
-}
-
-void CPreferencesUITasklistColorsPage::OnSelchangeCommentsFont() 
-{
-	UpdateData();	
-
-	CPreferencesPageBase::OnControlChange(IDC_COMMENTSFONTLIST);
-}
-
-void CPreferencesUITasklistColorsPage::OnSelchangeTreeFont() 
-{
-	UpdateData();	
-	
-	if (m_bCommentsUseTreeFont)
-		CPreferencesPageBase::OnControlChange(IDC_COMMENTSFONTLIST);
-}
-
 void CPreferencesUITasklistColorsPage::OnDuetaskcolor() 
 {
 	UpdateData();	
@@ -1127,12 +899,8 @@ void CPreferencesUITasklistColorsPage::OnSetduetodaytaskcolor()
 void CPreferencesUITasklistColorsPage::LoadPreferences(const IPreferences* pPrefs, LPCTSTR szKey)
 {
 	m_bColorPriority = pPrefs->GetProfileInt(szKey, _T("ColorPriority"), TRUE);
-	m_sTreeFont = pPrefs->GetProfileString(szKey, _T("TreeFont"), _T("Arial"));
-	m_nTreeFontSize = pPrefs->GetProfileInt(szKey, _T("FontSize"), DEFFONTSIZE);
-	m_bSpecifyTreeFont = pPrefs->GetProfileInt(szKey, _T("SpecifyTreeFont"), FALSE);
-	m_sCommentsFont = pPrefs->GetProfileString(szKey, _T("CommentsFont"), _T("Arial"));
-	m_nCommentsFontSize = pPrefs->GetProfileInt(szKey, _T("CommentsFontSize"), DEFFONTSIZE);
-	m_bSpecifyCommentsFont = pPrefs->GetProfileInt(szKey, _T("SpecifyCommentsFont"), TRUE);
+	m_bUseUITheme = CThemed::IsAppThemed() && pPrefs->GetProfileInt(szKey, _T("UseUITheme"), TRUE);
+	m_sUIThemeFile = pPrefs->GetProfileString(szKey, _T("UIThemeFile"), _T(".\\ThemeBlue.xml"));
 	m_bSpecifyGridColor = pPrefs->GetProfileInt(szKey, _T("SpecifyGridColor"), TRUE);
 	m_bSpecifyDoneColor = pPrefs->GetProfileInt(szKey, _T("SpecifyDoneColor"), TRUE);
 	m_bSpecifyStartColor = pPrefs->GetProfileInt(szKey, _T("SpecifyStartColor"), FALSE);
@@ -1140,9 +908,6 @@ void CPreferencesUITasklistColorsPage::LoadPreferences(const IPreferences* pPref
 	m_bSpecifyDueColor = pPrefs->GetProfileInt(szKey, _T("SpecifyDueColor"), TRUE);
 	m_bSpecifyDueTodayColor = pPrefs->GetProfileInt(szKey, _T("SpecifyDueTodayColor"), TRUE);
 	m_bColorTaskBackground = pPrefs->GetProfileInt(szKey, _T("ColorTaskBackground"), FALSE);
-	m_bCommentsUseTreeFont = pPrefs->GetProfileInt(szKey, _T("CommentsUseTreeFont"), FALSE);
-	m_bRemindersUseTreeFont = pPrefs->GetProfileInt(szKey, _T("RemindersUseTreeFont"), FALSE);
-	m_bFindTasksUseTreeFont = pPrefs->GetProfileInt(szKey, _T("FindTasksUseTreeFont"), FALSE);
 	m_bHLSColorGradient = pPrefs->GetProfileInt(szKey, _T("HLSColorGradient"), TRUE);
 	m_bSpecifyAlternateLineColor = pPrefs->GetProfileInt(szKey, _T("AlternateLineColor"), TRUE);
 	m_bSpecifyFlaggedColor = pPrefs->GetProfileInt(szKey, _T("FlaggedColor"), FALSE);
@@ -1314,12 +1079,8 @@ void CPreferencesUITasklistColorsPage::SavePreferences(IPreferences* pPrefs, LPC
 	pPrefs->WriteProfileInt(szKey, _T("TextColorOption"), m_nTextColorOption);
 	pPrefs->WriteProfileInt(szKey, _T("ColorPriority"), m_bColorPriority);
 	pPrefs->WriteProfileInt(szKey, _T("PriorityColorOption"), m_nPriorityColorOption);
-	pPrefs->WriteProfileString(szKey, _T("TreeFont"), m_sTreeFont);
-	pPrefs->WriteProfileInt(szKey, _T("FontSize"), m_nTreeFontSize);
-	pPrefs->WriteProfileInt(szKey, _T("SpecifyTreeFont"), m_bSpecifyTreeFont);
-	pPrefs->WriteProfileString(szKey, _T("CommentsFont"), m_sCommentsFont);
-	pPrefs->WriteProfileInt(szKey, _T("CommentsFontSize"), m_nCommentsFontSize);
-	pPrefs->WriteProfileInt(szKey, _T("SpecifyCommentsFont"), m_bSpecifyCommentsFont);
+	pPrefs->WriteProfileInt(szKey, _T("UseUITheme"), m_bUseUITheme);
+	pPrefs->WriteProfileString(szKey, _T("UIThemeFile"), m_sUIThemeFile);
 	pPrefs->WriteProfileInt(szKey, _T("SpecifyGridColor"), m_bSpecifyGridColor);
 	pPrefs->WriteProfileInt(szKey, _T("SpecifyDoneColor"), m_bSpecifyDoneColor);
 	pPrefs->WriteProfileInt(szKey, _T("SpecifyDueColor"), m_bSpecifyDueColor);
@@ -1327,9 +1088,6 @@ void CPreferencesUITasklistColorsPage::SavePreferences(IPreferences* pPrefs, LPC
 	pPrefs->WriteProfileInt(szKey, _T("SpecifyStartColor"), m_bSpecifyStartColor);
 	pPrefs->WriteProfileInt(szKey, _T("SpecifyStartTodayColor"), m_bSpecifyStartTodayColor);
 	pPrefs->WriteProfileInt(szKey, _T("ColorTaskBackground"), m_bColorTaskBackground);
-	pPrefs->WriteProfileInt(szKey, _T("CommentsUseTreeFont"), m_bCommentsUseTreeFont);
-	pPrefs->WriteProfileInt(szKey, _T("RemindersUseTreeFont"), m_bRemindersUseTreeFont);
-	pPrefs->WriteProfileInt(szKey, _T("FindTasksUseTreeFont"), m_bFindTasksUseTreeFont);
 	pPrefs->WriteProfileInt(szKey, _T("HLSColorGradient"), m_bHLSColorGradient);
 	pPrefs->WriteProfileInt(szKey, _T("AlternateLineColor"), m_bSpecifyAlternateLineColor);
 	pPrefs->WriteProfileInt(szKey, _T("FlaggedColor"), m_bSpecifyFlaggedColor);

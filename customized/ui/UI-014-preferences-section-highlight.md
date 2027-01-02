@@ -63,7 +63,7 @@ Files: `Core/Shared/ScrollingPropertyPageHost.cpp`,
      ungrouped content above the first heading only when the page node also has
      group children in the index, and only when no search is active. Standalone
      pages with groups but no group entries (for example `Tasklist Attributes`
-     and `Fonts and Colours`) get no highlight because the other groups cannot
+     and `Theme and Colours`) get no highlight because the other groups cannot
      be reached from the index.
    - **Folder** (no section, `nIDSection == 0`): clear any band so that folders
      are visibly distinct from their first child.

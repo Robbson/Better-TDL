@@ -52,7 +52,8 @@ Files: `Core/Shared/PreferencesBase.h/.cpp`, all `Core/ToDoList/Preferences*Page
    - Section 5 Custom toolbar → `CPreferencesUICustomToolbarPage`
    - Section 6 Visibility → `CPreferencesUIVisibilityPage`
    - Section 7 Task attributes → `CPreferencesUITasklistPage`
-   - Section 8 Fonts & colours → `CPreferencesUITasklistColorsPage`
+   - Section 8 Fonts & colours → `CPreferencesUIFontsPage` (Fonts) +
+     `CPreferencesUITasklistColorsPage` (Theme and Colours)
    - Section 9 Time tracking → `CPreferencesTaskPage`
    - Section 10 Calculations → `CPreferencesTaskCalcPage`
    - Section 11 Default attributes → `CPreferencesTaskDefPage` + `CPreferencesTaskDef2Page`
@@ -82,8 +83,8 @@ The following 24 strings were replaced with descriptions (all in
   hidden zero percent, percent increment, hidden priority number, priority/risk level
   limit, reminders as dates, hidden pane splitter, auto focus, column width limit, hidden
   list parents, file-link thumbnails.
-- Fonts & colours: task-list font for Reminders and Find Tasks, priority colour schemes,
-  group-header background colour, no task title colouring.
+- Fonts: task-list font for Reminders and Find Tasks; Theme and Colours: priority colour
+  schemes, group-header background colour, no task title colouring.
 
 The unused generic `IDS_PREFTIP_TODO` fallback now reads "No description is available for
 this option."

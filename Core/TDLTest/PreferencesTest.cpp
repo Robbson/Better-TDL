@@ -11,6 +11,7 @@
 
 #include "..\ToDoList\PreferencesSearchIndex.h"
 #include "..\ToDoList\PreferencesUIPage.h"
+#include "..\ToDoList\PreferencesUIFontsPage.h"
 #include "..\ToDoList\PreferencesUITasklistColorsPage.h"
 
 #include "..\interfaces\preferences.h"
@@ -30,6 +31,15 @@ class CTestPreferencesUIPage : public CPreferencesUIPage
 public:
 	CTestPreferencesUIPage() : CPreferencesUIPage(NULL) {}
 
+	void LoadPreferencesForTest(const IPreferences* pPrefs, LPCTSTR szKey)
+	{
+		LoadPreferences(pPrefs, szKey);
+	}
+};
+
+class CTestPreferencesUIFontsPage : public CPreferencesUIFontsPage
+{
+public:
 	void LoadPreferencesForTest(const IPreferences* pPrefs, LPCTSTR szKey)
 	{
 		LoadPreferences(pPrefs, szKey);
@@ -64,6 +74,7 @@ TESTRESULT CPreferencesTest::Run()
 	TestQuotedStrings();
 	TestCommentBulletPrefixes();
 	TestCommentTabSize();
+	TestFontPreferences();
 	TestTasklistAndCommentsColors();
 	TestSearchIndexDialogTemplates();
 	TestSearchIndexMatching();
@@ -189,6 +200,52 @@ void CPreferencesTest::TestCommentTabSize()
 		prefs.WriteProfileInt(_T("Preferences"), _T("CommentsTabSize"), 99);
 		page.LoadPreferencesForTest((const IPreferences*)prefs, _T("Preferences"));
 		ExpectEQ(page.GetCommentTabSize(), 16);
+	}
+
+	CPreferences::Release();
+	FileMisc::DeleteFile(sIniPath);
+}
+
+void CPreferencesTest::TestFontPreferences()
+{
+	CTDCScopedTest test(*this, _T("CPreferencesTest::FontPreferences"));
+
+	CString sIniPath = FileMisc::GetTempFilePath(_T("TestFontPreferences"), _T(".ini"));
+	FileMisc::DeleteFile(sIniPath);
+
+	CPreferences::Initialise(sIniPath, TRUE);
+
+	{
+		CPreferences prefs;
+		CTestPreferencesUIFontsPage page;
+
+		page.LoadPreferencesForTest((const IPreferences*)prefs, _T("Preferences"));
+
+		CString sFaceName;
+		int nPointSize = 0;
+		ExpectFalse(page.GetTreeFont(sFaceName, nPointSize));
+		ExpectTrue(page.GetCommentsFont(sFaceName, nPointSize));
+		ExpectEQ(sFaceName, _T("Arial"));
+		ExpectEQ(nPointSize, 8);
+		ExpectTrue(page.GetCommentsUseTreeFont() == FALSE);
+		ExpectTrue(page.GetRemindersUseTreeFont() == FALSE);
+		ExpectTrue(page.GetFindTasksUseTreeFont() == FALSE);
+
+		prefs.WriteProfileString(_T("Preferences"), _T("TreeFont"), _T("Tahoma"));
+		prefs.WriteProfileInt(_T("Preferences"), _T("FontSize"), 12);
+		prefs.WriteProfileInt(_T("Preferences"), _T("SpecifyTreeFont"), TRUE);
+		prefs.WriteProfileInt(_T("Preferences"), _T("CommentsUseTreeFont"), TRUE);
+		prefs.WriteProfileString(_T("Preferences"), _T("CommentsFont"), _T("Courier New"));
+		prefs.WriteProfileInt(_T("Preferences"), _T("CommentsFontSize"), 10);
+		prefs.WriteProfileInt(_T("Preferences"), _T("SpecifyCommentsFont"), TRUE);
+
+		page.LoadPreferencesForTest((const IPreferences*)prefs, _T("Preferences"));
+
+		ExpectTrue(page.GetTreeFont(sFaceName, nPointSize));
+		ExpectEQ(sFaceName, _T("Tahoma"));
+		ExpectEQ(nPointSize, 12);
+		ExpectTrue(page.GetCommentsUseTreeFont());
+		ExpectFalse(page.GetCommentsFont(sFaceName, nPointSize));
 	}
 
 	CPreferences::Release();
@@ -346,7 +403,8 @@ void CPreferencesTest::TestSearchIndexDialogTemplates()
 
 	ExpectTrue(ContainsTemplateText(hMod, 139, _T("&Home Folder")));       // IDD_PREFGEN_PAGE
 	ExpectTrue(ContainsTemplateText(hMod, 158, _T("&Preview results")));  // IDD_PREFEXPORT_PAGE
-	ExpectTrue(ContainsTemplateText(hMod, 157, _T("&Tasklist font")));    // IDD_PREFUITASKLISTCOLORS_PAGE
+	ExpectTrue(ContainsTemplateText(hMod, 341, _T("&Tasklist font")));    // IDD_PREFUIFONTS_PAGE
+	ExpectTrue(ContainsTemplateText(hMod, 157, _T("&Use the following colour theme"))); // IDD_PREFUITASKLISTCOLORS_PAGE
 	ExpectTrue(ContainsTemplateText(hMod, 142, _T("&Show menu item IDs"))); // IDD_PREFSHORTCUTS_PAGE (DIALOGEX)
 
 	::FreeLibrary(hMod);

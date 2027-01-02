@@ -12,14 +12,13 @@
 
 #include "tdcstruct.h"
 #include "TDLPriorityComboBox.h"
+#include "tdlthemecombobox.h"
 
 #include "..\shared\colorbutton.h"
 #include "..\shared\colorcombobox.h"
 #include "..\shared\autocombobox.h"
 #include "..\shared\preferencesbase.h"
 #include "..\shared\ColorBrewerCombobox.h"
-
-#include "..\3rdparty\fontcombobox.h"
 
 #include <afxtempl.h>
 
@@ -82,20 +81,13 @@ public:
 	int GetPriorityColors(CDWordArray& aColors) const;
 	TDC_ATTRIBUTE GetAttributeColors(CTDCColorMap& colors) const;
 	TDC_ATTRIBUTE GetColorByAttribute() const { return m_nColorAttribute; }
-	BOOL GetTreeFont(CString& sFaceName, int& nPointSize) const;
-	BOOL IncrementTreeFontSize(BOOL bLarger, HFONT hFontFallback);
-	BOOL CanIncrementTreeFontSize(BOOL bLarger, HFONT hFontFallback) const;
-	BOOL RestoreTreeFontSize(HFONT hFontDefault);
-	BOOL GetCommentsFont(CString& sFaceName, int& nPointSize) const;
+	CString GetUITheme() const;
 	COLORREF GetGridlineColor() const { return m_bSpecifyGridColor ? m_crGridlines : CLR_NONE; }
 	COLORREF GetDoneTaskColor() const { return m_bSpecifyDoneColor ? m_crDone : CLR_NONE; }
 	COLORREF GetAlternateLineColor() const { return m_bSpecifyAlternateLineColor ? m_crAltLine : CLR_NONE; }
 	void GetDueTaskColors(COLORREF& crDue, COLORREF& crDueToday) const;
 	void GetStartedTaskColors(COLORREF& crStarted, COLORREF& crStartedToday) const;
 	BOOL GetColorTaskBackground() const { return m_bColorTaskBackground; }
-	BOOL GetCommentsUseTreeFont() const { return m_bSpecifyTreeFont && m_bCommentsUseTreeFont; }
-	BOOL GetRemindersUseTreeFont() const { return m_bSpecifyTreeFont && m_bRemindersUseTreeFont; }
-	BOOL GetFindTasksUseTreeFont() const { return m_bSpecifyTreeFont && m_bFindTasksUseTreeFont; }
 	COLORREF GetFlaggedTaskColor() const { return m_bSpecifyFlaggedColor ? m_crFlagged : CLR_NONE; }
 	COLORREF GetReferenceTaskColor() const { return m_bSpecifyReferenceColor ? m_crReference : CLR_NONE; }
 	COLORREF GetGroupHeaderBackgroundColor() const { return m_bSpecifyGroupHeaderBkgndColor ? m_crGroupHeaderBkgnd : CLR_NONE; }
@@ -111,11 +103,10 @@ protected:
 	//}}AFX_DATA
 
 	CComboBox m_cbColorByAttribute;
-	CComboBox m_cbTreeFontSize, m_cbCommentsFontSize;
 	CColorComboBox m_cbAttributes;
 	CTDLPriorityComboBox m_cbPriorityColors;
 	CColorBrewerComboBox m_cbPriorityScheme;
-	CFontNameComboBox m_cbTreeFonts, m_cbCommentsFonts;
+	CTDLThemeComboBox m_cbThemes;
 
 	BOOL m_bColorTaskBackground;
 	BOOL m_bHLSColorGradient;
@@ -134,12 +125,10 @@ protected:
 	BOOL m_bSpecifyTasklistCommentsColor;
 	BOOL m_bSpecifyCommentsBkgndColor;
 	BOOL m_bSpecifyCommentsTextColor;
-	BOOL m_bCommentsUseTreeFont;
-	BOOL m_bRemindersUseTreeFont;
-	BOOL m_bFindTasksUseTreeFont;
-	BOOL m_bSpecifyTreeFont;
-	BOOL m_bSpecifyCommentsFont;
 	BOOL m_bColorPriority;
+	BOOL m_bUseUITheme;
+
+	CString m_sUIThemeFile;
 
 	CColourButton m_btFilteredColor;
 	CColourButton m_btAttribColor;
@@ -166,13 +155,9 @@ protected:
 	CDWordArray m_aPriorityScheme;
 
 	int m_nSelPriorityColor;
-	int m_nTreeFontSize;
-	int m_nCommentsFontSize;
 	int m_nNumPriorityRiskLevels;
 
 	CString	m_sSelAttribValue;
-	CString m_sTreeFont;
-	CString m_sCommentsFont;
 
 	COLORREF m_crPriorityLow, m_crPriorityHigh;
 	COLORREF m_crGridlines, m_crDone;
@@ -221,16 +206,13 @@ protected:
 	afx_msg void OnAltlinecolor();
 	afx_msg void OnSpecifyAlternatelinecolor();
 	afx_msg void OnChangeTextColorOption();
-	afx_msg void OnCommentsusetreefont();
-	afx_msg void OnSpecifycommentsfont();
+	afx_msg void OnUseuitheme();
 	afx_msg void OnPopulateattriblist();
 	afx_msg void OnSelchangeAttributetocolorby();
 	//}}AFX_MSG
 	afx_msg void OnSetAttribValuecolor();
 	afx_msg void OnEditAttribValue();
 	afx_msg void OnSelchangeAttribValue();
-	afx_msg void OnSelchangeCommentsFont();
-	afx_msg void OnSelchangeTreeFont();
 	afx_msg void OnStarttaskcolor();
 	afx_msg void OnSetStarttaskcolor();
 	afx_msg void OnStarttodaytaskcolor();
@@ -239,7 +221,6 @@ protected:
 	afx_msg void OnSetduetaskcolor();
 	afx_msg void OnDuetodaytaskcolor();
 	afx_msg void OnSetduetodaytaskcolor();
-	afx_msg void OnSpecifytreefont();
 	afx_msg void OnSetgridlinecolor();
 	afx_msg void OnSpecifygridlinecolor();
 	afx_msg void OnSetdonecolor();
@@ -274,9 +255,7 @@ protected:
 protected:
 	int FindAttribValue(LPCTSTR szAttrib);
 	void AddDefaultListItemsToAttributeColors();
-	int GetNextTreeFontIncrement(int nPointSize, BOOL bLarger) const;
-	BOOL GetTreeFont(CString& sFaceName, int& nPointSize, HFONT hFontFallback) const;
-		
+
 	virtual void LoadPreferences(const IPreferences* pPrefs, LPCTSTR szKey);
 	virtual void SavePreferences(IPreferences* pPrefs, LPCTSTR szKey) const;
 

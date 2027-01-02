@@ -140,6 +140,7 @@
     <ClCompile Include="..\ToDoList\PreferencesToolPage.cpp" />
     <ClCompile Include="..\ToDoList\PreferencesUICustomToolbarPage.cpp" />
     <ClCompile Include="..\ToDoList\PreferencesUIPage.cpp" />
+    <ClCompile Include="..\ToDoList\PreferencesUIFontsPage.cpp" />
     <ClCompile Include="..\ToDoList\PreferencesUITasklistColorsPage.cpp" />
     <ClCompile Include="..\ToDoList\PreferencesUITasklistPage.cpp" />
     <ClCompile Include="..\ToDoList\PreferencesUIVisibilityPage.cpp" />
@@ -316,6 +317,7 @@
     <ClInclude Include="..\ToDoList\PreferencesToolPage.h" />
     <ClInclude Include="..\ToDoList\PreferencesUICustomToolbarPage.h" />
     <ClInclude Include="..\ToDoList\PreferencesUIPage.h" />
+    <ClInclude Include="..\ToDoList\PreferencesUIFontsPage.h" />
     <ClInclude Include="..\ToDoList\PreferencesUITasklistColorsPage.h" />
     <ClInclude Include="..\ToDoList\PreferencesUITasklistPage.h" />
     <ClInclude Include="..\ToDoList\PreferencesUIVisibilityPage.h" />

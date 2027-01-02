@@ -566,6 +566,17 @@ BOOL CTDLTaskTreeCtrl::IsAlternateTitleLine(const NMCUSTOMDRAW& nmcd) const
 	return IsAlternateTreeItemLine((HTREEITEM)nmcd.dwItemSpec);
 }
 
+void CTDLTaskTreeCtrl::ApplyTaskListColors()
+{
+	CTDLTaskCtrlBase::ApplyTaskListColors();
+
+	if (m_tcTasks.GetSafeHwnd())
+	{
+		TreeView_SetBkColor(m_tcTasks, GetTaskListBackgroundColor());
+		TreeView_SetTextColor(m_tcTasks, GetTaskListTextColor());
+	}
+}
+
 GM_ITEMSTATE CTDLTaskTreeCtrl::GetItemTitleState(const NMCUSTOMDRAW& nmcd) const
 {
 	return GetTreeItemState((HTREEITEM)nmcd.dwItemSpec);

@@ -28,6 +28,8 @@ public:
 protected:
 	void TestQuotedStrings();
 	void TestCommentBulletPrefixes();
+	void TestCommentTabSize();
+	void TestTasklistAndCommentsColors();
 	void TestSearchIndexDialogTemplates();
 	void TestSearchIndexMatching();
 	void TestArrayPerformance();

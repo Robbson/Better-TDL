@@ -62,6 +62,7 @@ public:
 	BOOL GetStackCommentsAboveEditFields() const { return (m_bStackEditFieldsAndComments && m_bStackCommentsAboveEditFields); }
 	BOOL GetIncludeWebLinksInCommentsPaste() const { return m_bIncludeWebLinksInCommentsPaste; }
 	BOOL GetInsertSpacesForCommentsIndent() const { return m_bInsertSpacesForCommentsIndent; }
+	int GetCommentTabSize() const { return m_nCommentTabSize; }
 	CString GetCommentBulletPrefixes() const { return m_sCommentBulletPrefixes; }
 //	BOOL Get() const { return ; }
 
@@ -94,6 +95,7 @@ protected:
 	BOOL	m_bStackCommentsAboveEditFields;
 	BOOL	m_bIncludeWebLinksInCommentsPaste;
 	BOOL	m_bInsertSpacesForCommentsIndent;
+	int		m_nCommentTabSize;
 	CString	m_sCommentBulletPrefixes;
 	BOOL	m_bSortDoneTasksAtBottom;
 	BOOL	m_bUseLegacyAttributeEditor;
@@ -110,6 +112,7 @@ protected:
 
 	const CUIExtensionMgr* m_pMgrUIExt;
 	CTDLThemeComboBox m_cbThemes;
+	CSpinButtonCtrl m_spinCommentTabSize;
 
 // Overrides
 	// ClassWizard generate virtual function overrides

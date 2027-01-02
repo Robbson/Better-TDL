@@ -24,18 +24,18 @@ namespace TDLMarkdown
             public string[] LineMarkers;
         }
 
-        private const int CodeTabWidth = 2;
-
         // MSHTML does not support CSS tab-size, so code-block tabs are expanded
         // using the parsed code blocks rather than a source-level fence scan,
         // which would miss fences nested inside lists.
         private sealed class TabExpandingCodeBlockRenderer : CodeBlockRenderer
         {
             private readonly string[] sourceLines;
+            private readonly int tabWidth;
 
-            public TabExpandingCodeBlockRenderer(string[] sourceLines)
+            public TabExpandingCodeBlockRenderer(string[] sourceLines, int tabWidth)
             {
                 this.sourceLines = sourceLines;
+                this.tabWidth = Math.Max(1, tabWidth);
             }
 
             protected override void Write(HtmlRenderer renderer, CodeBlock obj)
@@ -63,7 +63,7 @@ namespace TDLMarkdown
                 base.Write(renderer, obj);
             }
 
-            private static void ExpandSliceTabs(CodeBlock obj)
+            private void ExpandSliceTabs(CodeBlock obj)
             {
                 StringLineGroup lines = obj.Lines;
 
@@ -74,12 +74,12 @@ namespace TDLMarkdown
                     if (line.Slice.IndexOf('\t') < 0)
                         continue;
 
-                    string expanded = ExpandTabs(line.Slice.ToString(), CodeTabWidth);
+                    string expanded = ExpandTabs(line.Slice.ToString(), tabWidth);
                     lines.Lines[i] = new StringLine(new StringSlice(expanded), line.Line, line.Position, line.Column);
                 }
             }
 
-            private static bool TryBuildFencedLines(FencedCodeBlock fenced, string[] sourceLines, out StringLineGroup lines)
+            private bool TryBuildFencedLines(FencedCodeBlock fenced, string[] sourceLines, out StringLineGroup lines)
             {
                 lines = new StringLineGroup(1);
 
@@ -110,7 +110,7 @@ namespace TDLMarkdown
                     if ((lineNumber < 0) || (lineNumber >= sourceLines.Length))
                         return false;
 
-                    string line = ExpandTabs(sourceLines[lineNumber], CodeTabWidth);
+                    string line = ExpandTabs(sourceLines[lineNumber], tabWidth);
                     int leadingSpaces = 0;
 
                     while ((leadingSpaces < line.Length) && (line[leadingSpaces] == ' '))
@@ -124,14 +124,14 @@ namespace TDLMarkdown
                 return true;
             }
 
-            private static int GetExpandedColumn(string line, int length)
+            private int GetExpandedColumn(string line, int length)
             {
                 int column = 0;
 
                 for (int i = 0; i < length; i++)
                 {
                     if (line[i] == '\t')
-                        column += CodeTabWidth - (column % CodeTabWidth);
+                        column += tabWidth - (column % tabWidth);
                     else
                         column++;
                 }
@@ -153,7 +153,7 @@ namespace TDLMarkdown
             return builder.Build();
         }
 
-        public static string ToHtml(string markdown, string bulletPrefixes, bool allowRawHtml = true)
+        public static string ToHtml(string markdown, string bulletPrefixes, bool allowRawHtml = true, int tabWidth = 2)
         {
             if (string.IsNullOrEmpty(markdown))
                 return string.Empty;
@@ -171,7 +171,7 @@ namespace TDLMarkdown
                 HtmlRenderer renderer = new HtmlRenderer(writer);
                 pipeline.Setup(renderer);
 
-                TabExpandingCodeBlockRenderer codeRenderer = new TabExpandingCodeBlockRenderer(normalized.Lines);
+                TabExpandingCodeBlockRenderer codeRenderer = new TabExpandingCodeBlockRenderer(normalized.Lines, tabWidth);
 
                 if (!renderer.ObjectRenderers.Replace<CodeBlockRenderer>(codeRenderer))
                     renderer.ObjectRenderers.Add(codeRenderer);

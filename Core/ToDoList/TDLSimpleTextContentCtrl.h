@@ -65,6 +65,11 @@ public:
 	static BOOL IsTabIndentWithSpaces() { return s_bTabIndentWithSpaces; }
 	static void EnableInlineSpellChecking(BOOL bEnable) { s_bInlineSpellChecking = bEnable; }
 	static BOOL IsInlineSpellCheckingEnabled() { return s_bInlineSpellChecking; }
+	static void SetTabSize(int nTabSize);
+	static int GetTabSize() { return s_nTabSize; }
+	static void SetCommentsColors(COLORREF crBack, COLORREF crText);
+	static COLORREF GetCommentsBackgroundColor() { return s_crCommentsBack; }
+	static COLORREF GetCommentsTextColor() { return s_crCommentsText; }
 
 	static void SetBulletPrefixes(const CStringArray& aPrefixes);
 	static const CStringArray& GetBulletPrefixes();
@@ -74,6 +79,7 @@ protected:
 	BOOL m_bWordWrap;
 	BOOL m_bShowAllChars;
 	BOOL m_bClearUndoAfterAutoIndent;
+	BOOL m_bApplyingCommentsColors;
 	int m_nNumParagraphsFormatted;
 
 	CRichEditSpellCheck m_reSpellCheck;
@@ -82,11 +88,15 @@ protected:
 	static BOOL s_bInlineSpellChecking;
 	static BOOL s_bPasteSourceUrls;
 	static BOOL s_bTabIndentWithSpaces;
+	static int s_nTabSize;
+	static COLORREF s_crCommentsBack;
+	static COLORREF s_crCommentsText;
 	static CStringArray s_aBulletPrefixes;
 	static BOOL s_bBulletPrefixesSet;
 
 protected:
 	virtual void PreSubclassWindow();
+	virtual int GetTabWidth() const { return s_nTabSize; }
 
 protected:
 	afx_msg void OnContextMenu(CWnd* pWnd, CPoint point);
@@ -121,6 +131,7 @@ protected:
 	BOOL IsTDLClipboardEmpty() const;
 	void SetWordWrap(BOOL bWrap);
 	void SetShowAllChars(BOOL bShow);
+	void ApplyCommentsColors();
 	void DrawWhitespace(CDC& dc) const;
 	BOOL Paste();
 	BOOL CanPaste();

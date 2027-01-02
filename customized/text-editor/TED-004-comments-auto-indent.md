@@ -73,8 +73,9 @@ Files: `Core/ToDoList/TDLSimpleTextContentCtrl.cpp` and
    original line keeps its own indent and moves down, and no copy of the prefix is added
    in front of it.
 6. `Shift+Tab` removes one indent level from the line containing the caret, or from every
-   logical line touched by a selection. A level is one leading tab or up to two leading
-   spaces (the editor's tab width). This replaces the previous test that only looked at
+   logical line touched by a selection. A level is one leading tab or up to one tab width
+   of leading spaces (default two spaces; configurable in [TED-007](TED-007-comments-tab-size.md)).
+   This replaces the previous test that only looked at
    the single character immediately before the caret, which did nothing when the caret was
    elsewhere in the line.
 7. Tab indentation is left in the text. Consequently the hanging-indent pass skips
@@ -114,8 +115,10 @@ Files: `Core/ToDoList/TDLSimpleTextContentCtrl.cpp` and
     calls (selection moves, `GetTextRange`, `GetParaFormat`), not painting or word
     wrapping. `TestAutoIndentPerformance` in `TDLTest` prints these figures with `-p`.
 12. `Tab` honours the saved “insert spaces” preference and aligns either mode to the
-    two-character tab stops. In spaces mode the handler inserts `TAB_WIDTH - (column %
-    TAB_WIDTH)` spaces, where a pre-existing tab advances the column to the next stop, so
+    configured tab stops (default two characters; see
+    [TED-007](TED-007-comments-tab-size.md)). In spaces mode the handler inserts
+    `tabWidth - (column % tabWidth)` spaces, where a pre-existing tab advances the column
+    to the next stop, so
     a caret at column 1 inserts one space and lands on column 2 (previously it always
     inserted two spaces and landed on column 3). A multi-line selection still inserts one
     full indent level per line. In real-tab mode the literal tab is inserted and RichEdit's

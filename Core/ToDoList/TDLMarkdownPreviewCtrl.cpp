@@ -98,6 +98,12 @@ static int OpticalZoomToPercent(int nOptical)
 	return MulDiv(nOptical, 96, nDPI);
 }
 
+static CString s_sCustomCss;
+static CString s_sCurrentStyleFile;
+static BOOL s_bDarkModeOverride = TRUE;
+static COLORREF s_crCustomBack = CLR_NONE;
+static COLORREF s_crCustomText = CLR_NONE;
+
 struct MDCSSCOLOURS
 {
 	COLORREF crBack;
@@ -113,8 +119,16 @@ static MDCSSCOLOURS GetMarkdownCssColours()
 {
 	MDCSSCOLOURS cols;
 
-	cols.crBack = GetSysColor(COLOR_WINDOW);
-	cols.crText = GetSysColor(COLOR_WINDOWTEXT);
+	if (s_crCustomBack != CLR_NONE)
+	{
+		cols.crBack = s_crCustomBack;
+		cols.crText = ((s_crCustomText != CLR_NONE) ? s_crCustomText : GraphicsMisc::GetBestTextColor(cols.crBack));
+	}
+	else
+	{
+		cols.crBack = GetSysColor(COLOR_WINDOW);
+		cols.crText = ((s_crCustomText != CLR_NONE) ? s_crCustomText : GetSysColor(COLOR_WINDOWTEXT));
+	}
 
 	const BOOL bDark = IsDarkColour(cols.crBack);
 
@@ -202,10 +216,6 @@ static HWND FindIeServerWindow(HWND hwnd)
 /////////////////////////////////////////////////////////////////////////////
 // CTDLMarkdownPreviewCtrl
 
-static CString s_sCustomCss;
-static CString s_sCurrentStyleFile;
-static BOOL s_bDarkModeOverride = TRUE;
-
 static CList<CTDLMarkdownPreviewCtrl*, CTDLMarkdownPreviewCtrl*>& GetLivePreviews()
 {
 	static CList<CTDLMarkdownPreviewCtrl*, CTDLMarkdownPreviewCtrl*> s_list;
@@ -270,6 +280,12 @@ void CTDLMarkdownPreviewCtrl::SetCustomCss(const CString& sCss)
 CString CTDLMarkdownPreviewCtrl::GetCustomCss()
 {
 	return s_sCustomCss;
+}
+
+void CTDLMarkdownPreviewCtrl::SetCustomColours(COLORREF crBack, COLORREF crText)
+{
+	s_crCustomBack = crBack;
+	s_crCustomText = crText;
 }
 
 void CTDLMarkdownPreviewCtrl::SetDarkModeOverride(BOOL bEnable)

@@ -3085,6 +3085,27 @@ void CTabbedToDoCtrl::SetAlternateLineColor(COLORREF color)
 	CToDoCtrl::SetAlternateLineColor(color);
 }
 
+void CTabbedToDoCtrl::SetTasklistBackgroundColor(COLORREF color)
+{
+	m_taskList.SetTasklistBackgroundColor(color);
+
+	CToDoCtrl::SetTasklistBackgroundColor(color);
+}
+
+void CTabbedToDoCtrl::SetTasklistTextColor(COLORREF color)
+{
+	m_taskList.SetTasklistTextColor(color);
+
+	CToDoCtrl::SetTasklistTextColor(color);
+}
+
+void CTabbedToDoCtrl::SetTasklistCommentsColor(COLORREF color)
+{
+	m_taskList.SetTasklistCommentsColor(color);
+
+	CToDoCtrl::SetTasklistCommentsColor(color);
+}
+
 void CTabbedToDoCtrl::NotifyEndPreferencesUpdate()
 {
 	// base class

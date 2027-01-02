@@ -23,6 +23,8 @@
 #include "..\shared\msoutlookhelper.h"
 #include "..\shared\dialoghelper.h"
 #include "..\shared\holdredraw.h"
+#include "..\shared\darkmode.h"
+#include "..\shared\graphicsmisc.h"
 
 #include "..\3rdParty\OSVersion.h"
 #include "..\3rdParty\XNamedColors.h"
@@ -46,8 +48,9 @@ const UINT IDC_DROPLIST = 100;
 
 const int MAX_AUTOINDENT_LENGTH = (1024 * 1024);
 
-// Tab stops are every two characters (see CUrlRichEditCtrl::OnSetFont)
-const int TAB_WIDTH = 2;
+const int DEFAULT_TAB_SIZE = 2;
+const int MIN_TAB_SIZE = 1;
+const int MAX_TAB_SIZE = 16;
 
 const DWORD SIMPLETEXT_COMMENTS = (DWORD)(LPCTSTR)_T("SIMPLETEXT_COMMENTS");
 
@@ -56,6 +59,9 @@ const DWORD SIMPLETEXT_COMMENTS = (DWORD)(LPCTSTR)_T("SIMPLETEXT_COMMENTS");
 BOOL CTDLSimpleTextContentCtrl::s_bInlineSpellChecking = FALSE;
 BOOL CTDLSimpleTextContentCtrl::s_bPasteSourceUrls = TRUE;
 BOOL CTDLSimpleTextContentCtrl::s_bTabIndentWithSpaces = TRUE;
+int CTDLSimpleTextContentCtrl::s_nTabSize = DEFAULT_TAB_SIZE;
+COLORREF CTDLSimpleTextContentCtrl::s_crCommentsBack = CLR_NONE;
+COLORREF CTDLSimpleTextContentCtrl::s_crCommentsText = CLR_NONE;
 CStringArray CTDLSimpleTextContentCtrl::s_aBulletPrefixes;
 BOOL CTDLSimpleTextContentCtrl::s_bBulletPrefixesSet = FALSE;
 
@@ -90,6 +96,19 @@ int CTDLSimpleTextContentCtrl::GetDefaultBulletPrefixes(CStringArray& aPrefixes)
 		aPrefixes.Add(BULLET_PREFIXES[nPrefix]);
 
 	return aPrefixes.GetSize();
+}
+
+void CTDLSimpleTextContentCtrl::SetTabSize(int nTabSize)
+{
+	s_nTabSize = max(MIN_TAB_SIZE, min(MAX_TAB_SIZE, nTabSize));
+}
+
+void CTDLSimpleTextContentCtrl::SetCommentsColors(COLORREF crBack, COLORREF crText)
+{
+	s_crCommentsBack = crBack;
+	s_crCommentsText = crText;
+
+	CTDLMarkdownPreviewCtrl::SetCustomColours(crBack, crText);
 }
 
 void CTDLSimpleTextContentCtrl::SetBulletPrefixes(const CStringArray& aPrefixes)
@@ -190,6 +209,7 @@ static int FindLineStartInText(const CString& sText, int nPos)
 // Tabs already in the line advance to the following stop.
 static int GetSpacesToNextTabStop(const CRichEditBaseCtrl& ctrl, int nPos)
 {
+	const int nTabWidth = max(1, CTDLSimpleTextContentCtrl::GetTabSize());
 	const int nParaStart = FindParagraphStart(ctrl, nPos);
 	CString sPrefix = ctrl.GetTextRange(CHARRANGE{ nParaStart, nPos });
 
@@ -198,12 +218,12 @@ static int GetSpacesToNextTabStop(const CRichEditBaseCtrl& ctrl, int nPos)
 	for (int nChar = 0; nChar < sPrefix.GetLength(); nChar++)
 	{
 		if (sPrefix[nChar] == _T('\t'))
-			nCol += (TAB_WIDTH - (nCol % TAB_WIDTH));
+			nCol += (nTabWidth - (nCol % nTabWidth));
 		else
 			nCol++;
 	}
 
-	return (TAB_WIDTH - (nCol % TAB_WIDTH));
+	return (nTabWidth - (nCol % nTabWidth));
 }
 
 // Returns the length of the indentation to remove from a line start:
@@ -217,8 +237,9 @@ static int GetRemovableIndentLength(const CString& sText, int nStart)
 		return 1;
 
 	int nSpaces = 0;
+	const int nTabWidth = max(1, CTDLSimpleTextContentCtrl::GetTabSize());
 
-	while ((nSpaces < TAB_WIDTH) && ((nStart + nSpaces) < sText.GetLength()) &&
+	while ((nSpaces < nTabWidth) && ((nStart + nSpaces) < sText.GetLength()) &&
 		   (sText[nStart + nSpaces] == _T(' ')))
 	{
 		nSpaces++;
@@ -289,6 +310,7 @@ CTDLSimpleTextContentCtrl::CTDLSimpleTextContentCtrl()
 	m_bWordWrap(TRUE),
 	m_bShowAllChars(FALSE),
 	m_bClearUndoAfterAutoIndent(FALSE),
+	m_bApplyingCommentsColors(FALSE),
 	m_nNumParagraphsFormatted(0)
 {
 	// add custom protocol to comments field for linking to task IDs
@@ -393,7 +415,52 @@ void CTDLSimpleTextContentCtrl::SetReadOnly(bool bReadOnly)
 {
 	CUrlRichEditCtrl::SetReadOnly(bReadOnly);
 
-	SetBackgroundColor(!bReadOnly, GetSysColor(COLOR_3DFACE));
+	ApplyCommentsColors();
+}
+
+void CTDLSimpleTextContentCtrl::ApplyCommentsColors()
+{
+	if (!GetSafeHwnd())
+		return;
+
+	const BOOL bReadOnly = ((GetStyle() & ES_READONLY) != 0);
+	const COLORREF crBack = GetCommentsBackgroundColor();
+
+	if (crBack != CLR_NONE)
+		SetBackgroundColor(FALSE, crBack);
+	else
+		SetBackgroundColor(!bReadOnly, GetSysColor(COLOR_3DFACE));
+
+	COLORREF crText = GetCommentsTextColor();
+
+	if ((crText == CLR_NONE) && (crBack != CLR_NONE))
+		crText = GraphicsMisc::GetBestTextColor(crBack);
+
+	CHARFORMAT2 cf;
+	::ZeroMemory(&cf, sizeof(cf));
+	cf.cbSize = sizeof(cf);
+	cf.dwMask = CFM_COLOR;
+
+	if (crText != CLR_NONE)
+	{
+		cf.dwEffects = 0;
+		cf.crTextColor = crText;
+	}
+	else
+	{
+		cf.dwEffects = CFE_AUTOCOLOR;
+	}
+
+	CAutoFlag af(m_bApplyingCommentsColors, TRUE);
+	const BOOL bModified = GetModify();
+
+	CRePauseUndo rep(*this);
+
+	SendMessage(EM_SETCHARFORMAT, SCF_ALL, (LPARAM)&cf);
+	SendMessage(EM_SETCHARFORMAT, SCF_DEFAULT, (LPARAM)&cf);
+
+	SetModify(bModified);
+	Invalidate();
 }
 
 void CTDLSimpleTextContentCtrl::Enable(bool bEnable)
@@ -434,7 +501,7 @@ bool CTDLSimpleTextContentCtrl::ProcessEditingKey(UINT nVKey, BOOL bCtrl, BOOL b
 			GetSel(cr);
 
 			const LPCTSTR CR = _T("\r");
-			const CString sIndent = (s_bTabIndentWithSpaces ? CString(_T(' '), TAB_WIDTH) : CString(_T("\t")));
+			const CString sIndent = (s_bTabIndentWithSpaces ? CString(_T(' '), GetTabSize()) : CString(_T("\t")));
 			const CString sCRIndent = (CString(CR) + sIndent);
 			const int nIndentLen = sIndent.GetLength();
 
@@ -797,6 +864,27 @@ void CTDLSimpleTextContentCtrl::LoadPreferences(const IPreferences* pPrefs, LPCW
 	// Applies to the control itself, so do it even for app-only updates
 	SetTabIndentWithSpaces(pPrefs->GetProfileInt(_T("Preferences"), _T("InsertSpacesForCommentsIndent"), TRUE));
 
+	const int nOldTabSize = GetTabSize();
+	SetTabSize(pPrefs->GetProfileInt(_T("Preferences"), _T("CommentsTabSize"), DEFAULT_TAB_SIZE));
+
+	if (GetSafeHwnd() && (GetTabSize() != nOldTabSize))
+		RefreshTabStops();
+
+	const COLORREF crDefBack = (CDarkMode::IsEnabled() ? DM_WINDOW : RGB(255, 255, 255));
+	const COLORREF crDefText = (CDarkMode::IsEnabled() ? RGB(253, 254, 255) : RGB(0, 0, 0));
+
+	COLORREF crBack = CLR_NONE;
+	COLORREF crText = CLR_NONE;
+
+	if (pPrefs->GetProfileInt(_T("Preferences"), _T("SpecifyCommentsBackgroundColor"), FALSE))
+		crBack = pPrefs->GetProfileInt(_T("Preferences\\Colors"), _T("CommentsBackground"), crDefBack);
+
+	if (pPrefs->GetProfileInt(_T("Preferences"), _T("SpecifyCommentsTextColor"), FALSE))
+		crText = pPrefs->GetProfileInt(_T("Preferences\\Colors"), _T("CommentsText"), crDefText);
+
+	SetCommentsColors(crBack, crText);
+	ApplyCommentsColors();
+
 	CString sStyleFile = pPrefs->GetProfileString(_T("Preferences"), _T("MarkdownStyleFile"), _T(""));
 	sStyleFile = CTDLMarkdownPreviewCtrl::GetStyleFileKey(sStyleFile);
 
@@ -869,6 +957,9 @@ void CTDLSimpleTextContentCtrl::SetContentFont(HFONT hFont)
 
 BOOL CTDLSimpleTextContentCtrl::OnChangeText() 
 {
+	if (m_bApplyingCommentsColors)
+		return FALSE;
+
 	// A real edit must keep its undo history
 	if (GetFocus() == this)
 		m_bClearUndoAfterAutoIndent = FALSE;
@@ -922,6 +1013,7 @@ LRESULT CTDLSimpleTextContentCtrl::OnSetText(WPARAM wp, LPARAM lp)
 	if (lr)
 	{
 		m_bClearUndoAfterAutoIndent = TRUE;
+		RefreshTabStops();
 		ApplyAutoIndent();
 	}
 
@@ -1697,6 +1789,7 @@ int CTDLSimpleTextContentCtrl::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	SetEventMask(GetEventMask() | ENM_SELCHANGE);
 
 	CUrlRichEditCtrl::EnableInlineSpellChecking(s_bInlineSpellChecking);
+	ApplyCommentsColors();
 	
 	return 0;
 }

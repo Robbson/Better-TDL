@@ -377,7 +377,7 @@ LRESULT CTDLTaskListCtrl::OnListCustomDraw(NMLVCUSTOMDRAW* pLVCD, const CIntArra
 				dwRes = OnPostPaintTaskTitle(pLVCD->nmcd);
 			
 				// restore default back colour set in CDDS_ITEMPREPAINT
-				ListView_SetBkColor(m_lcTasks, GetSysColor(COLOR_WINDOW));
+				ListView_SetBkColor(m_lcTasks, GetTaskListBackgroundColor());
 			}
 			break;
 		}
@@ -2299,6 +2299,17 @@ int CTDLTaskListCtrl::FindTaskItem(DWORD dwTaskID) const
 BOOL CTDLTaskListCtrl::IsAlternateTitleLine(const NMCUSTOMDRAW& nmcd) const
 {
 	return IsAlternateColumnLine((int)nmcd.dwItemSpec);
+}
+
+void CTDLTaskListCtrl::ApplyTaskListColors()
+{
+	CTDLTaskCtrlBase::ApplyTaskListColors();
+
+	if (m_lcTasks.GetSafeHwnd())
+	{
+		ListView_SetBkColor(m_lcTasks, GetTaskListBackgroundColor());
+		ListView_SetTextColor(m_lcTasks, GetTaskListTextColor());
+	}
 }
 
 GM_ITEMSTATE CTDLTaskListCtrl::GetItemTitleState(const NMCUSTOMDRAW& nmcd) const

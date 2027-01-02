@@ -175,6 +175,9 @@ public:
 	void SetStartedTaskColors(COLORREF crStarted, COLORREF crStartedToday) { m_taskTree.SetStartedTaskColors(crStarted, crStartedToday); }
 	void SetTaskBackgroundColors(const CMap<DWORD, DWORD, COLORREF, COLORREF>& mapColors) { m_taskTree.SetTaskBackgroundColors(mapColors); }
 	void SetAlternateLineColor(COLORREF color) { m_taskTree.SetAlternateLineColor(color); }
+	void SetTasklistBackgroundColor(COLORREF color) { m_taskTree.SetTasklistBackgroundColor(color); }
+	void SetTasklistTextColor(COLORREF color) { m_taskTree.SetTasklistTextColor(color); }
+	void SetTasklistCommentsColor(COLORREF color) { m_taskTree.SetTasklistCommentsColor(color); }
 
 	void GetDueTaskColors(COLORREF& crDue, COLORREF& crDueToday) { m_taskTree.GetDueTaskColors(crDue, crDueToday); }
 	BOOL HasDueTodayColor() const { return m_taskTree.HasDueTodayColor(); }

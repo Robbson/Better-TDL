@@ -1014,8 +1014,16 @@ typedef int (*PFNTDLMARKDOWNTOHTML)(LPCWSTR szMarkdown,
 									LPWSTR szHtml,
 									int cchHtml);
 
+typedef int (*PFNTDLMARKDOWNTOHTMLEX)(LPCWSTR szMarkdown,
+									  LPCWSTR szBulletPrefixes,
+									  int bAllowRawHtml,
+									  int nTabWidth,
+									  LPWSTR szHtml,
+									  int cchHtml);
+
 static HMODULE s_hMarkdownBridge = NULL;
 static PFNTDLMARKDOWNTOHTML s_pfnMarkdownToHtml = NULL;
+static PFNTDLMARKDOWNTOHTMLEX s_pfnMarkdownToHtmlEx = NULL;
 static BOOL s_bMarkdownBridgeTried = FALSE;
 
 static CString GetMarkdownBridgePath()
@@ -1048,16 +1056,17 @@ CString CTDLCommentsCtrl::GetBulletPrefixesText() const
 
 BOOL CTDLCommentsCtrl::ConvertMarkdownToHtml(const CString& sMarkdown, CString& sHtml) const
 {
-	if (!s_pfnMarkdownToHtml && !s_bMarkdownBridgeTried)
+	if (!s_pfnMarkdownToHtml && !s_pfnMarkdownToHtmlEx && !s_bMarkdownBridgeTried)
 	{
 		s_bMarkdownBridgeTried = TRUE;
 		s_hMarkdownBridge = ::LoadLibrary(GetMarkdownBridgePath());
 
 		if (s_hMarkdownBridge)
 		{
+			s_pfnMarkdownToHtmlEx = (PFNTDLMARKDOWNTOHTMLEX)::GetProcAddress(s_hMarkdownBridge, "TDLMarkdownToHtmlEx");
 			s_pfnMarkdownToHtml = (PFNTDLMARKDOWNTOHTML)::GetProcAddress(s_hMarkdownBridge, "TDLMarkdownToHtml");
 
-			if (!s_pfnMarkdownToHtml)
+			if (!s_pfnMarkdownToHtml && !s_pfnMarkdownToHtmlEx)
 			{
 				::FreeLibrary(s_hMarkdownBridge);
 				s_hMarkdownBridge = NULL;
@@ -1065,18 +1074,28 @@ BOOL CTDLCommentsCtrl::ConvertMarkdownToHtml(const CString& sMarkdown, CString& 
 		}
 	}
 
-	if (!s_pfnMarkdownToHtml)
+	if (!s_pfnMarkdownToHtml && !s_pfnMarkdownToHtmlEx)
 		return FALSE;
 
 	const CString sPrefixes = GetBulletPrefixesText();
-	const int nRequired = s_pfnMarkdownToHtml(sMarkdown, sPrefixes, m_bMarkdownRawHtml, NULL, 0);
+	const int nTabWidth = CTDLSimpleTextContentCtrl::GetTabSize();
+
+	auto ConvertToHtml = [&](LPCWSTR szMarkdown, LPWSTR szHtml, int cchHtml) -> int
+	{
+		if (s_pfnMarkdownToHtmlEx)
+			return s_pfnMarkdownToHtmlEx(szMarkdown, sPrefixes, m_bMarkdownRawHtml, nTabWidth, szHtml, cchHtml);
+
+		return s_pfnMarkdownToHtml(szMarkdown, sPrefixes, m_bMarkdownRawHtml, szHtml, cchHtml);
+	};
+
+	const int nRequired = ConvertToHtml(sMarkdown, NULL, 0);
 
 	if ((nRequired <= 0) || (nRequired > (64 * 1024 * 1024)))
 		return FALSE;
 
 	CString sOut;
 	LPTSTR szOut = sOut.GetBuffer(nRequired);
-	const int nResult = s_pfnMarkdownToHtml(sMarkdown, sPrefixes, m_bMarkdownRawHtml, szOut, nRequired);
+	const int nResult = ConvertToHtml(sMarkdown, szOut, nRequired);
 	sOut.ReleaseBuffer(nResult > 0 ? (nResult - 1) : 0);
 
 	if (nResult <= 0)

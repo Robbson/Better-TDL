@@ -156,6 +156,9 @@ public:
 	void SetDueTaskColors(COLORREF crDue, COLORREF crDueToday);
     void SetGridlineColor(COLORREF color);
 	void SetAlternateLineColor(COLORREF color);
+	void SetTasklistBackgroundColor(COLORREF color);
+	void SetTasklistTextColor(COLORREF color);
+	void SetTasklistCommentsColor(COLORREF color);
 	void SetGroupHeaderBackgroundColor(COLORREF color) { m_taskList.SetGroupHeaderBackgroundColor(color); }
 
 protected:

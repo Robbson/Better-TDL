@@ -156,6 +156,7 @@ TESTRESULT CTDLSimpleTextContentCtrlTest::Run()
 		TestCustomBulletPrefixes();
 		TestAutoIndentPerformance();
 		TestTabStopAlignment();
+		TestTabSize();
 		TestCaretChangeNotification();
 	}
 	else
@@ -711,6 +712,72 @@ void CTDLSimpleTextContentCtrlTest::TestTabStopAlignment()
 	ExpectEQ(GetTabX(_T("   ")), (2 * nTabStop));
 
 	CTDLSimpleTextContentCtrl::SetTabIndentWithSpaces(TRUE);
+}
+
+void CTDLSimpleTextContentCtrlTest::TestTabSize()
+{
+	CTDCScopedTest test(*this, _T("CTDLSimpleTextContentCtrl::TabSize"));
+
+	CTDLSimpleTextContentCtrl::SetTabSize(0);
+	ExpectEQ(CTDLSimpleTextContentCtrl::GetTabSize(), 1);
+	CTDLSimpleTextContentCtrl::SetTabSize(100);
+	ExpectEQ(CTDLSimpleTextContentCtrl::GetTabSize(), 16);
+	CTDLSimpleTextContentCtrl::SetTabSize(2);
+	ExpectEQ(CTDLSimpleTextContentCtrl::GetTabSize(), 2);
+
+	CTDLSimpleTextContentCtrl ctrl;
+
+	if (!ExpectTrue(CreateEditor(ctrl)))
+		return;
+
+	auto InsertTab = [&](LPCTSTR szText, int nCaret) -> CString
+	{
+		ctrl.SetTextContent(szText, TRUE);
+		ctrl.SetSel(nCaret, nCaret);
+		ctrl.ProcessEditingKey(VK_TAB, FALSE, FALSE, FALSE);
+
+		return ctrl.GetTextRange(CHARRANGE{ 0, ctrl.GetTextLength() });
+	};
+
+	CTDLSimpleTextContentCtrl::SetTabIndentWithSpaces(TRUE);
+	CTDLSimpleTextContentCtrl::SetTabSize(4);
+	ctrl.RefreshTabStops();
+
+	ExpectEQ(InsertTab(_T(""), 0), _T("    "));
+	ExpectEQ(InsertTab(_T("a"), 1), _T("a   "));
+	ExpectEQ(InsertTab(_T("ab"), 2), _T("ab  "));
+	ExpectEQ(InsertTab(_T("abc"), 3), _T("abc "));
+	ExpectEQ(InsertTab(_T("abcd"), 4), _T("abcd    "));
+
+	CTDLSimpleTextContentCtrl::SetTabIndentWithSpaces(FALSE);
+
+	auto GetTabX = [&](LPCTSTR szPrefix) -> int
+	{
+		const int nCaret = (int)_tcslen(szPrefix);
+
+		ctrl.SetTextContent(szPrefix, TRUE);
+		ctrl.SetSel(nCaret, nCaret);
+		ctrl.ProcessEditingKey(VK_TAB, FALSE, FALSE, FALSE);
+
+		CHARRANGE crTab;
+		ctrl.GetSel(crTab);
+
+		CPoint ptLineStart, ptCaret;
+		ctrl.PointFromChar(0, ptLineStart);
+		ctrl.PointFromChar(crTab.cpMin, ptCaret);
+
+		return (ptCaret.x - ptLineStart.x);
+	};
+
+	const int nTabStop = GetTabX(_T(""));
+
+	ExpectTrue(nTabStop > 0);
+	ExpectEQ(GetTabX(_T(" ")), nTabStop);
+	ExpectEQ(GetTabX(_T("    ")), (2 * nTabStop));
+
+	CTDLSimpleTextContentCtrl::SetTabSize(2);
+	CTDLSimpleTextContentCtrl::SetTabIndentWithSpaces(TRUE);
+	ctrl.RefreshTabStops();
 }
 
 void CTDLSimpleTextContentCtrlTest::TestCaretChangeNotification()

@@ -203,6 +203,7 @@ protected:
 	BOOL GetItemTitleRect(const NMCUSTOMDRAW& nmcd, TDC_LABELRECT nArea, CRect& rect, CDC* pDC = NULL, LPCTSTR szTitle = NULL) const;
 	GM_ITEMSTATE GetItemTitleState(const NMCUSTOMDRAW& nmcd) const;
 	BOOL IsAlternateTitleLine(const NMCUSTOMDRAW& nmcd) const;
+	void ApplyTaskListColors();
 
 protected:
 	// pseudo-message handlers

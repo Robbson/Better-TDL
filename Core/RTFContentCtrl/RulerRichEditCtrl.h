@@ -44,6 +44,7 @@ public:
 
 	void SetReadOnly(BOOL readOnly);
 	BOOL GetReadOnly() const;
+	void SetCustomBackgroundColor(COLORREF color);
 
 	void SetLockColours(BOOL bLock = TRUE);
 	BOOL HasLockedColours() const { return m_bLockedColours; }
@@ -164,6 +165,7 @@ protected:
 	BOOL			m_readOnly;
 	BOOL			m_bWordWrap;
 	BOOL			m_bLockedColours;
+	COLORREF		m_crCustomBackground;
 
 	// Sub-controls
 	CRulerRichEdit	m_rtf;

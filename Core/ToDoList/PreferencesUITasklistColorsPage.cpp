@@ -11,6 +11,7 @@
 #include "..\shared\localizer.h"
 #include "..\shared\graphicsmisc.h"
 #include "..\shared\ColorBrewer.h"
+#include "..\shared\darkmode.h"
 
 #include "..\3rdparty\colordef.h"
 
@@ -84,6 +85,16 @@ void CPreferencesUITasklistColorsPage::DoDataExchange(CDataExchange* pDX)
 	DDX_CBString(pDX, IDC_ATTRIBUTECOLORS, m_sSelAttribValue);
 	DDX_Control(pDX, IDC_SETATTRIBUTECOLOR, m_btAttribColor);
 	DDX_Control(pDX, IDC_SETGROUPHEADERBKCOLOR, m_btGroupHeaderBkgndColor);
+	DDX_Check(pDX, IDC_SPECIFYTASKLISTBKCOLOR, m_bSpecifyTasklistBkgndColor);
+	DDX_Check(pDX, IDC_SPECIFYTASKLISTTEXTCOLOR, m_bSpecifyTasklistTextColor);
+	DDX_Check(pDX, IDC_SPECIFYTASKLISTCOMMENTSCOLOR, m_bSpecifyTasklistCommentsColor);
+	DDX_Check(pDX, IDC_SPECIFYCOMMENTSBKCOLOR, m_bSpecifyCommentsBkgndColor);
+	DDX_Check(pDX, IDC_SPECIFYCOMMENTSTEXTCOLOR, m_bSpecifyCommentsTextColor);
+	DDX_Control(pDX, IDC_SETTASKLISTBKCOLOR, m_btTasklistBkgndColor);
+	DDX_Control(pDX, IDC_SETTASKLISTTEXTCOLOR, m_btTasklistTextColor);
+	DDX_Control(pDX, IDC_SETTASKLISTCOMMENTSCOLOR, m_btTasklistCommentsColor);
+	DDX_Control(pDX, IDC_SETCOMMENTSBKCOLOR, m_btCommentsBkgndColor);
+	DDX_Control(pDX, IDC_SETCOMMENTSTEXTCOLOR, m_btCommentsTextColor);
 	DDX_Control(pDX, IDC_ATTRIBUTECOLORS, m_cbAttributes);
 	DDX_Radio(pDX, IDC_COLORTEXTBYATTRIBUTE, (int&)m_nTextColorOption);
 	DDX_Check(pDX, IDC_DUETASKCOLOR, m_bSpecifyDueColor);
@@ -169,6 +180,16 @@ BEGIN_MESSAGE_MAP(CPreferencesUITasklistColorsPage, CPreferencesPageBase)
 	ON_BN_CLICKED(IDC_SPECIFYREFERENCECOLOR, OnSpecifyReferencecolor)
 	ON_BN_CLICKED(IDC_SPECIFYGROUPHEADERBKCOLOR, OnSpecifyGroupHeaderBkgndcolor)
 	ON_BN_CLICKED(IDC_SETGROUPHEADERBKCOLOR, OnSetGroupHeaderBkgndcolor)
+	ON_BN_CLICKED(IDC_SPECIFYTASKLISTBKCOLOR, OnSpecifyTasklistBkgndcolor)
+	ON_BN_CLICKED(IDC_SETTASKLISTBKCOLOR, OnSetTasklistBkgndcolor)
+	ON_BN_CLICKED(IDC_SPECIFYTASKLISTTEXTCOLOR, OnSpecifyTasklistTextcolor)
+	ON_BN_CLICKED(IDC_SETTASKLISTTEXTCOLOR, OnSetTasklistTextcolor)
+	ON_BN_CLICKED(IDC_SPECIFYTASKLISTCOMMENTSCOLOR, OnSpecifyTasklistCommentscolor)
+	ON_BN_CLICKED(IDC_SETTASKLISTCOMMENTSCOLOR, OnSetTasklistCommentscolor)
+	ON_BN_CLICKED(IDC_SPECIFYCOMMENTSBKCOLOR, OnSpecifyCommentsBkgndcolor)
+	ON_BN_CLICKED(IDC_SETCOMMENTSBKCOLOR, OnSetCommentsBkgndcolor)
+	ON_BN_CLICKED(IDC_SPECIFYCOMMENTSTEXTCOLOR, OnSpecifyCommentsTextcolor)
+	ON_BN_CLICKED(IDC_SETCOMMENTSTEXTCOLOR, OnSetCommentsTextcolor)
 	ON_CBN_SELCHANGE(IDC_PRIORITYCOLORS, OnSelchangePrioritycolors)
 	ON_BN_CLICKED(IDC_GRADIENTPRIORITYCOLORS, OnChangePriorityColorOption)
 	ON_BN_CLICKED(IDC_INDIVIDUALPRIORITYCOLORS, OnChangePriorityColorOption)
@@ -211,6 +232,11 @@ BOOL CPreferencesUITasklistColorsPage::OnInitDialog()
 		IDC_SPECIFYDONECOLOR,
 		IDC_SPECIFYFLAGGEDCOLOR,
 		IDC_SPECIFYREFERENCECOLOR,
+		IDC_SPECIFYTASKLISTBKCOLOR,
+		IDC_SPECIFYTASKLISTTEXTCOLOR,
+		IDC_SPECIFYTASKLISTCOMMENTSCOLOR,
+		IDC_SPECIFYCOMMENTSBKCOLOR,
+		IDC_SPECIFYCOMMENTSTEXTCOLOR,
 	};
 
 	for (int nCtrl = 0; nCtrl < _countof(PERMODE_CTRLS); nCtrl++)
@@ -275,6 +301,16 @@ void CPreferencesUITasklistColorsPage::InitTooltips()
 	AddTooltip(IDC_SETFLAGGEDCOLOR, IDS_PREFTIP_COL_FLAGGED);
 	AddTooltip(IDC_SPECIFYREFERENCECOLOR, IDS_PREFTIP_COL_REFERENCE);
 	AddTooltip(IDC_SETREFERENCECOLOR, IDS_PREFTIP_COL_REFERENCE);
+	AddTooltip(IDC_SPECIFYTASKLISTBKCOLOR, IDS_PREFTIP_COL_TASKLISTBK);
+	AddTooltip(IDC_SETTASKLISTBKCOLOR, IDS_PREFTIP_COL_TASKLISTBK);
+	AddTooltip(IDC_SPECIFYTASKLISTTEXTCOLOR, IDS_PREFTIP_COL_TASKLISTTEXT);
+	AddTooltip(IDC_SETTASKLISTTEXTCOLOR, IDS_PREFTIP_COL_TASKLISTTEXT);
+	AddTooltip(IDC_SPECIFYTASKLISTCOMMENTSCOLOR, IDS_PREFTIP_COL_TASKLISTCOMMENTS);
+	AddTooltip(IDC_SETTASKLISTCOMMENTSCOLOR, IDS_PREFTIP_COL_TASKLISTCOMMENTS);
+	AddTooltip(IDC_SPECIFYCOMMENTSBKCOLOR, IDS_PREFTIP_COL_COMMENTSBK);
+	AddTooltip(IDC_SETCOMMENTSBKCOLOR, IDS_PREFTIP_COL_COMMENTSBK);
+	AddTooltip(IDC_SPECIFYCOMMENTSTEXTCOLOR, IDS_PREFTIP_COL_COMMENTSTEXT);
+	AddTooltip(IDC_SETCOMMENTSTEXTCOLOR, IDS_PREFTIP_COL_COMMENTSTEXT);
 }
 
 void CPreferencesUITasklistColorsPage::AddSearchText(CStringArray& aText) const
@@ -294,6 +330,7 @@ void CPreferencesUITasklistColorsPage::OnFirstShow()
 	CPreferencesPageBase::OnFirstShow();
 
 	AddGroupLine(IDC_TASKCOLOURGROUP);
+	AddGroupLine(IDC_TASKLISTCOLORSGROUP);
 
 	GetDlgItem(IDC_GRADIENTPRIORITYCOLORS)->EnableWindow(m_bColorPriority);
 	GetDlgItem(IDC_INDIVIDUALPRIORITYCOLORS)->EnableWindow(m_bColorPriority);
@@ -337,6 +374,11 @@ void CPreferencesUITasklistColorsPage::OnFirstShow()
 	m_btFlaggedColor.EnableWindow(m_bSpecifyFlaggedColor);
 	m_btReferenceColor.EnableWindow(m_bSpecifyReferenceColor);
 	m_btGroupHeaderBkgndColor.EnableWindow(m_bSpecifyGroupHeaderBkgndColor);
+	m_btTasklistBkgndColor.EnableWindow(m_bSpecifyTasklistBkgndColor);
+	m_btTasklistTextColor.EnableWindow(m_bSpecifyTasklistTextColor);
+	m_btTasklistCommentsColor.EnableWindow(m_bSpecifyTasklistCommentsColor);
+	m_btCommentsBkgndColor.EnableWindow(m_bSpecifyCommentsBkgndColor);
+	m_btCommentsTextColor.EnableWindow(m_bSpecifyCommentsTextColor);
 
 	m_btGridlineColor.SetColor(m_crGridlines);
 	m_btPriorityLowColor.SetColor(m_crPriorityLow);
@@ -351,6 +393,11 @@ void CPreferencesUITasklistColorsPage::OnFirstShow()
 	m_btFlaggedColor.SetColor(m_crFlagged);
 	m_btReferenceColor.SetColor(m_crReference);
 	m_btGroupHeaderBkgndColor.SetColor(m_crGroupHeaderBkgnd);
+	m_btTasklistBkgndColor.SetColor(m_crTasklistBkgnd);
+	m_btTasklistTextColor.SetColor(m_crTasklistText);
+	m_btTasklistCommentsColor.SetColor(m_crTasklistComments);
+	m_btCommentsBkgndColor.SetColor(m_crCommentsBkgnd);
+	m_btCommentsTextColor.SetColor(m_crCommentsText);
 
 	// priority colors
 	ASSERT(m_aPriorityColors.GetSize() >= m_nNumPriorityRiskLevels);
@@ -767,6 +814,71 @@ void CPreferencesUITasklistColorsPage::OnSetGroupHeaderBkgndcolor()
 	CPreferencesPageBase::OnControlChange();
 }
 
+void CPreferencesUITasklistColorsPage::OnSpecifyTasklistBkgndcolor()
+{
+	UpdateData();
+	m_btTasklistBkgndColor.EnableWindow(m_bSpecifyTasklistBkgndColor);
+	CPreferencesPageBase::OnControlChange();
+}
+
+void CPreferencesUITasklistColorsPage::OnSetTasklistBkgndcolor()
+{
+	m_crTasklistBkgnd = m_btTasklistBkgndColor.GetColor();
+	CPreferencesPageBase::OnControlChange();
+}
+
+void CPreferencesUITasklistColorsPage::OnSpecifyTasklistTextcolor()
+{
+	UpdateData();
+	m_btTasklistTextColor.EnableWindow(m_bSpecifyTasklistTextColor);
+	CPreferencesPageBase::OnControlChange();
+}
+
+void CPreferencesUITasklistColorsPage::OnSetTasklistTextcolor()
+{
+	m_crTasklistText = m_btTasklistTextColor.GetColor();
+	CPreferencesPageBase::OnControlChange();
+}
+
+void CPreferencesUITasklistColorsPage::OnSpecifyTasklistCommentscolor()
+{
+	UpdateData();
+	m_btTasklistCommentsColor.EnableWindow(m_bSpecifyTasklistCommentsColor);
+	CPreferencesPageBase::OnControlChange();
+}
+
+void CPreferencesUITasklistColorsPage::OnSetTasklistCommentscolor()
+{
+	m_crTasklistComments = m_btTasklistCommentsColor.GetColor();
+	CPreferencesPageBase::OnControlChange();
+}
+
+void CPreferencesUITasklistColorsPage::OnSpecifyCommentsBkgndcolor()
+{
+	UpdateData();
+	m_btCommentsBkgndColor.EnableWindow(m_bSpecifyCommentsBkgndColor);
+	CPreferencesPageBase::OnControlChange();
+}
+
+void CPreferencesUITasklistColorsPage::OnSetCommentsBkgndcolor()
+{
+	m_crCommentsBkgnd = m_btCommentsBkgndColor.GetColor();
+	CPreferencesPageBase::OnControlChange();
+}
+
+void CPreferencesUITasklistColorsPage::OnSpecifyCommentsTextcolor()
+{
+	UpdateData();
+	m_btCommentsTextColor.EnableWindow(m_bSpecifyCommentsTextColor);
+	CPreferencesPageBase::OnControlChange();
+}
+
+void CPreferencesUITasklistColorsPage::OnSetCommentsTextcolor()
+{
+	m_crCommentsText = m_btCommentsTextColor.GetColor();
+	CPreferencesPageBase::OnControlChange();
+}
+
 void CPreferencesUITasklistColorsPage::OnChangeTextColorOption() 
 {
 	UpdateData();
@@ -1036,6 +1148,11 @@ void CPreferencesUITasklistColorsPage::LoadPreferences(const IPreferences* pPref
 	m_bSpecifyFlaggedColor = pPrefs->GetProfileInt(szKey, _T("FlaggedColor"), FALSE);
 	m_bSpecifyReferenceColor = pPrefs->GetProfileInt(szKey, _T("ReferenceColor"), FALSE);
 	m_bSpecifyGroupHeaderBkgndColor = pPrefs->GetProfileInt(szKey, _T("SpecifyGroupHeaderBkgndColor"), FALSE);
+	m_bSpecifyTasklistBkgndColor = pPrefs->GetProfileInt(szKey, _T("SpecifyTasklistBackgroundColor"), FALSE);
+	m_bSpecifyTasklistTextColor = pPrefs->GetProfileInt(szKey, _T("SpecifyTasklistTextColor"), FALSE);
+	m_bSpecifyTasklistCommentsColor = pPrefs->GetProfileInt(szKey, _T("SpecifyTasklistCommentsColor"), FALSE);
+	m_bSpecifyCommentsBkgndColor = pPrefs->GetProfileInt(szKey, _T("SpecifyCommentsBackgroundColor"), FALSE);
+	m_bSpecifyCommentsTextColor = pPrefs->GetProfileInt(szKey, _T("SpecifyCommentsTextColor"), FALSE);
 
 	m_nPriorityColorOption = pPrefs->GetProfileEnum(szKey, _T("PriorityColorOption"), m_nPriorityColorOption);
 	m_nTextColorOption = pPrefs->GetProfileEnum(szKey, _T("TextColorOption"), m_nTextColorOption);
@@ -1055,6 +1172,18 @@ void CPreferencesUITasklistColorsPage::LoadPreferences(const IPreferences* pPref
 	m_crFlagged = pPrefs->GetProfileInt(sColorKey, _T("Flagged"), DEF_FLAGGEDCOLOR);
 	m_crReference = pPrefs->GetProfileInt(sColorKey, _T("Reference"), DEF_REFERENCECOLOR);
 	m_crGroupHeaderBkgnd = pPrefs->GetProfileInt(sColorKey, _T("GroupHeaderBkgnd"), DEF_GROUPHEADERBKCOLOR);
+
+	const COLORREF crDefTasklistBack = (CDarkMode::IsEnabled() ? DM_WINDOW : DEF_TASKLISTBKCOLOR);
+	const COLORREF crDefTasklistText = (CDarkMode::IsEnabled() ? RGB(253, 254, 255) : DEF_TASKLISTTEXTCOLOR);
+	const COLORREF crDefTasklistComments = (CDarkMode::IsEnabled() ? RGB(164, 164, 164) : DEF_TASKLISTCOMMENTSCOLOR);
+	const COLORREF crDefCommentsBack = (CDarkMode::IsEnabled() ? DM_WINDOW : DEF_COMMENTSBKCOLOR);
+	const COLORREF crDefCommentsText = (CDarkMode::IsEnabled() ? RGB(253, 254, 255) : DEF_COMMENTSTEXTCOLOR);
+
+	m_crTasklistBkgnd = pPrefs->GetProfileInt(sColorKey, _T("TasklistBackground"), crDefTasklistBack);
+	m_crTasklistText = pPrefs->GetProfileInt(sColorKey, _T("TasklistText"), crDefTasklistText);
+	m_crTasklistComments = pPrefs->GetProfileInt(sColorKey, _T("TasklistComments"), crDefTasklistComments);
+	m_crCommentsBkgnd = pPrefs->GetProfileInt(sColorKey, _T("CommentsBackground"), crDefCommentsBack);
+	m_crCommentsText = pPrefs->GetProfileInt(sColorKey, _T("CommentsText"), crDefCommentsText);
 
 	if (pPrefs->GetProfileInt(sColorKey, _T("Low"), CLR_NONE) == CLR_NONE)
 	{
@@ -1206,6 +1335,11 @@ void CPreferencesUITasklistColorsPage::SavePreferences(IPreferences* pPrefs, LPC
 	pPrefs->WriteProfileInt(szKey, _T("FlaggedColor"), m_bSpecifyFlaggedColor);
 	pPrefs->WriteProfileInt(szKey, _T("ReferenceColor"), m_bSpecifyReferenceColor);
 	pPrefs->WriteProfileInt(szKey, _T("SpecifyGroupHeaderBkgndColor"), m_bSpecifyGroupHeaderBkgndColor);
+	pPrefs->WriteProfileInt(szKey, _T("SpecifyTasklistBackgroundColor"), m_bSpecifyTasklistBkgndColor);
+	pPrefs->WriteProfileInt(szKey, _T("SpecifyTasklistTextColor"), m_bSpecifyTasklistTextColor);
+	pPrefs->WriteProfileInt(szKey, _T("SpecifyTasklistCommentsColor"), m_bSpecifyTasklistCommentsColor);
+	pPrefs->WriteProfileInt(szKey, _T("SpecifyCommentsBackgroundColor"), m_bSpecifyCommentsBkgndColor);
+	pPrefs->WriteProfileInt(szKey, _T("SpecifyCommentsTextColor"), m_bSpecifyCommentsTextColor);
 	pPrefs->WriteProfileInt(szKey, _T("ColorAttribute"), m_nColorAttribute);
 
 	// Colors
@@ -1226,6 +1360,11 @@ void CPreferencesUITasklistColorsPage::SavePreferences(IPreferences* pPrefs, LPC
 	pPrefs->WriteProfileInt(sColorKey, _T("Flagged"), m_crFlagged);
 	pPrefs->WriteProfileInt(sColorKey, _T("Reference"), m_crReference);
 	pPrefs->WriteProfileInt(sColorKey, _T("GroupHeaderBkgnd"), m_crGroupHeaderBkgnd);
+	pPrefs->WriteProfileInt(sColorKey, _T("TasklistBackground"), m_crTasklistBkgnd);
+	pPrefs->WriteProfileInt(sColorKey, _T("TasklistText"), m_crTasklistText);
+	pPrefs->WriteProfileInt(sColorKey, _T("TasklistComments"), m_crTasklistComments);
+	pPrefs->WriteProfileInt(sColorKey, _T("CommentsBackground"), m_crCommentsBkgnd);
+	pPrefs->WriteProfileInt(sColorKey, _T("CommentsText"), m_crCommentsText);
 
 	// priority colors
 	pPrefs->WriteProfileInt(sColorKey, _T("PriorityLow"), m_crPriorityLow);

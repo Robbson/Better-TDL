@@ -202,6 +202,11 @@ public:
 	void SetModified(const CTDCAttributeMap& mapAttribIDs, BOOL bAllowResort);
 	void SetAlternateLineColor(COLORREF crAltLine);
 	void SetGridlineColor(COLORREF crGridLine);
+	void SetTasklistBackgroundColor(COLORREF color);
+	void SetTasklistTextColor(COLORREF color);
+	void SetTasklistCommentsColor(COLORREF color);
+	COLORREF GetTaskListBackgroundColor() const;
+	COLORREF GetTaskListTextColor() const;
 	void SetSplitBarColor(COLORREF crSplitBar) { CTreeListSyncer::SetSplitBarColor(crSplitBar); }
 	void SetLegacyItemHeight(BOOL bLegacy) { CTreeListSyncer::SetLegacyItemHeight(bLegacy); }
 	void SetUseLegacyHorizontalPadding(BOOL bLegacy);
@@ -280,6 +285,7 @@ protected:
 	COLORREF m_crAltLine, m_crGridLine, m_crDone;
 	COLORREF m_crStarted, m_crStartedToday, m_crDue; 
 	COLORREF m_crDueToday, m_crFlagged, m_crReference;
+	COLORREF m_crTasklistBkgnd, m_crTasklistText, m_crTasklistComments;
 	CDWordArray m_aPriorityColors;
 	CTDCColorMap m_mapAttribColors;
 	CMap<DWORD, DWORD, COLORREF, COLORREF> m_mapTaskBgColors;
@@ -367,6 +373,7 @@ protected:
 	virtual BOOL GetItemTitleRect(const NMCUSTOMDRAW& nmcd, TDC_LABELRECT nArea, CRect& rect, CDC* pDC = NULL, LPCTSTR szTitle = NULL) const = 0;
 	virtual GM_ITEMSTATE GetItemTitleState(const NMCUSTOMDRAW& nmcd) const = 0;
 	virtual BOOL IsAlternateTitleLine(const NMCUSTOMDRAW& nmcd) const = 0;
+	virtual void ApplyTaskListColors();
 	virtual LPCTSTR GetDebugName() const = 0;
 	virtual POSITION GetFirstSelectedTaskPos() const;
 	virtual DWORD GetNextSelectedTaskID(POSITION& pos) const;
@@ -506,6 +513,7 @@ protected:
 	inline BOOL IsTreeList() const { return CTreeListSyncer::IsTree(Tasks()); }
 
 	// internal version
+	COLORREF GetTaskCommentsTextColor(COLORREF crBack) const;
 	COLORREF GetTaskCommentsTextColor(const TODOITEM* pTDI, const TODOSTRUCTURE* pTDS, COLORREF crBack) const;
 
 	static const TDCCOLUMN* GetColumn(TDC_COLUMN nColID);

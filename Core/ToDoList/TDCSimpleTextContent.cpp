@@ -94,6 +94,7 @@ void CTDCSimpleTextContent::LoadPreferences(const IPreferences* pPrefs, LPCWSTR 
 
 	CTDLSimpleTextContentCtrl::SetPasteSourceUrls(pPrefs->GetProfileInt(_T("Preferences"), _T("IncludeWebLinksInCommentsPaste"), TRUE));
 	CTDLSimpleTextContentCtrl::SetTabIndentWithSpaces(pPrefs->GetProfileInt(_T("Preferences"), _T("InsertSpacesForCommentsIndent"), TRUE));
+	CTDLSimpleTextContentCtrl::SetTabSize(pPrefs->GetProfileInt(_T("Preferences"), _T("CommentsTabSize"), 2));
 
 	CStringArray aBulletPrefixes;
 

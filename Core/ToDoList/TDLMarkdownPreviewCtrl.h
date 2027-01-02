@@ -47,6 +47,7 @@ public:
 
 	static void SetCustomCss(const CString& sCss);
 	static CString GetCustomCss();
+	static void SetCustomColours(COLORREF crBack, COLORREF crText);
 	static void SetDarkModeOverride(BOOL bEnable);
 	static BOOL GetDarkModeOverride();
 	static CString GetDefaultCss(const LOGFONT* pLogFont = NULL, int nLineHeight = 0);

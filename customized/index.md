@@ -123,6 +123,7 @@ Rules of thumb:
 | TED-004 | Auto-indent (Return and wrapped lines) in the comments editor | In progress (implemented; covered by TDLTest) | [TED-004-comments-auto-indent.md](text-editor/TED-004-comments-auto-indent.md) |
 | TED-005 | Comments editor word-wrap and show-all-characters toolbar toggles | In progress (implemented/built; interactive check pending) | [TED-005-comments-display-toggles.md](text-editor/TED-005-comments-display-toggles.md) |
 | TED-006 | Simple Text display modes toolbar and Markdown preview | Done (Plain Text/Markdown modes, pane toolbar and preview; Read Mode button removed) | [TED-006-simpletext-modes-and-markdown-preview.md](text-editor/TED-006-simpletext-modes-and-markdown-preview.md) |
+| TED-007 | Configurable comments editor tab size (and Markdown code blocks) | Done (built; TDLTest passes; interactive check pending) | [TED-007-comments-tab-size.md](text-editor/TED-007-comments-tab-size.md) |
 
 ### UI (`UI`)
 
@@ -151,5 +152,6 @@ Rules of thumb:
 | UI-021 | Tasklist tab tooltip lists due-status reasons; zero header date no longer marks delay-loaded tabs overdue | Done (built; TDLTest passes) | [UI-021-tab-tooltip-due-reasons.md](ui/UI-021-tab-tooltip-due-reasons.md) |
 | UI-022 | Assertion summary menu instead of assertion dialogs | Done (built Debug/Release; runtime-verified with temporary asserts) | [UI-022-assert-menu.md](ui/UI-022-assert-menu.md) |
 | UI-023 | Status bar caret line/column for the comments editor | Done (built; TDLTest passes; interactive check pending) | [UI-023-status-bar-caret-position.md](ui/UI-023-status-bar-caret-position.md) |
-| UI-024 | Dark mode, Windows dark style integration and colour theming | In progress (Windows dark chrome prototype: dark title bars and popup menus; menu bar strip still light; per-mode `*` markers on Fonts and Colours page; colour theming not implemented) | [UI-024-dark-mode-and-system-style.md](ui/UI-024-dark-mode-and-system-style.md) |
+| UI-024 | Dark mode, Windows dark style integration and colour theming | In progress (Windows dark chrome prototype: dark title bars and popup menus; menu bar strip still light; per-mode `*` markers on Fonts and Colours page; tasklist/comments colour overrides in UI-026; full colour theming not implemented) | [UI-024-dark-mode-and-system-style.md](ui/UI-024-dark-mode-and-system-style.md) |
 | UI-025 | Borderless tasklist selection band | Done (built; interactive check pending) | [UI-025-borderless-task-selection.md](ui/UI-025-borderless-task-selection.md) |
+| UI-026 | User-configurable tasklist and comments editor colours | Done (built; TDLTest passes; interactive check pending) | [UI-026-tasklist-and-comments-colours.md](ui/UI-026-tasklist-and-comments-colours.md) |

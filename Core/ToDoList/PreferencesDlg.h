@@ -329,6 +329,11 @@ public:
 	COLORREF GetReferenceTaskColor() const { return m_pageUITasklistColors.GetReferenceTaskColor(); }
 	COLORREF GetAlternateLineColor() const { return m_pageUITasklistColors.GetAlternateLineColor(); }
 	COLORREF GetGroupHeaderBackgroundColor() const { return m_pageUITasklistColors.GetGroupHeaderBackgroundColor(); }
+	COLORREF GetTasklistBackgroundColor() const { return m_pageUITasklistColors.GetTasklistBackgroundColor(); }
+	COLORREF GetTasklistTextColor() const { return m_pageUITasklistColors.GetTasklistTextColor(); }
+	COLORREF GetTasklistCommentsColor() const { return m_pageUITasklistColors.GetTasklistCommentsColor(); }
+	COLORREF GetCommentsBackgroundColor() const { return m_pageUITasklistColors.GetCommentsBackgroundColor(); }
+	COLORREF GetCommentsTextColor() const { return m_pageUITasklistColors.GetCommentsTextColor(); }
 	TDC_ATTRIBUTE GetAttributeColors(CTDCColorMap& colors) const { return m_pageUITasklistColors.GetAttributeColors(colors); }
 
 	// CPreferencesToolPage

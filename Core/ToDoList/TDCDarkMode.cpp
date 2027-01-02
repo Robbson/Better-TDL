@@ -60,6 +60,11 @@ const NUMERICPREF NUMERICPREFS[] =
 	{ _T("FlaggedColor"),					FALSE,					FALSE },
 	{ _T("ReferenceColor"),					FALSE,					FALSE },
 	{ _T("SpecifyGroupHeaderBkgndColor"),	FALSE,					FALSE },
+	{ _T("SpecifyTasklistBackgroundColor"),	FALSE,					FALSE },
+	{ _T("SpecifyTasklistTextColor"),		FALSE,					FALSE },
+	{ _T("SpecifyTasklistCommentsColor"),	FALSE,					FALSE },
+	{ _T("SpecifyCommentsBackgroundColor"),	FALSE,					FALSE },
+	{ _T("SpecifyCommentsTextColor"),		FALSE,					FALSE },
 };
 
 const int NUM_NUMERICS = (sizeof(NUMERICPREFS) / sizeof(NUMERICPREFS[0]));
@@ -86,6 +91,11 @@ const COLORPREF COLORPREFS[] =
 	{ _T("GroupHeaderBkgnd"),	DEF_GROUPHEADERBKCOLOR,		RGB(0, 25, 0) },
 	{ _T("PriorityLow"),		DEF_PRIORITYLOWCOLOR,		DEF_PRIORITYLOWCOLOR },
 	{ _T("PriorityHigh"),		DEF_PRIORITYHIGHCOLOR,		DEF_PRIORITYHIGHCOLOR },
+	{ _T("TasklistBackground"),	DEF_TASKLISTBKCOLOR,		DM_WINDOW },
+	{ _T("TasklistText"),		DEF_TASKLISTTEXTCOLOR,		RGB(253, 254, 255) },
+	{ _T("TasklistComments"),	DEF_TASKLISTCOMMENTSCOLOR,	RGB(164, 164, 164) },
+	{ _T("CommentsBackground"),	DEF_COMMENTSBKCOLOR,		DM_WINDOW },
+	{ _T("CommentsText"),		DEF_COMMENTSTEXTCOLOR,		RGB(253, 254, 255) },
 };
 
 const int NUM_COLORS = (sizeof(COLORPREFS) / sizeof(COLORPREFS[0]));

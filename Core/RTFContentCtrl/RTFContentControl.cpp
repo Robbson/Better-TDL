@@ -22,6 +22,7 @@
 #include "..\shared\clipboard.h"
 #include "..\shared\localizer.h"
 #include "..\shared\holdredraw.h"
+#include "..\shared\darkmode.h"
 
 #include "..\3rdparty\compression.h"
 #include "..\3rdparty\zlib\zlib.h"
@@ -749,6 +750,16 @@ void CRTFContentControl::SavePreferences(IPreferences* pPrefs, LPCTSTR szKey) co
 
 void CRTFContentControl::LoadPreferences(const IPreferences* pPrefs, LPCTSTR szKey, bool bAppOnly)
 {
+	COLORREF crCustomBack = CLR_NONE;
+
+	if (pPrefs->GetProfileInt(_T("Preferences"), _T("SpecifyCommentsBackgroundColor"), FALSE))
+	{
+		const COLORREF crDefBack = (CDarkMode::IsEnabled() ? DM_WINDOW : RGB(255, 255, 255));
+		crCustomBack = pPrefs->GetProfileInt(_T("Preferences\\Colors"), _T("CommentsBackground"), crDefBack);
+	}
+
+	SetCustomBackgroundColor(crCustomBack);
+
 	if (!bAppOnly)
 	{
 		AFX_MANAGE_STATE(AfxGetStaticModuleState());

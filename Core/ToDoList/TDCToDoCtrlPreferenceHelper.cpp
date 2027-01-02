@@ -151,6 +151,9 @@ void CTDCToDoCtrlPreferenceHelper::UpdateToDoCtrlPrefs(CFilteredToDoCtrl& tdc, c
 	tdc.SetFlaggedTaskColor(prefs.GetFlaggedTaskColor());
 	tdc.SetReferenceTaskColor(prefs.GetReferenceTaskColor());
 	tdc.SetGroupHeaderBackgroundColor(prefs.GetGroupHeaderBackgroundColor());
+	tdc.SetTasklistBackgroundColor(prefs.GetTasklistBackgroundColor());
+	tdc.SetTasklistTextColor(prefs.GetTasklistTextColor());
+	tdc.SetTasklistCommentsColor(prefs.GetTasklistCommentsColor());
 
 	CDWordArray aPriorityColors;
 	prefs.GetPriorityColors(aPriorityColors);

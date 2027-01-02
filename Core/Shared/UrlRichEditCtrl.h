@@ -41,9 +41,11 @@ public:
 	CString GetContextUrl(BOOL bAsFile = FALSE) const;
 	void Paste(BOOL bAppendSourceUrl);
 	BOOL PasteSimpleText(BOOL bAppendSourceUrl);
+	void RefreshTabStops();
 
 protected:
 	CUrlArray m_aUrls;
+	HFONT m_hTabStopFont;
 	CUrlParser m_parser;
 	CRichEditNcBorder m_ncBorder;
 
@@ -96,6 +98,8 @@ protected:
 	BOOL SelectionContainsMessagePos() const;
 	BOOL SelectionContainsPos(const CPoint& ptClient) const;
 	BOOL UrlsMatch(const CUrlArray& aUrls) const;
+	virtual int GetTabWidth() const { return 2; }
+	void ApplyTabStops(HFONT hFont);
 
 };
 

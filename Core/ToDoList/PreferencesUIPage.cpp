@@ -6,6 +6,7 @@
 #include "PreferencesUIPage.h"
 #include "tdcenum.h"
 #include "TDLSimpleTextContentCtrl.h"
+#include "TDCDialogHelper.h"
 
 #include "..\shared\misc.h"
 #include "..\shared\enstring.h"
@@ -109,6 +110,8 @@ void CPreferencesUIPage::DoDataExchange(CDataExchange* pDX)
 	DDX_Check(pDX, IDC_SORTDONETASKSATBOTTOM, m_bSortDoneTasksAtBottom);
 	DDX_Check(pDX, IDC_INCLUDEWEBLINKINCOMMENTSPASTE, m_bIncludeWebLinksInCommentsPaste);
 	DDX_Check(pDX, IDC_INSERTSPACESFORCOMMENTSTABS, m_bInsertSpacesForCommentsIndent);
+	DDX_Control(pDX, IDC_COMMENTSTABSIZESPIN, m_spinCommentTabSize);
+	CTDCDialogHelper::DDX_Text(pDX, IDC_COMMENTSTABSIZE, m_nCommentTabSize, m_spinCommentTabSize, 1, 16);
 	DDX_Text(pDX, IDC_COMMENTBULLETPREFIXES, m_sCommentBulletPrefixes);
 	DDX_Check(pDX, IDC_USELEGACYATTRIBUTEEDITOR, m_bUseLegacyAttributeEditor);
 	DDX_Check(pDX, IDC_USELEGACYROWHEIGHT, m_bUseLegacyRowHeight);
@@ -132,6 +135,8 @@ END_MESSAGE_MAP()
 BOOL CPreferencesUIPage::OnInitDialog() 
 {
 	CPreferencesPageBase::OnInitDialog();
+
+	m_spinCommentTabSize.SetBuddy(GetDlgItem(IDC_COMMENTSTABSIZE));
 	
 	return TRUE;  // return TRUE unless you set the focus to a control
 	              // EXCEPTION: OCX Property Pages should return FALSE
@@ -165,6 +170,8 @@ void CPreferencesUIPage::InitTooltips()
 	AddTooltip(IDC_SHOWCOMMENTSALWAYS, IDS_PREFTIP_UI_SHOWCOMMENTS);
 	AddTooltip(IDC_SHAREDCOMMENTSHEIGHT, IDS_PREFTIP_UI_SHARECOMMENTS);
 	AddTooltip(IDC_INCLUDEWEBLINKINCOMMENTSPASTE, IDS_PREFTIP_UI_WEBLINKPASTE);
+	AddTooltip(IDC_COMMENTSTABSIZE, IDS_PREFTIP_UI_COMMENTSTABSIZE);
+	AddTooltip(IDC_COMMENTSTABSIZESPIN, IDS_PREFTIP_UI_COMMENTSTABSIZE);
 	AddTooltip(IDC_COMMENTBULLETPREFIXES, IDS_PREFTIP_UI_BULLETPREFIXES);
 	AddTooltip(IDC_AUTOHIDETABBAR, IDS_PREFTIP_UI_TABBARHIDE);
 	AddTooltip(IDC_STACKTABBARITEMS, IDS_PREFTIP_UI_TABBARSTACK);
@@ -253,6 +260,7 @@ void CPreferencesUIPage::LoadPreferences(const IPreferences* pPrefs, LPCTSTR szK
 	m_bStackCommentsAboveEditFields = pPrefs->GetProfileInt(szKey, _T("StackCommentsAboveEditFields"), TRUE);
 	m_bIncludeWebLinksInCommentsPaste = pPrefs->GetProfileInt(szKey, _T("IncludeWebLinksInCommentsPaste"), TRUE);
 	m_bInsertSpacesForCommentsIndent = pPrefs->GetProfileInt(szKey, _T("InsertSpacesForCommentsIndent"), TRUE);
+	m_nCommentTabSize = max(1, min(16, pPrefs->GetProfileInt(szKey, _T("CommentsTabSize"), 2)));
 	m_bUseLegacyAttributeEditor = pPrefs->GetProfileInt(szKey, _T("AttributeEditorMode"), 0) != 0;
 	m_bUseLegacyRowHeight = pPrefs->GetProfileInt(szKey, _T("LegacyRowHeight"), FALSE);
 	m_bUseLegacyHorizontalPadding = pPrefs->GetProfileInt(szKey, _T("LegacyHorizontalPadding"), FALSE);
@@ -334,6 +342,7 @@ void CPreferencesUIPage::SavePreferences(IPreferences* pPrefs, LPCTSTR szKey) co
 	pPrefs->WriteProfileInt(szKey, _T("StackCommentsAboveEditFields"), m_bStackCommentsAboveEditFields);
 	pPrefs->WriteProfileInt(szKey, _T("IncludeWebLinksInCommentsPaste"), m_bIncludeWebLinksInCommentsPaste);
 	pPrefs->WriteProfileInt(szKey, _T("InsertSpacesForCommentsIndent"), m_bInsertSpacesForCommentsIndent);
+	pPrefs->WriteProfileInt(szKey, _T("CommentsTabSize"), max(1, min(16, m_nCommentTabSize)));
 	pPrefs->WriteProfileInt(szKey, _T("AttributeEditor"), TRUE);
 
 	CStringArray aBulletPrefixes;

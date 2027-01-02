@@ -234,6 +234,9 @@ CTDLTaskCtrlBase::CTDLTaskCtrlBase(const CTDCImageList& ilIcons,
 	m_crReference(CLR_NONE),
 	m_crAltLine(CLR_NONE),
 	m_crGridLine(CLR_NONE),
+	m_crTasklistBkgnd(CLR_NONE),
+	m_crTasklistText(CLR_NONE),
+	m_crTasklistComments(CLR_NONE),
 	m_nSortColID(TDCC_NONE),
 	m_nSortDir(TDC_SORTNONE),
 	m_dwTimeTrackTaskID(0), 
@@ -362,6 +365,7 @@ int CTDLTaskCtrlBase::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	BuildColumns();
 	OnColumnVisibilityChange(CTDCColumnIDMap());
 	PostResize();
+	ApplyTaskListColors();
 
 	// Tooltips for columns
 	if (m_tooltipColumns.Create(this, (TTS_ALWAYSTIP | TTS_NOPREFIX)))
@@ -2276,7 +2280,7 @@ BOOL CTDLTaskCtrlBase::GetTaskTextColors(const TODOITEM* pTDI, const TODOSTRUCTU
 
 	// all else
 	crBack = CLR_NONE;
-	crText = GetSysColor(COLOR_WINDOWTEXT);
+	crText = GetTaskListTextColor();
 
 	BOOL bDone = m_calculator.IsTaskDone(pTDI, pTDS);
 
@@ -2415,7 +2419,7 @@ BOOL CTDLTaskCtrlBase::GetTaskTextColors(const TODOITEM* pTDI, const TODOSTRUCTU
 		crText = GraphicsMisc::GetExplorerItemSelectionTextColor(crText, GMIS_SELECTED, GMIB_THEMECLASSIC);
 	}
 	else if (HasStyle(TDCS_TASKCOLORISBACKGROUND) &&
-			 !bSelected && (crText != GetSysColor(COLOR_WINDOWTEXT)))
+			 !bSelected && (crText != GetTaskListTextColor()))
 	{
 		crBack = crText;
 		crText = GraphicsMisc::GetBestTextColor(crBack);
@@ -2424,9 +2428,33 @@ BOOL CTDLTaskCtrlBase::GetTaskTextColors(const TODOITEM* pTDI, const TODOSTRUCTU
 	return TRUE;
 }
 
+COLORREF CTDLTaskCtrlBase::GetTaskListBackgroundColor() const
+{
+	return (HasColor(m_crTasklistBkgnd) ? m_crTasklistBkgnd : GetSysColor(COLOR_WINDOW));
+}
+
+COLORREF CTDLTaskCtrlBase::GetTaskListTextColor() const
+{
+	if (HasColor(m_crTasklistText))
+		return m_crTasklistText;
+
+	if (HasColor(m_crTasklistBkgnd))
+		return GraphicsMisc::GetBestTextColor(m_crTasklistBkgnd);
+
+	return GetSysColor(COLOR_WINDOWTEXT);
+}
+
+COLORREF CTDLTaskCtrlBase::GetTaskCommentsTextColor(COLORREF crBack) const
+{
+	if (HasColor(m_crTasklistComments))
+		return m_crTasklistComments;
+
+	return ((RGBX(crBack).Luminance() > 128) ? COMMENTSCOLOR : ALTCOMMENTSCOLOR);
+}
+
 COLORREF CTDLTaskCtrlBase::GetTaskCommentsTextColor(const TODOITEM* pTDI, const TODOSTRUCTURE* pTDS, COLORREF crBack) const
 {
-	COLORREF crText = ((RGBX(crBack).Luminance() > 128) ? COMMENTSCOLOR : ALTCOMMENTSCOLOR);
+	COLORREF crText = GetTaskCommentsTextColor(crBack);
 	
 	if (HasColor(m_crDone) && m_calculator.IsTaskDone(pTDI, pTDS))
 		return m_crDone;
@@ -2829,7 +2857,7 @@ LRESULT CTDLTaskCtrlBase::OnListCustomDraw(NMLVCUSTOMDRAW* pLVCD, const CIntArra
 
 					// draw gridlines and row colour full width of list
 					BOOL bAlternate = IsAlternateColumnLine(nItem);
-					COLORREF crRowBack = (bAlternate ? m_crAltLine : GetSysColor(COLOR_WINDOW));
+					COLORREF crRowBack = (bAlternate ? m_crAltLine : GetTaskListBackgroundColor());
 					
 					// XP fails to initialise NMCUSTOMDRAW::rc so we have to do it ourselves
 					if (OsIsXP())
@@ -2910,7 +2938,7 @@ DWORD CTDLTaskCtrlBase::OnPrePaintTaskTitle(const NMCUSTOMDRAW& nmcd, COLORREF& 
 	// interested in the bit to left of the task title where the
 	// completion checkbox and task icon will be drawn by Windows
 	CDC* pDC = CDC::FromHandle(nmcd.hdc);
-	COLORREF crRowBack = (IsAlternateTitleLine(nmcd) ? m_crAltLine : GetSysColor(COLOR_WINDOW));
+	COLORREF crRowBack = (IsAlternateTitleLine(nmcd) ? m_crAltLine : GetTaskListBackgroundColor());
 
 	if (HasStyle(TDCS_TASKCOLORISBACKGROUND))
 	{
@@ -2945,7 +2973,7 @@ DWORD CTDLTaskCtrlBase::OnPostPaintTaskTitle(const NMCUSTOMDRAW& nmcd, BOOL bFil
 			CDC* pDC = CDC::FromHandle(nmcd.hdc);
 
 			// Text/Back colours -------------------------------------
-			COLORREF crText = 0, crBack = GetSysColor(COLOR_WINDOW);
+			COLORREF crText = 0, crBack = GetTaskListBackgroundColor();
 			GM_ITEMSTATE nState = GetItemTitleState(nmcd);
 
 			VERIFY(GetTaskTextColors(pTDI, pTDS, crText, crBack, (dwTaskID != dwTrueID), (nState != GMIS_NONE)));
@@ -2957,7 +2985,7 @@ DWORD CTDLTaskCtrlBase::OnPostPaintTaskTitle(const NMCUSTOMDRAW& nmcd, BOOL bFil
 				crText = GraphicsMisc::GetBestTextColor(crBack);
 
 			if (!HasColor(crBack))
-				crBack = (IsAlternateTitleLine(nmcd) ? m_crAltLine : GetSysColor(COLOR_WINDOW));
+				crBack = (IsAlternateTitleLine(nmcd) ? m_crAltLine : GetTaskListBackgroundColor());
 
 			// Draw label background ---------------------------------
 			CRect rBack;
@@ -3314,7 +3342,7 @@ void CTDLTaskCtrlBase::DrawColumnRowText(CDC* pDC, DWORD dwTaskID, const TODOITE
 					if (bDateSet)
 						DrawColumnDate(pDC, COleDateTime(tRem), TDCD_REMINDER, rColumn, crText);
 					else
-						DrawColumnText(pDC, CEnString(IDS_REMINDER_DATENOTSET), rColumn, DT_LEFT, COMMENTSCOLOR);
+						DrawColumnText(pDC, CEnString(IDS_REMINDER_DATENOTSET), rColumn, DT_LEFT, GetTaskCommentsTextColor(GetTaskListBackgroundColor()));
 				}
 				else
 				{
@@ -4730,7 +4758,7 @@ LRESULT CTDLTaskCtrlBase::ScWindowProc(HWND hRealWnd, UINT msg, WPARAM wp, LPARA
 				CRect rClient;
 				m_lcColumns.GetClientRect(rClient);
 
-				CDC::FromHandle((HDC)wp)->FillSolidRect(rClient, GetSysColor(COLOR_WINDOW));
+				CDC::FromHandle((HDC)wp)->FillSolidRect(rClient, GetTaskListBackgroundColor());
 			}
 			return TRUE;
 
@@ -5652,6 +5680,45 @@ void CTDLTaskCtrlBase::SetAlternateLineColor(COLORREF crAltLine)
 void CTDLTaskCtrlBase::SetGridlineColor(COLORREF crGridLine)
 {
 	SetColor(m_crGridLine, crGridLine);
+}
+
+void CTDLTaskCtrlBase::SetTasklistBackgroundColor(COLORREF color)
+{
+	if (m_crTasklistBkgnd != color)
+	{
+		SetColor(m_crTasklistBkgnd, color);
+		ApplyTaskListColors();
+	}
+}
+
+void CTDLTaskCtrlBase::SetTasklistTextColor(COLORREF color)
+{
+	if (m_crTasklistText != color)
+	{
+		SetColor(m_crTasklistText, color);
+		ApplyTaskListColors();
+	}
+}
+
+void CTDLTaskCtrlBase::SetTasklistCommentsColor(COLORREF color)
+{
+	if (m_crTasklistComments != color)
+	{
+		m_crTasklistComments = color;
+		SetColor(m_crTasklistComments, color);
+	}
+}
+
+void CTDLTaskCtrlBase::ApplyTaskListColors()
+{
+	if (!GetSafeHwnd())
+		return;
+
+	if (m_lcColumns.GetSafeHwnd())
+	{
+		ListView_SetBkColor(m_lcColumns, GetTaskListBackgroundColor());
+		ListView_SetTextColor(m_lcColumns, GetTaskListTextColor());
+	}
 }
 
 void CTDLTaskCtrlBase::SetColor(COLORREF& color, COLORREF crNew)

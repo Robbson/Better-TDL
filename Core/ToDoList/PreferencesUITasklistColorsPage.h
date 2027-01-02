@@ -41,6 +41,11 @@ const COLORREF DEF_REFERENCECOLOR		= RGB(128, 0, 64);
 const COLORREF DEF_GROUPHEADERBKCOLOR	= RGB(63, 118, 179);
 const COLORREF DEF_PRIORITYLOWCOLOR		= RGB(30, 225, 0);
 const COLORREF DEF_PRIORITYHIGHCOLOR	= RGB(255, 0, 0);
+const COLORREF DEF_TASKLISTBKCOLOR		= RGB(255, 255, 255);
+const COLORREF DEF_TASKLISTTEXTCOLOR	= RGB(0, 0, 0);
+const COLORREF DEF_TASKLISTCOMMENTSCOLOR = RGB(98, 98, 98);
+const COLORREF DEF_COMMENTSBKCOLOR		= RGB(255, 255, 255);
+const COLORREF DEF_COMMENTSTEXTCOLOR	= RGB(0, 0, 0);
 
 /////////////////////////////////////////////////////////////////////////////
 
@@ -94,6 +99,11 @@ public:
 	COLORREF GetFlaggedTaskColor() const { return m_bSpecifyFlaggedColor ? m_crFlagged : CLR_NONE; }
 	COLORREF GetReferenceTaskColor() const { return m_bSpecifyReferenceColor ? m_crReference : CLR_NONE; }
 	COLORREF GetGroupHeaderBackgroundColor() const { return m_bSpecifyGroupHeaderBkgndColor ? m_crGroupHeaderBkgnd : CLR_NONE; }
+	COLORREF GetTasklistBackgroundColor() const { return m_bSpecifyTasklistBkgndColor ? m_crTasklistBkgnd : CLR_NONE; }
+	COLORREF GetTasklistTextColor() const { return m_bSpecifyTasklistTextColor ? m_crTasklistText : CLR_NONE; }
+	COLORREF GetTasklistCommentsColor() const { return m_bSpecifyTasklistCommentsColor ? m_crTasklistComments : CLR_NONE; }
+	COLORREF GetCommentsBackgroundColor() const { return m_bSpecifyCommentsBkgndColor ? m_crCommentsBkgnd : CLR_NONE; }
+	COLORREF GetCommentsTextColor() const { return m_bSpecifyCommentsTextColor ? m_crCommentsText : CLR_NONE; }
 
 protected:
 // Dialog Data
@@ -119,6 +129,11 @@ protected:
 	BOOL m_bSpecifyFlaggedColor;
 	BOOL m_bSpecifyReferenceColor;
 	BOOL m_bSpecifyGroupHeaderBkgndColor;
+	BOOL m_bSpecifyTasklistBkgndColor;
+	BOOL m_bSpecifyTasklistTextColor;
+	BOOL m_bSpecifyTasklistCommentsColor;
+	BOOL m_bSpecifyCommentsBkgndColor;
+	BOOL m_bSpecifyCommentsTextColor;
 	BOOL m_bCommentsUseTreeFont;
 	BOOL m_bRemindersUseTreeFont;
 	BOOL m_bFindTasksUseTreeFont;
@@ -137,6 +152,11 @@ protected:
 	CColourButton m_btFlaggedColor;
 	CColourButton m_btReferenceColor;
 	CColourButton m_btGroupHeaderBkgndColor;
+	CColourButton m_btTasklistBkgndColor;
+	CColourButton m_btTasklistTextColor;
+	CColourButton m_btTasklistCommentsColor;
+	CColourButton m_btCommentsBkgndColor;
+	CColourButton m_btCommentsTextColor;
 	CColourButton m_btPriorityColor;
 	CColourButton m_btPriorityLowColor;
 	CColourButton m_btPriorityHighColor;
@@ -162,6 +182,11 @@ protected:
 	COLORREF m_crFlagged;
 	COLORREF m_crReference;
 	COLORREF m_crGroupHeaderBkgnd;
+	COLORREF m_crTasklistBkgnd;
+	COLORREF m_crTasklistText;
+	COLORREF m_crTasklistComments;
+	COLORREF m_crCommentsBkgnd;
+	COLORREF m_crCommentsText;
 
 	TDC_ATTRIBUTE m_nColorAttribute;
 	PUITCP_TEXTCOLOROPTION m_nTextColorOption;
@@ -233,6 +258,16 @@ protected:
 	afx_msg void OnSetReferencecolor();
 	afx_msg void OnSpecifyGroupHeaderBkgndcolor();
 	afx_msg void OnSetGroupHeaderBkgndcolor();
+	afx_msg void OnSpecifyTasklistBkgndcolor();
+	afx_msg void OnSetTasklistBkgndcolor();
+	afx_msg void OnSpecifyTasklistTextcolor();
+	afx_msg void OnSetTasklistTextcolor();
+	afx_msg void OnSpecifyTasklistCommentscolor();
+	afx_msg void OnSetTasklistCommentscolor();
+	afx_msg void OnSpecifyCommentsBkgndcolor();
+	afx_msg void OnSetCommentsBkgndcolor();
+	afx_msg void OnSpecifyCommentsTextcolor();
+	afx_msg void OnSetCommentsTextcolor();
 
 	DECLARE_MESSAGE_MAP()
 

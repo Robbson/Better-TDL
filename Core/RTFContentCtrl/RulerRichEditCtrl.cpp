@@ -106,6 +106,7 @@ CRulerRichEditCtrl::CRulerRichEditCtrl(CRtfHtmlConverter& rtfHtml)
 	m_movingtab = -1;
 	m_offset = 0;
 	m_readOnly = FALSE;
+	m_crCustomBackground = CLR_NONE;
 	m_bWordWrap = -1;
 	m_crSel.cpMax = m_crSel.cpMin = -1;
 
@@ -1508,7 +1509,11 @@ void CRulerRichEditCtrl::SetReadOnly(BOOL readOnly)
 	if (m_rtf.m_hWnd)
 	{
 		m_rtf.SetReadOnly(readOnly);
-		m_rtf.SetBackgroundColor(!readOnly, GetSysColor(COLOR_3DFACE));
+
+		if (m_crCustomBackground != CLR_NONE)
+			m_rtf.SetBackgroundColor(FALSE, m_crCustomBackground);
+		else
+			m_rtf.SetBackgroundColor(!readOnly, GetSysColor(COLOR_3DFACE));
 
 		m_toolbar.EnableWindow(!readOnly);
 		m_ruler.EnableWindow(!readOnly);
@@ -1517,6 +1522,15 @@ void CRulerRichEditCtrl::SetReadOnly(BOOL readOnly)
 	}
 
 	m_readOnly = readOnly;
+}
+
+void CRulerRichEditCtrl::SetCustomBackgroundColor(COLORREF color)
+{
+	if (m_crCustomBackground != color)
+	{
+		m_crCustomBackground = color;
+		SetReadOnly(m_readOnly);
+	}
 }
 
 BOOL CRulerRichEditCtrl::GetReadOnly() const

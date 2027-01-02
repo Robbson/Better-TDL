@@ -1,6 +1,8 @@
 # UI-024: Dark mode, Windows dark style integration and colour theming
 
-Status: **In progress** (analysis, design and a title-bar/Windows-chrome prototype; colour theming not implemented)
+Status: **In progress** (analysis, design and a title-bar/Windows-chrome prototype; tasklist
+and comments editor colour overrides are implemented in [UI-026](UI-026-tasklist-and-comments-colours.md);
+full colour theming not implemented)
 
 ## Goal
 
@@ -78,8 +80,11 @@ Each mode has its own defaults for the swapped keys (`NUMERICPREFS`/`COLORPREFS`
 
 ### Who decides the base background colour
 
-There is no setting for it. The "not so dark grey" used by the task tree, the text
-editor and most controls is the hard-coded constant:
+The default base background is still hard-coded, but the tasklist background/text and the
+comments editor background/text can now be overridden per mode in **Fonts and Colours**
+(see [UI-026](UI-026-tasklist-and-comments-colours.md)). With no override, the "not so
+dark grey" used by the task tree, the text editor and most controls is the hard-coded
+constant:
 
 - `DM_WINDOW = RGB(63, 64, 65)` (`Core/Shared/DarkMode.h:13`), returned for
   `COLOR_WINDOW` (`Core/Shared/DarkMode.cpp:1207-1217`) and used directly for edit

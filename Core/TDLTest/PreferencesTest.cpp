@@ -11,6 +11,7 @@
 
 #include "..\ToDoList\PreferencesSearchIndex.h"
 #include "..\ToDoList\PreferencesUIPage.h"
+#include "..\ToDoList\PreferencesUITasklistColorsPage.h"
 
 #include "..\interfaces\preferences.h"
 
@@ -35,6 +36,15 @@ public:
 	}
 };
 
+class CTestPreferencesUITasklistColorsPage : public CPreferencesUITasklistColorsPage
+{
+public:
+	void LoadPreferencesForTest(const IPreferences* pPrefs, LPCTSTR szKey)
+	{
+		LoadPreferences(pPrefs, szKey);
+	}
+};
+
 CPreferencesTest::CPreferencesTest(const CTestUtils& utils) 
 	: 
 	CTDLTestBase(_T("CPreferencesTest"), utils)
@@ -53,6 +63,8 @@ TESTRESULT CPreferencesTest::Run()
 
 	TestQuotedStrings();
 	TestCommentBulletPrefixes();
+	TestCommentTabSize();
+	TestTasklistAndCommentsColors();
 	TestSearchIndexDialogTemplates();
 	TestSearchIndexMatching();
 	TestArrayPerformance();
@@ -144,6 +156,100 @@ void CPreferencesTest::TestCommentBulletPrefixes()
 
 		page.LoadPreferencesForTest((const IPreferences*)prefs, _T("Preferences"));
 		ExpectEQ(page.GetCommentBulletPrefixes(), _T("- \r\n-> \r\n=> "));
+	}
+
+	CPreferences::Release();
+	FileMisc::DeleteFile(sIniPath);
+}
+
+void CPreferencesTest::TestCommentTabSize()
+{
+	CTDCScopedTest test(*this, _T("CPreferencesTest::CommentTabSize"));
+
+	CString sIniPath = FileMisc::GetTempFilePath(_T("TestCommentTabSize"), _T(".ini"));
+	FileMisc::DeleteFile(sIniPath);
+
+	CPreferences::Initialise(sIniPath, TRUE);
+
+	{
+		CPreferences prefs;
+		CTestPreferencesUIPage page;
+
+		page.LoadPreferencesForTest((const IPreferences*)prefs, _T("Preferences"));
+		ExpectEQ(page.GetCommentTabSize(), 2);
+
+		prefs.WriteProfileInt(_T("Preferences"), _T("CommentsTabSize"), 4);
+		page.LoadPreferencesForTest((const IPreferences*)prefs, _T("Preferences"));
+		ExpectEQ(page.GetCommentTabSize(), 4);
+
+		prefs.WriteProfileInt(_T("Preferences"), _T("CommentsTabSize"), 0);
+		page.LoadPreferencesForTest((const IPreferences*)prefs, _T("Preferences"));
+		ExpectEQ(page.GetCommentTabSize(), 1);
+
+		prefs.WriteProfileInt(_T("Preferences"), _T("CommentsTabSize"), 99);
+		page.LoadPreferencesForTest((const IPreferences*)prefs, _T("Preferences"));
+		ExpectEQ(page.GetCommentTabSize(), 16);
+	}
+
+	CPreferences::Release();
+	FileMisc::DeleteFile(sIniPath);
+}
+
+void CPreferencesTest::TestTasklistAndCommentsColors()
+{
+	CTDCScopedTest test(*this, _T("CPreferencesTest::TasklistAndCommentsColors"));
+
+	CString sIniPath = FileMisc::GetTempFilePath(_T("TestTasklistAndCommentsColors"), _T(".ini"));
+	FileMisc::DeleteFile(sIniPath);
+
+	CPreferences::Initialise(sIniPath, TRUE);
+
+	{
+		CPreferences prefs;
+		CTestPreferencesUITasklistColorsPage page;
+
+		page.LoadPreferencesForTest((const IPreferences*)prefs, _T("Preferences"));
+
+		ExpectEQ(page.GetTasklistBackgroundColor(), CLR_NONE);
+		ExpectEQ(page.GetTasklistTextColor(), CLR_NONE);
+		ExpectEQ(page.GetTasklistCommentsColor(), CLR_NONE);
+		ExpectEQ(page.GetCommentsBackgroundColor(), CLR_NONE);
+		ExpectEQ(page.GetCommentsTextColor(), CLR_NONE);
+
+		const COLORREF crBack = RGB(10, 20, 30);
+		const COLORREF crText = RGB(200, 210, 220);
+		const COLORREF crComments = RGB(120, 130, 140);
+
+		prefs.WriteProfileInt(_T("Preferences"), _T("SpecifyTasklistBackgroundColor"), TRUE);
+		prefs.WriteProfileInt(_T("Preferences"), _T("SpecifyTasklistTextColor"), TRUE);
+		prefs.WriteProfileInt(_T("Preferences"), _T("SpecifyTasklistCommentsColor"), TRUE);
+		prefs.WriteProfileInt(_T("Preferences"), _T("SpecifyCommentsBackgroundColor"), TRUE);
+		prefs.WriteProfileInt(_T("Preferences"), _T("SpecifyCommentsTextColor"), TRUE);
+
+		prefs.WriteProfileInt(_T("Preferences\\Colors"), _T("TasklistBackground"), crBack);
+		prefs.WriteProfileInt(_T("Preferences\\Colors"), _T("TasklistText"), crText);
+		prefs.WriteProfileInt(_T("Preferences\\Colors"), _T("TasklistComments"), crComments);
+		prefs.WriteProfileInt(_T("Preferences\\Colors"), _T("CommentsBackground"), crBack);
+		prefs.WriteProfileInt(_T("Preferences\\Colors"), _T("CommentsText"), crText);
+
+		page.LoadPreferencesForTest((const IPreferences*)prefs, _T("Preferences"));
+
+		ExpectEQ(page.GetTasklistBackgroundColor(), crBack);
+		ExpectEQ(page.GetTasklistTextColor(), crText);
+		ExpectEQ(page.GetTasklistCommentsColor(), crComments);
+		ExpectEQ(page.GetCommentsBackgroundColor(), crBack);
+		ExpectEQ(page.GetCommentsTextColor(), crText);
+
+		// Unchecked entries ignore any stored colours
+		prefs.WriteProfileInt(_T("Preferences"), _T("SpecifyTasklistBackgroundColor"), FALSE);
+		prefs.WriteProfileInt(_T("Preferences"), _T("SpecifyCommentsTextColor"), FALSE);
+
+		page.LoadPreferencesForTest((const IPreferences*)prefs, _T("Preferences"));
+
+		ExpectEQ(page.GetTasklistBackgroundColor(), CLR_NONE);
+		ExpectEQ(page.GetTasklistTextColor(), crText);
+		ExpectEQ(page.GetCommentsBackgroundColor(), crBack);
+		ExpectEQ(page.GetCommentsTextColor(), CLR_NONE);
 	}
 
 	CPreferences::Release();

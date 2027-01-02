@@ -36,6 +36,7 @@ protected:
 	void TestCustomBulletPrefixes();
 	void TestAutoIndentPerformance();
 	void TestTabStopAlignment();
+	void TestTabSize();
 	void TestCaretChangeNotification();
 
 	CString GetMarkedText(const CTDLSimpleTextContentCtrl& ctrl) const;

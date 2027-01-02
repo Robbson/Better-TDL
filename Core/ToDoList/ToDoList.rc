@@ -427,7 +427,7 @@ BEGIN
     RTEXT           "0/64 tools remaining",IDC_REMAININGCOUNT,129,146,263,8
 END
 
-IDD_PREFUI_PAGE DIALOG 0, 0, 395, 870
+IDD_PREFUI_PAGE DIALOG 0, 0, 395, 886
 STYLE DS_SETFONT | WS_CHILD
 FONT 8, "Tahoma"
 BEGIN
@@ -498,15 +498,18 @@ BEGIN
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,635,387,10
     CONTROL         "&Insert spaces instead of tabs when indenting",IDC_INSERTSPACESFORCOMMENTSTABS,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,650,381,10
-    LTEXT           "&Bullet prefixes (one per line)",IDC_STATIC,7,665,381,8
-    EDITTEXT        IDC_COMMENTBULLETPREFIXES,7,677,60,42,ES_MULTILINE | ES_AUTOHSCROLL | ES_WANTRETURN | WS_VSCROLL | WS_TABSTOP
-    LTEXT           "Tasklist Tab Bar",IDC_TABBARGROUP,7,729,381,8
+    LTEXT           "Ta&b size",IDC_STATIC,7,665,60,8
+    EDITTEXT        IDC_COMMENTSTABSIZE,70,663,30,13,ES_AUTOHSCROLL | ES_NUMBER
+    CONTROL         "",IDC_COMMENTSTABSIZESPIN,"msctls_updown32",UDS_SETBUDDYINT | UDS_ALIGNRIGHT | UDS_ARROWKEYS | UDS_NOTHOUSANDS,100,663,11,13
+    LTEXT           "&Bullet prefixes (one per line)",IDC_STATIC,7,680,381,8
+    EDITTEXT        IDC_COMMENTBULLETPREFIXES,7,692,60,42,ES_MULTILINE | ES_AUTOHSCROLL | ES_WANTRETURN | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Tasklist Tab Bar",IDC_TABBARGROUP,7,744,381,8
     CONTROL         "&Hide tab bar when only one tasklist is open",IDC_AUTOHIDETABBAR,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,743,381,10
-    CONTROL         "&Stack tab bar items",IDC_STACKTABBARITEMS,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,759,381,10
-    CONTROL         "Keep tabs or&dered by name",IDC_KEEPTABSORDERED,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,774,381,10
-    LTEXT           "Default Task View Visibility",IDC_TASKVIEWSGROUP,7,791,381,8
-    LISTBOX         IDC_TASKVIEWVISIBILITY,7,806,331,51,LBS_OWNERDRAWFIXED | LBS_HASSTRINGS | LBS_NOINTEGRALHEIGHT | LBS_MULTICOLUMN | WS_VSCROLL | WS_TABSTOP
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,758,381,10
+    CONTROL         "&Stack tab bar items",IDC_STACKTABBARITEMS,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,774,381,10
+    CONTROL         "Keep tabs or&dered by name",IDC_KEEPTABSORDERED,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,789,381,10
+    LTEXT           "Default Task View Visibility",IDC_TASKVIEWSGROUP,7,806,381,8
+    LISTBOX         IDC_TASKVIEWVISIBILITY,7,821,331,51,LBS_OWNERDRAWFIXED | LBS_HASSTRINGS | LBS_NOINTEGRALHEIGHT | LBS_MULTICOLUMN | WS_VSCROLL | WS_TABSTOP
     CONTROL         "Right &align attribute labels",IDC_RIGHTALIGNLABELS,
                     "Button",BS_AUTOCHECKBOX | NOT WS_VISIBLE | WS_DISABLED | WS_TABSTOP,363,28,25,17
 END
@@ -586,7 +589,7 @@ BEGIN
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,600,379,10
 END
 
-IDD_PREFUITASKLISTCOLORS_PAGE DIALOG 0, 0, 401, 616
+IDD_PREFUITASKLISTCOLORS_PAGE DIALOG 0, 0, 401, 712
 STYLE DS_SETFONT | WS_CHILD
 FONT 8, "Tahoma"
 BEGIN
@@ -623,37 +626,48 @@ BEGIN
     CONTROL         "&Group header background colour",IDC_SPECIFYGROUPHEADERBKCOLOR,
                     "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,295,141,10
     PUSHBUTTON      "S&et...   ",IDC_SETGROUPHEADERBKCOLOR,149,293,52,13,BS_RIGHT
-    LTEXT           "Task Colouring",IDC_TASKCOLOURGROUP,7,315,387,8
+    LTEXT           "Tasklist && Comments Colours",IDC_TASKLISTCOLORSGROUP,7,315,387,8
+    CONTROL         "Tasklist &background colour",IDC_SPECIFYTASKLISTBKCOLOR,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,331,141,10
+    PUSHBUTTON      "S&et...   ",IDC_SETTASKLISTBKCOLOR,149,329,52,13,BS_RIGHT
+    CONTROL         "Tasklist &text colour",IDC_SPECIFYTASKLISTTEXTCOLOR,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,346,141,10
+    PUSHBUTTON      "S&et...   ",IDC_SETTASKLISTTEXTCOLOR,149,344,52,13,BS_RIGHT
+    CONTROL         "Tasklist c&omments colour",IDC_SPECIFYTASKLISTCOMMENTSCOLOR,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,361,141,10
+    PUSHBUTTON      "S&et...   ",IDC_SETTASKLISTCOMMENTSCOLOR,149,359,52,13,BS_RIGHT
+    CONTROL         "Comments editor b&ackground",IDC_SPECIFYCOMMENTSBKCOLOR,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,376,141,10
+    PUSHBUTTON      "S&et...   ",IDC_SETCOMMENTSBKCOLOR,149,374,52,13,BS_RIGHT
+    CONTROL         "Comments editor te&xt colour",IDC_SPECIFYCOMMENTSTEXTCOLOR,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,391,141,10
+    PUSHBUTTON      "S&et...   ",IDC_SETCOMMENTSTEXTCOLOR,149,389,52,13,BS_RIGHT
+    LTEXT           "Task Colouring",IDC_TASKCOLOURGROUP,7,411,387,8
     CONTROL         "&Use a task's colour for its title background",IDC_COLORTASKBKGND,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,331,387,10
-    CONTROL         "&Colour task titles by",IDC_COLORTEXTBYATTRIBUTE,"Button",BS_AUTORADIOBUTTON | WS_GROUP,7,346,387,10
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,427,387,10
+    CONTROL         "&Colour task titles by",IDC_COLORTEXTBYATTRIBUTE,"Button",BS_AUTORADIOBUTTON | WS_GROUP,7,442,387,10
     CONTROL         "Colour task titles by &Priority",IDC_COLORTEXTBYPRIORITY,
-                    "Button",BS_AUTORADIOBUTTON,7,449,387,10
+                    "Button",BS_AUTORADIOBUTTON,7,545,387,10
     CONTROL         "Colour task titles by &assigned colours",IDC_COLORTASKSBYCOLOR,
-                    "Button",BS_AUTORADIOBUTTON,7,464,387,10
+                    "Button",BS_AUTORADIOBUTTON,7,560,387,10
     CONTROL         "&No task title colouring (except for due tasks)",IDC_NOCOLORTASKS,
-                    "Button",BS_AUTORADIOBUTTON,7,479,387,10
-    COMBOBOX        IDC_ATTRIBUTETOCOLORBY,18,358,123,99,CBS_DROPDOWNLIST | CBS_SORT | WS_VSCROLL | WS_TABSTOP
-    COMBOBOX        IDC_ATTRIBUTECOLORS,18,374,123,70,CBS_SIMPLE | CBS_OWNERDRAWFIXED | CBS_SORT | CBS_HASSTRINGS | CBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_GROUP | WS_TABSTOP
-    PUSHBUTTON      "S&et...   ",IDC_SETATTRIBUTECOLOR,149,374,52,13,BS_RIGHT
-    PUSHBUTTON      "&Populate",IDC_POPULATEATTRIBLIST,149,389,52,14
-    CONTROL         "'&Started' task colour",IDC_STARTTASKCOLOR,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,496,141,10
-    PUSHBUTTON      "S&et...   ",IDC_SETSTARTTASKCOLOR,149,495,52,13,BS_RIGHT
+                    "Button",BS_AUTORADIOBUTTON,7,575,387,10
+    COMBOBOX        IDC_ATTRIBUTETOCOLORBY,18,454,123,99,CBS_DROPDOWNLIST | CBS_SORT | WS_VSCROLL | WS_TABSTOP
+    COMBOBOX        IDC_ATTRIBUTECOLORS,18,470,123,70,CBS_SIMPLE | CBS_OWNERDRAWFIXED | CBS_SORT | CBS_HASSTRINGS | CBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_GROUP | WS_TABSTOP
+    PUSHBUTTON      "S&et...   ",IDC_SETATTRIBUTECOLOR,149,470,52,13,BS_RIGHT
+    PUSHBUTTON      "&Populate",IDC_POPULATEATTRIBLIST,149,485,52,14
+    CONTROL         "'&Started' task colour",IDC_STARTTASKCOLOR,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,592,141,10
+    PUSHBUTTON      "S&et...   ",IDC_SETSTARTTASKCOLOR,149,591,52,13,BS_RIGHT
     CONTROL         "'Starts &Today' task colour",IDC_STARTTODAYTASKCOLOR,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,511,141,10
-    PUSHBUTTON      "S&et...   ",IDC_SETSTARTTODAYTASKCOLOR,149,510,52,13,BS_RIGHT
-    CONTROL         "'&Due' task colour",IDC_DUETASKCOLOR,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,526,141,10
-    PUSHBUTTON      "S&et...   ",IDC_SETDUETASKCOLOR,149,525,52,13,BS_RIGHT
-    CONTROL         "'Due T&oday' task colour",IDC_DUETODAYTASKCOLOR,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,541,141,10
-    PUSHBUTTON      "S&et...   ",IDC_SETDUETODAYTASKCOLOR,149,540,52,13,BS_RIGHT
-    CONTROL         "Completed t&ask colour",IDC_SPECIFYDONECOLOR,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,556,141,10
-    PUSHBUTTON      "S&et...   ",IDC_SETDONECOLOR,149,555,52,13,BS_RIGHT
-    CONTROL         "&Flagged task colour",IDC_SPECIFYFLAGGEDCOLOR,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,571,141,10
-    PUSHBUTTON      "S&et...   ",IDC_SETFLAGGEDCOLOR,149,571,52,13,BS_RIGHT
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,607,141,10
+    PUSHBUTTON      "S&et...   ",IDC_SETSTARTTODAYTASKCOLOR,149,606,52,13,BS_RIGHT
+    CONTROL         "'&Due' task colour",IDC_DUETASKCOLOR,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,622,141,10
+    PUSHBUTTON      "S&et...   ",IDC_SETDUETASKCOLOR,149,621,52,13,BS_RIGHT
+    CONTROL         "'Due T&oday' task colour",IDC_DUETODAYTASKCOLOR,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,637,141,10
+    PUSHBUTTON      "S&et...   ",IDC_SETDUETODAYTASKCOLOR,149,636,52,13,BS_RIGHT
+    CONTROL         "Completed t&ask colour",IDC_SPECIFYDONECOLOR,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,652,141,10
+    PUSHBUTTON      "S&et...   ",IDC_SETDONECOLOR,149,651,52,13,BS_RIGHT
+    CONTROL         "&Flagged task colour",IDC_SPECIFYFLAGGEDCOLOR,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,667,141,10
+    PUSHBUTTON      "S&et...   ",IDC_SETFLAGGEDCOLOR,149,667,52,13,BS_RIGHT
     CONTROL         "&Reference task colour",IDC_SPECIFYREFERENCECOLOR,
-                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,586,141,10
-    PUSHBUTTON      "S&et...   ",IDC_SETREFERENCECOLOR,149,586,52,13,BS_RIGHT
-    LTEXT           "* Stored separately for Light and Dark Mode",IDC_STATIC,7,603,387,9
+                    "Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,682,141,10
+    PUSHBUTTON      "S&et...   ",IDC_SETREFERENCECOLOR,149,682,52,13,BS_RIGHT
+    LTEXT           "* Stored separately for Light and Dark Mode",IDC_STATIC,7,699,387,9
 END
 
 IDD_WELCOME_PAGE1 DIALOG 0, 0, 276, 139
@@ -3656,7 +3670,7 @@ BEGIN
 
     IDD_PREFUITASKLISTCOLORS_PAGE, DIALOG
     BEGIN
-        BOTTOMMARGIN, 599
+        BOTTOMMARGIN, 695
     END
 
     IDD_OFFSETDATES_DIALOG, DIALOG
@@ -4161,6 +4175,7 @@ BEGIN
     IDS_PREFTIP_UI_LEGACYHORIZONTALPADDING "Add the extra space between the task icon and task title used by ToDoList 6.8. The amount is fixed for now and can be adjusted later."
     IDS_PREFTIP_UI_LEGACYHEADERFONT "Draw the tasklist column headers using the application's UI font, as ToDoList 6.8 did. This makes the headers and auto-sized empty columns smaller."
     IDS_PREFTIP_UI_LEGACYBORDERLESSSELECTION "Draw the selected task row as a flat highlight without the Windows selection outline, as ToDoList 6.8 did. Leave disabled to keep the standard rounded selection border used elsewhere in ToDoList."
+    IDS_PREFTIP_UI_COMMENTSTABSIZE "Number of characters between tab stops in the comments editor and in Markdown code blocks (1-16). Default is 2."
     IDS_PREFTIP_TB_MENUITEMCOL "Select a menu item from the droplist, or '<separator>' to divide groups of buttons by a vertical line."
     IDS_PREFTIP_TB_IMAGECOL  "Select an image from the Select Toolbar Icon Dialog to identify the menu command."
     IDS_PREFTIP_TB_MOVEUP     "Moves the row containing the selected cell up one place (equivalent to moving the button left on the toolbar)."
@@ -4227,6 +4242,11 @@ BEGIN
     IDS_PREFTIP_COL_DONE      "Specify a colour to use for completed tasks."
     IDS_PREFTIP_COL_FLAGGED   "Specify a colour to use for tasks with the flag attribute set."
     IDS_PREFTIP_COL_REFERENCE "Specify a colour to use for tasks that are references to other tasks. This colour overrides the basic task colouring but does not override the Due, Due Today or Completed task colours."
+    IDS_PREFTIP_COL_TASKLISTBK "Specify a background colour for the tasklist views. Leave unchecked to use the Windows window colour (or the dark-mode default)."
+    IDS_PREFTIP_COL_TASKLISTTEXT "Specify the default text colour for task titles and attribute columns. If only a background colour is specified, a contrasting text colour is chosen automatically."
+    IDS_PREFTIP_COL_TASKLISTCOMMENTS "Specify the colour used for trailing task comments shown in the tasklist. Leave unchecked to derive a muted colour from the row background."
+    IDS_PREFTIP_COL_COMMENTSBK "Specify a background colour for the comments editor and Markdown preview. Leave unchecked to use the Windows window colour (or the dark-mode default)."
+    IDS_PREFTIP_COL_COMMENTSTEXT "Specify the default text colour for the comments editor and Markdown preview. If only a background colour is specified, a contrasting text colour is chosen automatically."
     IDS_PREFTIP_TT_SHOWTRACKER "Brings the Time Tracker window to the foreground whenever time tracking is started."
     IDS_PREFTIP_TT_NOTSELECTED "Untick this option if you want time tracking to stop when the tracked task loses its selection."
     IDS_PREFTIP_TT_NONACTIVE  "Untick this option if you want time tracking to stop when you switch away from the tasklist containing the tracked task."

@@ -65,6 +65,7 @@ CTDLCommentsCtrl::CTDLCommentsCtrl(BOOL bShowLabel, BOOL bShowToolbar, int nComb
 	m_bPreviewActive(FALSE),
 	m_bPendingPreviewShow(FALSE),
 	m_bPendingPreviewFocus(FALSE),
+	m_hwndPendingPrevFocus(NULL),
 	m_bUpdatingFormat(FALSE)
 {
 	ZeroMemory(&m_tbbWordWrap, sizeof(m_tbbWordWrap));
@@ -982,8 +983,12 @@ BOOL CTDLCommentsCtrl::ProcessMessage(MSG* pMsg)
 				{
 				case 'c':
 				case 'C':
-					m_preview.CopySelection();
-					return TRUE;
+					if (m_preview.HasSelection())
+					{
+						m_preview.CopySelection();
+						return TRUE;
+					}
+					break;
 
 				case 'a':
 				case 'A':
@@ -1490,6 +1495,18 @@ void CTDLCommentsCtrl::ShowPreviewBeforeHidingEditor()
 		::ShowWindow(hEditor, SW_HIDE);
 }
 
+void CTDLCommentsCtrl::RestoreFocusIfPreviewStole(HWND hwndPrevFocus)
+{
+	HWND hPreview = m_preview.GetSafeHwnd();
+	HWND hFocus = ::GetFocus();
+
+	if (!hPreview || !hFocus || !hwndPrevFocus || !::IsWindow(hwndPrevFocus))
+		return;
+
+	if ((hFocus == hPreview) || ::IsChild(hPreview, hFocus))
+		::SetFocus(hwndPrevFocus);
+}
+
 void CTDLCommentsCtrl::UpdateSimpleTextMode(BOOL bFocusActive)
 {
 	if (!GetSafeHwnd())
@@ -1543,12 +1560,17 @@ void CTDLCommentsCtrl::UpdateSimpleTextMode(BOOL bFocusActive)
 		{
 			m_bPendingPreviewShow = FALSE;
 			m_bPendingPreviewFocus = FALSE;
+			m_hwndPendingPrevFocus = NULL;
 			ShowPreviewBeforeHidingEditor();
+
+			if (!bFocusActive)
+				RestoreFocusIfPreviewStole(hPrevFocus);
 		}
 		else
 		{
 			m_bPendingPreviewShow = TRUE;
 			m_bPendingPreviewFocus = (bFocusActive && hPreview);
+			m_hwndPendingPrevFocus = (bFocusActive ? NULL : hPrevFocus);
 
 			if (bFocusActive && hEditor)
 			{
@@ -1571,6 +1593,7 @@ void CTDLCommentsCtrl::UpdateSimpleTextMode(BOOL bFocusActive)
 	{
 		m_bPendingPreviewShow = FALSE;
 		m_bPendingPreviewFocus = FALSE;
+		m_hwndPendingPrevFocus = NULL;
 
 		if (hEditor)
 			::ShowWindow(hEditor, SW_SHOW);
@@ -1705,13 +1728,17 @@ LRESULT CTDLCommentsCtrl::OnPreviewReady(WPARAM /*wParam*/, LPARAM /*lParam*/)
 	if (IsPreviewActive() && m_bPendingPreviewShow && m_preview.GetSafeHwnd())
 	{
 		const BOOL bFocus = (m_bPendingPreviewFocus && m_ctrlComments.HasFocus());
+		const HWND hwndPrevFocus = m_hwndPendingPrevFocus;
 
 		m_bPendingPreviewShow = FALSE;
 		m_bPendingPreviewFocus = FALSE;
+		m_hwndPendingPrevFocus = NULL;
 		ShowPreviewBeforeHidingEditor();
 
 		if (bFocus)
 			m_preview.SetFocus();
+		else
+			RestoreFocusIfPreviewStole(hwndPrevFocus);
 	}
 
 	return 0L;

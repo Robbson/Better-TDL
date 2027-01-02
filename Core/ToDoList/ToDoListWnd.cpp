@@ -1981,20 +1981,31 @@ BOOL CToDoListWnd::SendShortcutCommand(UINT nCmdID)
 	{
 	case ID_EDIT_CUT:
 	case ID_EDIT_COPY:
-		// tree must have the focus
-		if (!GetToDoCtrl().HasFocus(TDCSF_TASKVIEW))
-		{
-			bSendCommand = FALSE;
-			GetToDoCtrl().ClearCopiedItem();
-		}
-		break;
-
-		// tree must have the focus
 	case ID_EDIT_SELECT_ALL: 
 	case ID_EDIT_PASTE: 
 	case ID_DELETEALLTASKS:
 	case ID_DELETETASK:
-		bSendCommand = GetToDoCtrl().HasFocus(TDCSF_TASKVIEW);
+		{
+			CFilteredToDoCtrl& tdc = GetToDoCtrl();
+			const BOOL bTaskViewFocus = tdc.HasFocus(TDCSF_TASKVIEW);
+			const BOOL bPreviewFocus = (tdc.IsCommentsMarkdownPreview() && tdc.HasFocus(TDCSF_COMMENTS));
+			const BOOL bTaskCommandFocus = (bTaskViewFocus || bPreviewFocus);
+
+			if ((nCmdID == ID_EDIT_CUT) || (nCmdID == ID_EDIT_COPY))
+			{
+				// tree or read-only markdown preview must have the focus
+				if (!bTaskCommandFocus)
+				{
+					bSendCommand = FALSE;
+					tdc.ClearCopiedItem();
+				}
+			}
+			else
+			{
+				// tree or read-only markdown preview must have the focus
+				bSendCommand = bTaskCommandFocus;
+			}
+		}
 		break;
 	}
 

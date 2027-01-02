@@ -531,6 +531,46 @@ BOOL CTDLMarkdownPreviewCtrl::SelectAll()
 	return ExecCommand(OLECMDID_SELECTALL);
 }
 
+BOOL CTDLMarkdownPreviewCtrl::HasSelection()
+{
+	if (!GetSafeHwnd() || !m_bDocReady)
+		return FALSE;
+
+	LPDISPATCH pDispatch = GetDocument();
+
+	if (!pDispatch)
+		return FALSE;
+
+	IHTMLDocument2* pDoc = NULL;
+	HRESULT hr = pDispatch->QueryInterface(IID_IHTMLDocument2, (void**)&pDoc);
+	pDispatch->Release();
+
+	if (FAILED(hr) || !pDoc)
+		return FALSE;
+
+	BOOL bHasSelection = FALSE;
+	IHTMLSelectionObject* pSelection = NULL;
+
+	if (SUCCEEDED(pDoc->get_selection(&pSelection)) && pSelection)
+	{
+		BSTR bstrType = NULL;
+
+		if (SUCCEEDED(pSelection->get_type(&bstrType)) && bstrType)
+		{
+			if (lstrcmpi(bstrType, _T("None")) != 0)
+				bHasSelection = TRUE;
+
+			::SysFreeString(bstrType);
+		}
+
+		pSelection->Release();
+	}
+
+	pDoc->Release();
+
+	return bHasSelection;
+}
+
 void CTDLMarkdownPreviewCtrl::FocusDocument()
 {
 	HWND hIeServer = FindIeServerWindow(GetSafeHwnd());

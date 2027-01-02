@@ -124,6 +124,7 @@ protected:
 	BOOL m_bPreviewActive;
 	BOOL m_bPendingPreviewShow;
 	BOOL m_bPendingPreviewFocus;
+	HWND m_hwndPendingPrevFocus;
 
 	CONTENTFORMAT m_cfLastCustom;
 	CBinaryData m_LastCustomComments;
@@ -202,6 +203,7 @@ protected:
 	BOOL EnsurePreviewCtrl();
 	void RefreshPreview();
 	void ShowPreviewBeforeHidingEditor();
+	void RestoreFocusIfPreviewStole(HWND hwndPrevFocus);
 	BOOL ConvertMarkdownToHtml(const CString& sMarkdown, CString& sHtml) const;
 	CString GetBulletPrefixesText() const;
 };

@@ -42,6 +42,7 @@ public:
 	BOOL CopySelection();
 	BOOL CopyHtml();
 	BOOL SelectAll();
+	BOOL HasSelection();
 	void FocusDocument();
 
 	static void SetCustomCss(const CString& sCss);

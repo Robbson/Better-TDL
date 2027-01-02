@@ -856,6 +856,29 @@ Behaviour details:
   `Misc::CopyTexttoClipboard` (`TDLMarkdownPreviewCtrl.cpp`). The menu command is handled
   in `ShowContextMenu` alongside Copy/Select All/Zoom.
 
+### 6q. Task shortcuts while Markdown preview has focus (2027-01-02)
+
+- Copying/cutting/deleting a task (Ctrl+C/Ctrl+X/Delete) stopped working once the
+  Markdown preview was opened and had focus, while pasting (Ctrl+V) still worked.
+  `CToDoListWnd::SendShortcutCommand` requires `TDCSF_TASKVIEW` focus for
+  `ID_EDIT_CUT`, `ID_EDIT_COPY`, `ID_EDIT_SELECT_ALL`, `ID_EDIT_PASTE`,
+  `ID_DELETEALLTASKS` and `ID_DELETETASK`, so focus in the read-only preview blocked
+  them. Ctrl+V worked only because the default shortcut maps to `ID_EDIT_PASTEAFTER`,
+  which was not focus-gated. In addition, `CTDLCommentsCtrl::ProcessMessage` consumed
+  Ctrl+C in the preview unconditionally (even with no document selection), so the task
+  copy shortcut never reached `SendShortcutCommand`.
+- `SendShortcutCommand` now treats focus in the active Markdown preview
+  (`IsCommentsMarkdownPreview() && HasFocus(TDCSF_COMMENTS)`) like task-view focus for
+  those task commands. `CTDLMarkdownPreviewCtrl::HasSelection()` checks the MSHTML
+  selection type; `CTDLCommentsCtrl::ProcessMessage` only routes Ctrl+C to
+  `CopySelection()` when the preview actually has a selection, otherwise it falls
+  through to the task copy shortcut. Ctrl+A still selects all preview text.
+- Focus preservation from 6e is reinforced: `CTDLCommentsCtrl` remembers the previous
+  focus across the asynchronous preview-ready transition and
+  `RestoreFocusIfPreviewStole()` restores it if showing the browser moves focus into
+  the preview when the comments pane did not have focus. This keeps opening the preview
+  from the toolbar from stealing task-view focus again.
+
 ### 7. Phased plan status
 
 | Phase | Status | Notes |

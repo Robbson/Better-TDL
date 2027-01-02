@@ -90,6 +90,7 @@ public:
 	virtual void SetUseLegacyHorizontalPadding(BOOL bLegacy);
 	virtual void SetUseLegacyCommentBrackets(BOOL bLegacy);
 	virtual void SetUseLegacyHeaderFont(BOOL bLegacy);
+	virtual void SetUseLegacyBorderlessSelection(BOOL bLegacy);
 	BOOL SaveTaskViewToImage(const CString& sFilePath);
 	BOOL CanSaveTaskViewToImage() const;
 

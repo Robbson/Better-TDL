@@ -207,6 +207,7 @@ public:
 	void SetUseLegacyHorizontalPadding(BOOL bLegacy);
 	void SetUseLegacyCommentBrackets(BOOL bLegacy);
 	void SetUseLegacyHeaderFont(BOOL bLegacy);
+	void SetUseLegacyBorderlessSelection(BOOL bLegacy);
 
 	BOOL SetPriorityColors(const CDWordArray& aColors); // must have 12 elements
 	void GetPriorityColors(CDWordArray& aColors) const { aColors.Copy(m_aPriorityColors); }
@@ -301,6 +302,7 @@ private:
 	BOOL m_bLegacyHorizontalPadding;
 	BOOL m_bLegacyCommentBrackets;
 	BOOL m_bLegacyHeaderFont;
+	BOOL m_bLegacyBorderlessSelection;
 
 	IDLETASKS m_idleTasks;
 	

@@ -249,6 +249,7 @@ public:
 	BOOL GetUseLegacyRowHeight() const { return m_pageUI.GetUseLegacyRowHeight(); }
 	BOOL GetUseLegacyHorizontalPadding() const { return m_pageUI.GetUseLegacyHorizontalPadding(); }
 	BOOL GetUseLegacyHeaderFont() const { return m_pageUI.GetUseLegacyHeaderFont(); }
+	BOOL GetUseLegacyBorderlessSelection() const { return m_pageUI.GetUseLegacyBorderlessSelection(); }
 	BOOL GetMultiSelFilters() const { return m_pageUI.GetMultiSelFilters(); }
 	BOOL GetRestoreTasklistFilters() const { return m_pageUI.GetRestoreTasklistFilters(); }
 	BOOL GetReFilterOnModify() const { return m_pageUI.GetReFilterOnModify(); }

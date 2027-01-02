@@ -55,11 +55,14 @@ changing when label icons are hidden. It did not create the difference.
     Draws the tasklist column headers with the application's UI font (6.8 used the
     parent control's font), left-aligns the header text, and makes
     header-only/empty columns smaller.
+  - **User Interface > Legacy > Use legacy borderless selection (v6.8 style)** —
+    default off. Draws the selected task row without the Explorer selection outline
+    (see UI-025).
   - **User Interface > Tasklist Attributes > Display comments in brackets (v6.8 style)**
     — default on, below *Display comments after a task's title*.
 - Persisted in the existing `[Preferences]` section of `ToDoList.ini` as
-  `LegacyRowHeight=0|1`, `LegacyHorizontalPadding=0|1`, `LegacyHeaderFont=0|1` and
-  `LegacyCommentBrackets=0|1`.
+  `LegacyRowHeight=0|1`, `LegacyHorizontalPadding=0|1`, `LegacyHeaderFont=0|1`,
+  `LegacyBorderlessSelection=0|1` and `LegacyCommentBrackets=0|1`.
 - Switching any option and pressing OK updates open tasklists immediately; no restart.
 - Font zoom and DPI changes recalculate row heights in both modes, because the height is
   re-derived from the current task font on every `WM_SETFONT`/image-list change.
@@ -77,9 +80,10 @@ changing when label icons are hidden. It did not create the difference.
 ## Preferences layout
 
 The UI page has a visible **General** group at the top and a visible **Legacy** group
-immediately before **Filtering**, containing the four legacy options (attribute editor,
-row height, icon-to-title spacing and header font). The Tasklist Attributes page has the
-comment brackets option directly below *Display comments after a task's title*.
+immediately before **Filtering**, containing the five legacy options (attribute editor,
+row height, icon-to-title spacing, header font and borderless selection). The Tasklist
+Attributes page has the comment brackets option directly below *Display comments after a
+task's title*.
 
 The preferences index now also has a **User Interface > General > Legacy** entry that
 scrolls directly to the Legacy group, and the page-level **General** entry now targets
@@ -101,7 +105,7 @@ the General group so that it is highlighted when selected.
 - `Core/ToDoList/PreferencesDlg.h` — forwarding getters.
 - `Core/ToDoList/TDCToDoCtrlPreferenceHelper.cpp` — apply the preferences to tasklists.
 - `Core/ToDoList/ToDoList.rc`, `Core/ToDoList/resource.h` — General/Legacy groups, the
-  four legacy options, the comment-brackets option and tooltips.
+  five legacy options, the comment-brackets option and tooltips.
 
 ## Verification
 
@@ -124,7 +128,8 @@ the General group so that it is highlighted when selected.
 - With `LegacyHeaderFont=1` the tasklist headers changed from `Arial -13` to
   `Tahoma -11` (the UI font) and an empty column whose width was header-driven shrank
   from 36 px to 33 px.
-- The UI page layout was checked live: **General**, **Legacy** (four options) and
+- The UI page layout was checked live: **General**, **Legacy** (four options at that
+  time; UI-025 later added the borderless selection option) and
   **Filtering** appear in that vertical order, with the same inter-group spacing as the
   other sections. The Tasklist Attributes page shows the brackets option directly below
   *Display comments after a task's title* and disables it with the parent option.

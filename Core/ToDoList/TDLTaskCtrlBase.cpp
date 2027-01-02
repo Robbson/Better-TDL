@@ -67,6 +67,11 @@ const LPCTSTR APP_ICON			= _T("TDL_APP_ICON");
 const float BIGCOMMENTSSIZE		= (5 * 1024); // 5MB in KB
 const float VERYBIGCOMMENTSSIZE	= (8 * 1024); // 8MB in KB
 
+// Developer-only experiment: shorten the bordered tasklist selection rect by 1 px
+// at the bottom so its border does not overlap the row's bottom gridline. Disabled
+// by default to keep tasklist selection consistent with all other views.
+const BOOL KEEP_SELECTION_BORDER_CLEAR_OF_GRIDLINE = FALSE;
+
 //////////////////////////////////////////////////////////////////////
 
 enum
@@ -248,6 +253,7 @@ CTDLTaskCtrlBase::CTDLTaskCtrlBase(const CTDCImageList& ilIcons,
 	m_bLegacyHorizontalPadding(FALSE),
 	m_bLegacyCommentBrackets(TRUE),
 	m_bLegacyHeaderFont(FALSE),
+	m_bLegacyBorderlessSelection(FALSE),
 	m_imageIcons(FALSE),
 	m_mgrContent(mgrContent),
 	m_nHeaderContextMenuItem(-1),
@@ -1116,6 +1122,20 @@ void CTDLTaskCtrlBase::SetUseLegacyHeaderFont(BOOL bLegacy)
 	UpdateHeaderFont();
 	RecalcUntrackedColumnWidths();
 	PostResize(TRUE);
+}
+
+void CTDLTaskCtrlBase::SetUseLegacyBorderlessSelection(BOOL bLegacy)
+{
+	if (m_bLegacyBorderlessSelection == bLegacy)
+		return;
+
+	m_bLegacyBorderlessSelection = bLegacy;
+
+	if (Tasks())
+		::InvalidateRect(Tasks(), NULL, TRUE);
+
+	if (m_lcColumns.GetSafeHwnd())
+		::InvalidateRect(m_lcColumns, NULL, TRUE);
 }
 
 int CTDLTaskCtrlBase::GetHeaderItemTextWidth(int nItem, CDC* pDC) const
@@ -2849,14 +2869,20 @@ LRESULT CTDLTaskCtrlBase::OnListCustomDraw(NMLVCUSTOMDRAW* pLVCD, const CIntArra
 					// Draw selection using the non-full width item rect
 					if (bSelected)
 					{
-						DWORD dwFlags = (GMIB_THEMECLASSIC | GMIB_NOBORDER);
+						DWORD dwFlags = GMIB_THEMECLASSIC;
+						CRect rSelection(pLVCD->nmcd.rc);
+
+						if (m_bLegacyBorderlessSelection)
+							dwFlags |= GMIB_NOBORDER;
+						else if (KEEP_SELECTION_BORDER_CLEAR_OF_GRIDLINE)
+							rSelection.bottom--;
 
 						// if the columns are on the right we clip the column selection
 						// on the left so it looks continuous with the title selection
 						if (HasStyle(TDCS_RIGHTSIDECOLUMNS))
 							dwFlags |= GMIB_CLIPLEFT;
 
-						GraphicsMisc::DrawExplorerItemSelection(pDC, m_lcColumns, nState, pLVCD->nmcd.rc, dwFlags | GMIB_PREDRAW | GMIB_POSTDRAW);
+						GraphicsMisc::DrawExplorerItemSelection(pDC, m_lcColumns, nState, rSelection, dwFlags | GMIB_PREDRAW | GMIB_POSTDRAW);
 
 						crText = GraphicsMisc::GetExplorerItemSelectionTextColor(crText, nState, GMIB_THEMECLASSIC);
 					}
@@ -2949,14 +2975,20 @@ DWORD CTDLTaskCtrlBase::OnPostPaintTaskTitle(const NMCUSTOMDRAW& nmcd, BOOL bFil
 			// Draw selection ----------------------------------------
 			if (!m_bSavingToImage)
 			{
-				DWORD dwFlags = (GMIB_THEMECLASSIC | GMIB_EXTENDRIGHT | GMIB_PREDRAW | GMIB_POSTDRAW | GMIB_NOBORDER);
+				DWORD dwFlags = (GMIB_THEMECLASSIC | GMIB_EXTENDRIGHT | GMIB_PREDRAW | GMIB_POSTDRAW);
+				CRect rSelection(rBack);
+
+				if (m_bLegacyBorderlessSelection)
+					dwFlags |= GMIB_NOBORDER;
+				else if (KEEP_SELECTION_BORDER_CLEAR_OF_GRIDLINE)
+					rSelection.bottom--;
 
 				// if the columns are on the right we clip the title selection
 				// so it looks continuous with the column selection
 				if (HasStyle(TDCS_RIGHTSIDECOLUMNS))
 					dwFlags |= GMIB_CLIPRIGHT;
 
-				GraphicsMisc::DrawExplorerItemSelection(pDC, Tasks(), nState, rBack, dwFlags);
+				GraphicsMisc::DrawExplorerItemSelection(pDC, Tasks(), nState, rSelection, dwFlags);
 			}
 
 			// Draw title text ---------------------------------------

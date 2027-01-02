@@ -699,6 +699,11 @@ void CToDoCtrl::SetUseLegacyHeaderFont(BOOL bLegacy)
 	m_taskTree.SetUseLegacyHeaderFont(bLegacy);
 }
 
+void CToDoCtrl::SetUseLegacyBorderlessSelection(BOOL bLegacy)
+{
+	m_taskTree.SetUseLegacyBorderlessSelection(bLegacy);
+}
+
 BOOL CToDoCtrl::SetCommentsFont(HFONT hFont)
 {
 	ASSERT(hFont);

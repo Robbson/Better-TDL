@@ -4701,6 +4701,12 @@ void CTabbedToDoCtrl::SetUseLegacyHeaderFont(BOOL bLegacy)
 	m_taskList.SetUseLegacyHeaderFont(bLegacy);
 }
 
+void CTabbedToDoCtrl::SetUseLegacyBorderlessSelection(BOOL bLegacy)
+{
+	CToDoCtrl::SetUseLegacyBorderlessSelection(bLegacy);
+	m_taskList.SetUseLegacyBorderlessSelection(bLegacy);
+}
+
 BOOL CTabbedToDoCtrl::SetTreeFont(HFONT hFont)
 {
 	if (CToDoCtrl::SetTreeFont(hFont))

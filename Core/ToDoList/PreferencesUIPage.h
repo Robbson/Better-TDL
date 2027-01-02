@@ -46,6 +46,7 @@ public:
 	BOOL GetUseLegacyRowHeight() const { return m_bUseLegacyRowHeight; }
 	BOOL GetUseLegacyHorizontalPadding() const { return m_bUseLegacyHorizontalPadding; }
 	BOOL GetUseLegacyHeaderFont() const { return m_bUseLegacyHeaderFont; }
+	BOOL GetUseLegacyBorderlessSelection() const { return m_bUseLegacyBorderlessSelection; }
 	BOOL GetMultiSelFilters() const { return m_bMultiSelFilters; }
 	BOOL GetRestoreTasklistFilters() const { return m_bRestoreTasklistFilters; }
 	BOOL GetReFilterOnModify() const { return m_bAutoRefilter; }
@@ -99,6 +100,7 @@ protected:
 	BOOL	m_bUseLegacyRowHeight;
 	BOOL	m_bUseLegacyHorizontalPadding;
 	BOOL	m_bUseLegacyHeaderFont;
+	BOOL	m_bUseLegacyBorderlessSelection;
 
 	PUIP_NEWTASKPOS	m_nNewTaskPos;
 	PUIP_NEWTASKPOS	m_nNewSubtaskPos;

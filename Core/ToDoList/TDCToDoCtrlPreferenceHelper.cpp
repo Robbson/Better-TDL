@@ -121,6 +121,7 @@ void CTDCToDoCtrlPreferenceHelper::UpdateToDoCtrlPrefs(CFilteredToDoCtrl& tdc, c
 	tdc.SetUseLegacyHorizontalPadding(prefs.GetUseLegacyHorizontalPadding());
 	tdc.SetUseLegacyCommentBrackets(prefs.GetLegacyCommentBrackets());
 	tdc.SetUseLegacyHeaderFont(prefs.GetUseLegacyHeaderFont());
+	tdc.SetUseLegacyBorderlessSelection(prefs.GetUseLegacyBorderlessSelection());
 
 	log.LogTimeElapsed(_T("UpdateToDoCtrlPrefs(Layout/AttributeEditor)"));
 

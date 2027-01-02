@@ -449,8 +449,10 @@ void CTabCtrlEx::DrawTabItem(CDC* pDC, int nTab, const CRect& rcItem, UINT uiFla
 	if (HasFlag(TCE_TAGCOLORS))
 		DrawTabTag(pDC, nTab, rTabOrg);
 
-	if (crText != CLR_NONE)
-		pDC->SetTextColor(crText);
+	if (crText == CLR_NONE)
+		crText = GraphicsMisc::GetBestTextColor(m_crBkgnd);
+
+	pDC->SetTextColor(crText);
 
 	CXPTabCtrl::DrawTabItem(pDC, nTab, rTab, uiFlags);
 }
@@ -527,7 +529,7 @@ void CTabCtrlEx::DrawTabCloseButton(CDC* pDC, int nTab)
 		if ((crTab != CLR_NONE) && (nTab != GetCurSel()))
 			pDC->SetTextColor(GraphicsMisc::GetBestTextColor(crTab));
 		else
-			pDC->SetTextColor(GetSysColor(COLOR_BTNTEXT));
+			pDC->SetTextColor(GraphicsMisc::GetBestTextColor(m_crBkgnd));
 	}
 	
 	rBtn.OffsetRect(1, 1);
@@ -591,7 +593,7 @@ void CTabCtrlEx::DrawTabBackColor(CDC* pDC, int nTab, BOOL bHot, CRect& rTab, CO
 	// and adjust tab height to make space
 	if (nTab == GetCurSel())
 	{
-		crText = GetSysColor(COLOR_BTNTEXT);
+		crText = GraphicsMisc::GetBestTextColor(m_crBkgnd);
 
 		int nCloseBtnSize = 0;
 

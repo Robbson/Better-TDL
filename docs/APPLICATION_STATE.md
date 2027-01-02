@@ -129,7 +129,7 @@ These update memory but do not necessarily touch the file immediately:
 | Clear one or more task reminders | `ToDoListWnd.cpp:13771` |
 | File → Save All | `ToDoListWnd.cpp:9227-9230` → `SaveAll(..., TDLS_INCLUDEPREFERENCES)` at `11625-11626` |
 | Cleanup INI preferences tool | `TDLCleanupIniPreferencesDlg.cpp:246` |
-| Dark-mode colour restore (startup) | `TDCDarkMode.cpp:192` |
+| Dark-mode colour restore/seeding (startup) | `TDCDarkMode.cpp:146-170` → `RestoreColors` (`TDCDarkMode.cpp:218-236`) |
 | First-run wizard finishing | `ToDoList.cpp:1140-1142` |
 
 ### 4.3 Session snapshot on exit

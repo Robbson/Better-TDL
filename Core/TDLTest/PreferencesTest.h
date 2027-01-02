@@ -31,6 +31,7 @@ protected:
 	void TestCommentTabSize();
 	void TestFontPreferences();
 	void TestTasklistAndCommentsColors();
+	void TestUIThemeFile();
 	void TestSearchIndexDialogTemplates();
 	void TestSearchIndexMatching();
 	void TestArrayPerformance();

@@ -65,6 +65,7 @@ const NUMERICPREF NUMERICPREFS[] =
 	{ _T("SpecifyTasklistCommentsColor"),	FALSE,					FALSE },
 	{ _T("SpecifyCommentsBackgroundColor"),	FALSE,					FALSE },
 	{ _T("SpecifyCommentsTextColor"),		FALSE,					FALSE },
+	{ _T("UseUITheme"),						TRUE,					TRUE },
 };
 
 const int NUM_NUMERICS = (sizeof(NUMERICPREFS) / sizeof(NUMERICPREFS[0]));
@@ -102,6 +103,21 @@ const int NUM_COLORS = (sizeof(COLORPREFS) / sizeof(COLORPREFS[0]));
 
 // -------------------------------------------------------
 
+struct STRINGPREF
+{
+	LPCTSTR szKey;
+	LPCTSTR szDefault[2];
+};
+
+const STRINGPREF STRINGPREFS[] = 
+{
+	{ _T("UIThemeFile"), _T(".\\ThemeBlue.xml"), _T(".\\ThemeDark.xml") },
+};
+
+const int NUM_STRINGS = (sizeof(STRINGPREFS) / sizeof(STRINGPREFS[0]));
+
+// -------------------------------------------------------
+
 const LPCTSTR ARRAYPREFS[] =
 {
 	{ _T("PriorityColors") },
@@ -130,10 +146,28 @@ void CTDCDarkMode::Initialize(CPreferences& prefs)
 
 	CDarkMode::Enable(bDarkMode);
 
-	// Only restore colours if something has been previously saved
-	// else we'll overwrite the user's current preferences
-	if (prefs.HasProfileSection(DMPREFSCOLORSECTION))
+	if (IsEnabled())
+	{
+		// First dark session: preserve the existing light-mode values
+		// and let RestoreColors seed the dark defaults
+		if (!prefs.HasProfileSection(DMPREFSCOLORSECTION))
+		{
+			CopyColors(prefs,
+					   PREFSSECTION,
+					   PREFSCOLORSECTION,
+					   NOPREFIX,
+					   LM_DEFAULT,
+					   DMPREFSSECTION,
+					   DMPREFSCOLORSECTION,
+					   _T("LM_"));
+		}
+
 		RestoreColors(prefs);
+	}
+	else if (prefs.HasProfileSection(DMPREFSCOLORSECTION))
+	{
+		RestoreColors(prefs);
+	}
 }
 
 void CTDCDarkMode::Release()
@@ -219,6 +253,17 @@ void CTDCDarkMode::CopyColors(CPreferences& prefs,
 			int nValue = prefs.GetProfileInt(sFromSection, (sFromPrefix + num.szKey), num.nDefault[nFromDefault]);
 
 			prefs.WriteProfileInt(sToSection, (sToPrefix + num.szKey), nValue);
+		}
+	}
+
+	// String preferences
+	{
+		for (int nKey = 0; nKey < NUM_STRINGS; nKey++)
+		{
+			const STRINGPREF& str = STRINGPREFS[nKey];
+			CString sValue = prefs.GetProfileString(sFromSection, (sFromPrefix + str.szKey), str.szDefault[nFromDefault]);
+
+			prefs.WriteProfileString(sToSection, (sToPrefix + str.szKey), sValue);
 		}
 	}
 

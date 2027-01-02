@@ -611,7 +611,7 @@ IDD_PREFUITASKLISTCOLORS_PAGE DIALOG 0, 0, 401, 670
 STYLE DS_SETFONT | WS_CHILD
 FONT 8, "Tahoma"
 BEGIN
-    LTEXT           "All colours and colour options below are stored separately for Light and Dark Mode.",IDC_STATIC,7,10,387,9
+    LTEXT           "All colours, colour options and themes below are stored separately for Light and Dark Mode.",IDC_STATIC,7,10,387,9
     LTEXT           "Theme Selection",IDC_THEMESELECTIONGROUP,7,24,387,8
     CONTROL         "&Use the following colour theme",IDC_USEUITHEME,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,7,39,387,10
     COMBOBOX        IDC_UITHEMEFILE,17,52,184,126,CBS_DROPDOWNLIST | CBS_OWNERDRAWFIXED | CBS_SORT | CBS_HASSTRINGS | WS_VSCROLL | WS_TABSTOP

@@ -147,13 +147,19 @@ BOOL CUIThemeFile::LoadThemeFile(LPCTSTR szThemeFile)
 	GetColor(pXITheme, _T("APPBACKLIGHT"),		crAppBackLight);
 	GetColor(pXITheme, _T("APPLINESDARK"),		crAppLinesDark);
 	GetColor(pXITheme, _T("APPLINESLIGHT"),		crAppLinesLight);
-	GetColor(pXITheme, _T("APPTEXT"),			crAppText);
+
+	if (!GetColor(pXITheme, _T("APPTEXT"), crAppText))
+		crAppText = GraphicsMisc::GetBestTextColor(crAppBackLight);
+
 	GetColor(pXITheme, _T("MENUBACK"),			crMenuBack);
 	GetColor(pXITheme, _T("TOOLBARDARK"),		crToolbarDark);
 	GetColor(pXITheme, _T("TOOLBARLIGHT"),		crToolbarLight);
 	GetColor(pXITheme, _T("STATUSBARDARK"),		crStatusBarDark);
 	GetColor(pXITheme, _T("STATUSBARLIGHT"),	crStatusBarLight);
-	GetColor(pXITheme, _T("STATUSBARTEXT"),		crStatusBarText);
+
+	if (!GetColor(pXITheme, _T("STATUSBARTEXT"), crStatusBarText))
+		crStatusBarText = GraphicsMisc::GetBestTextColor(crStatusBarLight);
+
 	GetColor(pXITheme, _T("TODAY"),				crToday);
 	
 	// Special fallbacks

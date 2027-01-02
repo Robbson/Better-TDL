@@ -4213,7 +4213,7 @@ LRESULT CTDLTaskCtrlBase::OnHeaderCustomDraw(NMCUSTOMDRAW* pNMCD)
 					rItem.DeflateRect(3, 0);
 					sColumn.FormatDC(pDC, rItem.Width(), ES_END);
 
-					DrawColumnText(pDC, sColumn, rItem, nTextAlign, GetSysColor(COLOR_BTNTEXT));
+					DrawColumnText(pDC, sColumn, rItem, nTextAlign, GetSysColor(COLOR_WINDOWTEXT));
 					return CDRF_SKIPDEFAULT;
 				}
 

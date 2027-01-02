@@ -268,7 +268,7 @@ void CPreferencesUITasklistColorsPage::OnFirstShow()
 	AddGroupLine(IDC_ATTRIBUTECOLORSGROUP);
 
 	// theming only available if XP themes are active
-	if (CThemed::IsAppThemed() && !CDarkMode::IsEnabled())
+	if (CThemed::IsAppThemed())
 	{
 		m_cbThemes.SetThemePath(m_sUIThemeFile);
 		GetDlgItem(IDC_UITHEMEFILE)->EnableWindow(m_bUseUITheme);
@@ -448,7 +448,7 @@ void CPreferencesUITasklistColorsPage::OnUseuitheme()
 
 CString CPreferencesUITasklistColorsPage::GetUITheme() const
 {
-	if (m_bUseUITheme && !CDarkMode::IsEnabled())
+	if (m_bUseUITheme)
 		return FileMisc::GetFullPath(m_sUIThemeFile, FileMisc::GetAppResourceFolder() + "\\Themes");
 
 	// else
@@ -900,7 +900,9 @@ void CPreferencesUITasklistColorsPage::LoadPreferences(const IPreferences* pPref
 {
 	m_bColorPriority = pPrefs->GetProfileInt(szKey, _T("ColorPriority"), TRUE);
 	m_bUseUITheme = CThemed::IsAppThemed() && pPrefs->GetProfileInt(szKey, _T("UseUITheme"), TRUE);
-	m_sUIThemeFile = pPrefs->GetProfileString(szKey, _T("UIThemeFile"), _T(".\\ThemeBlue.xml"));
+
+	const LPCTSTR szDefThemeFile = (CDarkMode::IsEnabled() ? _T(".\\ThemeDark.xml") : _T(".\\ThemeBlue.xml"));
+	m_sUIThemeFile = pPrefs->GetProfileString(szKey, _T("UIThemeFile"), szDefThemeFile);
 	m_bSpecifyGridColor = pPrefs->GetProfileInt(szKey, _T("SpecifyGridColor"), TRUE);
 	m_bSpecifyDoneColor = pPrefs->GetProfileInt(szKey, _T("SpecifyDoneColor"), TRUE);
 	m_bSpecifyStartColor = pPrefs->GetProfileInt(szKey, _T("SpecifyStartColor"), FALSE);

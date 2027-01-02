@@ -15,6 +15,7 @@
 #include "..\ToDoList\PreferencesUITasklistColorsPage.h"
 
 #include "..\interfaces\preferences.h"
+#include "..\interfaces\uithemefile.h"
 
 #ifdef _DEBUG
 #undef THIS_FILE
@@ -76,6 +77,7 @@ TESTRESULT CPreferencesTest::Run()
 	TestCommentTabSize();
 	TestFontPreferences();
 	TestTasklistAndCommentsColors();
+	TestUIThemeFile();
 	TestSearchIndexDialogTemplates();
 	TestSearchIndexMatching();
 	TestArrayPerformance();
@@ -310,6 +312,62 @@ void CPreferencesTest::TestTasklistAndCommentsColors()
 	}
 
 	CPreferences::Release();
+	FileMisc::DeleteFile(sIniPath);
+}
+
+void CPreferencesTest::TestUIThemeFile()
+{
+	CTDCScopedTest test(*this, _T("CPreferencesTest::UIThemeFile"));
+
+	CString sIniPath = FileMisc::GetTempFilePath(_T("TestUIThemeFile"), _T(".xml"));
+	FileMisc::DeleteFile(sIniPath);
+
+	CUIThemeFile theme;
+
+	// Missing text colours derive from the background
+	{
+		CString sXml =
+			_T("<TODOLIST><UITHEME STYLE=\"GRADIENT\">")
+			_T("<COLOR NAME=\"APPBACKDARK\" R=\"60\" G=\"60\" B=\"60\"/>")
+			_T("<COLOR NAME=\"APPBACKLIGHT\" R=\"60\" G=\"60\" B=\"60\"/>")
+			_T("<COLOR NAME=\"STATUSBARLIGHT\" R=\"60\" G=\"60\" B=\"60\"/>")
+			_T("</UITHEME></TODOLIST>");
+
+		FileMisc::SaveFile(sIniPath, sXml, SFEF_UTF8);
+		ExpectTrue(theme.LoadThemeFile(sIniPath));
+		ExpectEQ(theme.crAppText, RGB(255, 255, 255));
+		ExpectEQ(theme.crStatusBarText, RGB(255, 255, 255));
+	}
+	{
+		CString sXml =
+			_T("<TODOLIST><UITHEME STYLE=\"GRADIENT\">")
+			_T("<COLOR NAME=\"APPBACKDARK\" R=\"220\" G=\"230\" B=\"240\"/>")
+			_T("<COLOR NAME=\"APPBACKLIGHT\" R=\"220\" G=\"230\" B=\"240\"/>")
+			_T("<COLOR NAME=\"STATUSBARLIGHT\" R=\"220\" G=\"230\" B=\"240\"/>")
+			_T("</UITHEME></TODOLIST>");
+
+		FileMisc::SaveFile(sIniPath, sXml, SFEF_UTF8);
+		ExpectTrue(theme.LoadThemeFile(sIniPath));
+		ExpectEQ(theme.crAppText, RGB(0, 0, 0));
+		ExpectEQ(theme.crStatusBarText, RGB(0, 0, 0));
+	}
+
+	// Explicit text colours are retained
+	{
+		CString sXml =
+			_T("<TODOLIST><UITHEME STYLE=\"GRADIENT\">")
+			_T("<COLOR NAME=\"APPBACKDARK\" R=\"60\" G=\"60\" B=\"60\"/>")
+			_T("<COLOR NAME=\"APPBACKLIGHT\" R=\"60\" G=\"60\" B=\"60\"/>")
+			_T("<COLOR NAME=\"APPTEXT\" R=\"1\" G=\"2\" B=\"3\"/>")
+			_T("<COLOR NAME=\"STATUSBARTEXT\" R=\"4\" G=\"5\" B=\"6\"/>")
+			_T("</UITHEME></TODOLIST>");
+
+		FileMisc::SaveFile(sIniPath, sXml, SFEF_UTF8);
+		ExpectTrue(theme.LoadThemeFile(sIniPath));
+		ExpectEQ(theme.crAppText, RGB(1, 2, 3));
+		ExpectEQ(theme.crStatusBarText, RGB(4, 5, 6));
+	}
+
 	FileMisc::DeleteFile(sIniPath);
 }
 

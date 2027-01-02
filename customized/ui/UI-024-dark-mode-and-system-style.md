@@ -1,8 +1,10 @@
 # UI-024: Dark mode, Windows dark style integration and colour theming
 
-Status: **In progress** (analysis, design and a title-bar/Windows-chrome prototype; tasklist
-and comments editor colour overrides are implemented in [UI-026](UI-026-tasklist-and-comments-colours.md);
-full colour theming not implemented)
+Status: **In progress** (analysis, design, Windows dark chrome prototype and a dark UI
+theme starter: `ThemeDark.xml`, per-mode theme selection, first-run dark snapshot seeding
+and contrast-aware tab/header text; tasklist and comments editor colour overrides are
+implemented in [UI-026](UI-026-tasklist-and-comments-colours.md); configurable palette,
+scope toggles and full colour theming not implemented)
 
 ## Goal
 
@@ -100,12 +102,44 @@ constant:
   `DM_HIGHLIGHT`, `DM_HIGHLIGHTTEXT`, `DM_HOTLIGHT`, `DM_DISABLEDSTATICTEXT`,
   `DM_DISABLEDEDITTEXT` (`DarkMode.cpp:37-43`).
 
-The UI theme XML (`CUIThemeFile`/`UITHEME`, `APPBACKDARK`/`APPBACKLIGHT`/`APPTEXT`) does
-**not** apply in dark mode: `CPreferencesUIPage::GetUITheme()` returns empty when dark
-mode is on (`Core/ToDoList/PreferencesUIPage.cpp:365-372`). So dark mode always wins with
-the `DM_*` constants and the user has no way to change the base background.
+The UI theme XML (`CUIThemeFile`/`UITHEME`, `APPBACKDARK`/`APPBACKLIGHT`/`APPTEXT`) now
+applies in dark mode too (see "Dark UI themes" below):
+`CPreferencesUITasklistColorsPage::GetUITheme()` returns the selected theme in both modes,
+defaulting to `ThemeDark.xml` in dark mode (`PreferencesUITasklistColorsPage.cpp:449-456`,
+`:902-905`). Standard controls and dialogs still use the `DM_*` constants via the colour
+hooks, so the theme only recolours TDL-drawn chrome; the base client/control background
+remains hard-coded unless a theme colour is used by TDL painting.
 
-### Windows system dark style is not integrated
+### Dark UI themes
+
+The UI theme (`CUIThemeFile`/`UITHEME`) is now applied in both light and dark mode and
+stored per mode:
+
+- `CPreferencesUITasklistColorsPage::GetUITheme()` no longer returns empty in dark mode
+  (`Core/ToDoList/PreferencesUITasklistColorsPage.cpp:449-456`), and the theme controls
+  stay enabled whenever visual styles are active (`:271-280`).
+- `UseUITheme` and `UIThemeFile` are part of the per-mode swap in
+  `CTDCDarkMode` (`Core/ToDoList/TDCDarkMode.cpp:44-117` `NUMERICPREFS`/`STRINGPREFS`).
+  Light defaults to `ThemeBlue.xml`, dark to `ThemeDark.xml`.
+- On the first dark-mode session `CTDCDarkMode::Initialize` snapshots the existing light
+  values as `LM_*` in `[DarkMode\Colors]` before restoring the `DM_*` defaults, so light
+  customisations are preserved and dark mode no longer inherits light colours
+  (`Core/ToDoList/TDCDarkMode.cpp:146-170`).
+- `ThemeDark.xml` (resources repository, `Themes/`) reproduces the dark chrome palette
+  currently produced by the `DM_*`/`GetSysColor` hook fallback: background, toolbar,
+  status bar and tab bar `RGB(119,120,121)`; hot/background `RGB(63,64,65)`; text
+  `RGB(253,254,255)`; today `RGB(255,145,0)`; weekend `RGB(203,204,204)` and
+  non-working hours `RGB(216,216,217)`.
+- Missing `APPTEXT`/`STATUSBARTEXT` in a theme XML now fall back to
+  `GraphicsMisc::GetBestTextColor()` of the background
+  (`Core/Interfaces/UIThemeFile.cpp:150-161`), so a light theme selected in dark mode
+  (and vice versa) keeps readable text.
+- Tab text, selected-tab custom-colour text and the close button use
+  `GetBestTextColor(m_crBkgnd)` instead of the unremapped `COLOR_BTNTEXT`
+  (`Core/Shared/TabCtrlEx.cpp:452-455`, `:529-532`, `:596`); the column-header context
+  text uses `COLOR_WINDOWTEXT` (`Core/ToDoList/TDLTaskCtrlBase.cpp:4216`).
+
+### Windows system dark style integration
 
 Windows' dark app style is opt-in per process/application; Windows does not theme
 classic Win32/MFC apps automatically:
@@ -115,15 +149,18 @@ classic Win32/MFC apps automatically:
   opt-in (`SetPreferredAppMode`, `AllowDarkModeForWindow`) or dark theme names
   (`DarkMode_Explorer`, `DarkMode_ItemsView`).
 
-None of these exist in TDL: no `DWMWA_USE_IMMERSIVE_DARK_MODE`, no
-`SetPreferredAppMode`/`AllowDarkModeForWindow`, no read of `AppsUseLightTheme`.
-`GraphicsMisc::DwmSetWindowAttributeEx` is only used for force-iconic, disallow-peek and
-flip3d policy (`Core/Shared/GraphicsMisc.cpp:1054-1092`). `CDarkMode::IsSupported()`
-only checks high contrast and visual styles (`DarkMode.cpp:141-150`), and
-`IsEnabled()` only checks its own remapped colours (`DarkMode.h:22-25`). So with the TDL
-switch off, the Windows dark setting has no effect on TDL at all.
+The 2027-01-01 prototype now calls the uxtheme app-mode opt-in and applies the DWM dark
+caption attribute (`Core/Shared/DarkMode.cpp:229`, `SetWindowsDarkAppMode` and
+`ApplyDarkTitleBar`); see "Prototype findings" below. The classic menu bar strip is still
+not themed. `GraphicsMisc::DwmSetWindowAttributeEx` remains used only for force-iconic,
+disallow-peek and flip3d policy (`Core/Shared/GraphicsMisc.cpp:1054-1092`).
+`CDarkMode::IsSupported()` only checks high contrast and visual styles
+(`DarkMode.cpp:141-150`), and `IsEnabled()` only checks its own remapped colours
+(`DarkMode.h:22-25`). So with the TDL switch off, the Windows dark setting has no effect
+on TDL at all.
 
-Even with TDL dark mode on, the caption and menus stay light by design:
+With TDL dark mode on, the caption and popup menus are dark; the menu bar strip stays
+light:
 
 - `GetSysColorOrBrush` explicitly leaves the menu colour indices unchanged:
   `COLOR_MENU`, `COLOR_MENUTEXT`, `COLOR_MENUHILIGHT`, `COLOR_MENUBAR`
@@ -133,9 +170,10 @@ Even with TDL dark mode on, the caption and menus stay light by design:
   `MyDrawThemeBackground` and `MyDrawThemeText` only handle EDIT, DATETIMEPICK,
   COMBOBOX, TAB, BUTTON and explorer tree/list (`DarkMode.cpp:1664-1965`); TDL has no
   owner-draw menu (`TDCMainMenu` only builds items and calls `DrawMenuBar`).
-- The non-client area is never painted by TDL: no `WM_NCPAINT`/`WM_NCACTIVATE` handling
-  and no DWM dark-caption attribute. Caption colour indices are only listed under
-  `#ifdef _DEBUG` to detect calls (`DarkMode.cpp:1228-1235`), not remapped.
+- The non-client area is not painted by TDL itself: no `WM_NCPAINT`/`WM_NCACTIVATE`
+  handling; the prototype applies the DWM dark-caption attribute instead. Caption colour
+  indices are only listed under `#ifdef _DEBUG` to detect calls
+  (`DarkMode.cpp:1228-1235`), not remapped.
 
 ### What Windows dark app mode would and would not affect
 
@@ -157,16 +195,16 @@ If TDL opted into Windows dark chrome while its own dark mode is on:
   custom toolbar, status bar, comments editor, home view, and the tasklist tab bar's
   text, close button, tag, per-tab colour bar, drag marker and background
   (`TabCtrlEx.cpp:435-535`, `:578-643`; background from the UI theme
-  `m_theme.crAppBackDark` at `ToDoListWnd.cpp:1296`).
+  `m_theme.crAppBackDark` at `ToDoListWnd.cpp:1296`). Tab text and the close button are
+  now contrast-aware (`GetBestTextColor(m_crBkgnd)`, see "Dark UI themes").
 - **Tab bar is a hybrid:** `CTabCtrlEx`/`CXPTabCtrl` is a standard `CTabCtrl` whose tab
   backgrounds and pane are drawn through UxTheme `TAB` parts
   (`Core/3rdParty/XPTabCtrl.cpp:242-274`, `DrawThemesPart` at `:638-679`), while TDL
-  paints text/close/tag/colours itself. Windows dark mode would darken the tab
-  backgrounds and pane chrome; TDL dark mode today only overrides `TABP_PANE` with
-  `DM_3DFACE` (`DarkMode.cpp:1812-1828`). TDL draws tab text with
-  `GetSysColor(COLOR_BTNTEXT)` (`TabCtrlEx.cpp:594`), and `COLOR_BTNTEXT` is in the
-  "No change" list (`DarkMode.cpp:1170`), so Windows-dark tab backgrounds plus black
-  TDL text would become unreadable without explicit handling.
+  paints text/close/tag/colours itself. Windows dark mode darkens the tab backgrounds
+  and pane chrome; TDL dark mode overrides `TABP_PANE` with `DM_3DFACE`
+  (`DarkMode.cpp:1812-1828`). TDL's tab text previously used the unremapped
+  `COLOR_BTNTEXT`, which made Windows-dark tab backgrounds unreadable; it now uses
+  `GetBestTextColor(m_crBkgnd)` (`TabCtrlEx.cpp:452-455`, `:529-532`, `:596`).
 - **Hook conflicts to manage:** TDL's `GetSysColor`/`GetSysColorBrush` detours are
   process-wide and also serve comctl32/uxtheme internals, so Windows-drawn dark controls
   may receive TDL's `DM_*` greys instead of Windows' dark palette; and TDL's
@@ -192,9 +230,12 @@ If TDL opted into Windows dark chrome while its own dark mode is on:
    previously individual controls carried a `*` suffix.
 2. **No indication of the active snapshot.** The dialog does not show that it is editing
    the dark or light colour set, or that the values will be stored under `DM_`/`LM_`.
-3. **Silently disabled settings.** The UI theme controls are disabled in dark mode
-   without a reason (`PreferencesUIPage.cpp:199-208`; tooltip at `ToDoList.rc:4129`
-   does not mention dark mode), so a user may think dark mode broke their theme.
+3. **Silently disabled settings.** (Resolved for the UI theme by the dark-theme starter:
+   theme selection is enabled in dark mode and defaults to `ThemeDark.xml`. Any remaining
+   dark-mode disabled controls should still explain why.) The UI theme controls were
+   previously disabled in dark mode without a reason
+   (`PreferencesUIPage.cpp:199-208`; tooltip at `ToDoList.rc:4129` does not mention dark
+   mode), so a user may think dark mode broke their theme.
 4. **Colour settings are scattered.** Tasklist colours live on User Interface > Fonts
    and Colours, the UI theme is on User Interface > General, the dark mode switch is
    only in the Tools menu, and the dark chrome palette has no UI at all. There is no
@@ -246,8 +287,10 @@ colour-related and explains it in place:
   priority and attribute colour schemes, gridlines, done/due/start colours, alternate
   lines, flagged, reference, group header background and `ColorTaskBackground`.
 - **UI theme:** theme selection (`UseUITheme`/`UIThemeFile`) moves here with an explicit
-  note that UI themes apply to light mode only unless dark theme files are added; this
-  replaces the silent disabling in dark mode.
+  note that themes apply to TDL-drawn chrome and can be selected per mode
+  (`ThemeDark.xml` is the default for dark mode); standard controls and dialogs still
+  follow the `DM_*`/system palette. This replaces the earlier silent disabling in dark
+  mode.
 - **Quick reminders / help text:** a compact info area on the page explaining:
   - which settings are stored separately per mode and which are shared;
   - which settings have no effect in dark mode;
@@ -402,9 +445,98 @@ Make the hard-coded `DM_*` palette runtime-configurable:
   edits; keep `Release()` as an idempotent final safety net.
 - Seed the `DM_DEFAULT` values on the first dark-mode run instead of inheriting the
   light values (`TDCDarkMode.cpp:125`), while leaving existing snapshots untouched.
+  Implemented in the dark-theme starter: `TDCDarkMode.cpp:146-170` snapshots the current
+  light values as `LM_*` first, then restores the `DM_*` defaults.
 - If the Colour Theme page writes per-mode keys directly, the copy-on-exit swap can be
   replaced by direct storage; otherwise keep the swap but make it explicit in the INI
   documentation.
+
+### 6. Dark UI themes and Detours (implemented starter, 2027-01-02)
+
+A dark UI theme starter is now implemented without changing the `DM_*` constants or the
+Detours hooks:
+
+- `ThemeDark.xml` was added to the resources repository under `Themes/` and copied into
+  the build resource folders. It reproduces the chrome colours the program currently
+  derives from `DM_3DFACE`/`DM_WINDOW`/`DM_WINDOWTEXT` and the hooked `GetSysColor`
+  fallbacks, so selecting it preserves today's dark chrome appearance.
+- `CPreferencesUITasklistColorsPage::GetUITheme()` and `OnFirstShow()` no longer exclude
+  dark mode (`Core/ToDoList/PreferencesUITasklistColorsPage.cpp:271`, `:449-456`).
+- `UseUITheme` and `UIThemeFile` are swapped per mode in `CTDCDarkMode`
+  (`Core/ToDoList/TDCDarkMode.cpp:44-117`, `:259-268`): light defaults to
+  `ThemeBlue.xml`, dark to `ThemeDark.xml`. The page default also follows
+  `CDarkMode::IsEnabled()` (`PreferencesUITasklistColorsPage.cpp:902-905`).
+- The first dark session snapshots the current light values as `LM_*` in
+  `[DarkMode\Colors]` and then restores `DM_*` defaults
+  (`Core/ToDoList/TDCDarkMode.cpp:146-170`), so dark mode gets its own defaults and the
+  light snapshot is not lost.
+- `CUIThemeFile::LoadThemeFile` derives missing `APPTEXT`/`STATUSBARTEXT` from the
+  background luminance instead of leaving the dark-hooked system colour
+  (`Core/Interfaces/UIThemeFile.cpp:150-161`), keeping light themes readable when
+  selected in dark mode and vice versa.
+- Custom-drawn chrome text no longer relies on the unremapped `COLOR_BTNTEXT`: tab text,
+  selected-tab custom-colour text and the close button use
+  `GraphicsMisc::GetBestTextColor(m_crBkgnd)` (`Core/Shared/TabCtrlEx.cpp:452-455`,
+  `:529-532`, `:596`), and column-header context text uses `COLOR_WINDOWTEXT`
+  (`Core/ToDoList/TDLTaskCtrlBase.cpp:4216`).
+- The page hint now states that themes are also stored separately for Light and Dark
+  Mode (`Core/ToDoList/ToDoList.rc:614`).
+
+#### Why the theme was disabled and how Detours constrains it
+
+- The old guard (`!CDarkMode::IsEnabled()`) existed because the bundled themes are light
+  palettes: loading one in dark mode would paint TDL-drawn chrome light while the
+  tasklist and standard controls stayed dark via `DM_*`, and tab text used the
+  unremapped `COLOR_BTNTEXT`. There was also no per-mode theme key. With per-mode
+  selection, contrast-derived text fallbacks and the tab/header fixes, the guard is no
+  longer needed.
+- A theme XML adds no Detours hooks. `CUIThemeFile` is plain data consumed by TDL's own
+  painting; Detours only hooks system/UxTheme APIs (`GetSysColor`, `GetSysColorBrush`,
+  `CallWindowProc`, `DefWindowProc`, UxTheme exports) for standard controls. No new
+  patchability, export-forwarding or thread-update concerns arise.
+- **Hook ordering:** `CDarkMode::Enable()` attaches the hooks in `InitDarkMode`
+  (`Core/ToDoList/ToDoList.cpp:1506` → `Core/ToDoList/TDCDarkMode.cpp:132`) before the
+  main window exists; `InitUITheme()` runs later
+  (`Core/ToDoList/ToDoListWnd.cpp:455`, `:1078-1092`). `CUIThemeFile::LoadThemeFile()`
+  calls `Reset()` (`Core/Interfaces/UIThemeFile.cpp:128-172`, `:198-218`), which reads
+  the hooked `GetSysColor`, so colours omitted from the XML fall back to `DM_*` values.
+  `APPTEXT`/`STATUSBARTEXT` override that fallback with a contrast-derived colour; other
+  keys should still be defined explicitly in a dark theme XML.
+- **Scope split:** the theme XML only drives TDL-drawn chrome (toolbars, status bar, tab
+  bar, filter bar, splitters, home/extension windows). Standard controls, dialogs and
+  menus still get the process-wide `GetSysColor`/UxTheme remaps, which use fixed `DM_*`
+  constants (`Core/Shared/DarkMode.h:12-13`, `Core/Shared/DarkMode.cpp:37-43`,
+  `:1231-1318`). A theme with values equal to today's `DM_*` stays consistent; a much
+  darker theme makes TDL chrome darker than the standard controls.
+- **Making standard controls follow the theme:** this is where the hook architecture
+  constrains it. `DM_*` are compile-time constants, `CDarkMode::IsEnabled()` detects dark
+  mode by comparing `GetSysColor` against those exact values
+  (`Core/Shared/DarkMode.h:22-25`), and brushes are cached in `s_mapBrushes`
+  (`Core/Shared/DarkMode.cpp:481-498`). A runtime palette loaded before `Enable`, an
+  explicit enabled flag instead of colour comparison, and brush-cache invalidation are
+  required — the work described in step 4. Using the current static values for the
+  starter theme avoids all of that.
+- **UxTheme hooks and Windows dark mode:** `MyGetThemeColor`/`MyDrawThemeBackground`/
+  `MyDrawThemeText` repaint specific control parts with `DM_*` over themed drawing, and
+  `SetWindowsDarkAppMode(TRUE)` is called at `Core/Shared/DarkMode.cpp:229`. Those still
+  apply regardless of the theme XML, so a theme that diverges from `DM_*` needs the hook
+  audit mentioned in step 3.
+- **Detours mechanics:** inline hooks are x86-only, matching the Win32-only project, and
+  are already attached to resolved exports (`Core/Shared/DarkMode.cpp:234-268`). The
+  uxtheme ordinals 133/135/136 are called directly, not through Detours. When
+  `IsSupported()` is false (high contrast/no visual styles), dark mode and the hooks are
+  inactive anyway.
+
+#### Starter files and tests
+
+- `ToDoList_Resources/Themes/ThemeDark.xml` (sibling resources repository, source of
+  truth; copied to `Core/ToDoList/Unicode_Debug/Resources/Themes` and
+  `Core/ToDoList/unicode_release/Resources/Themes`).
+- `Core/ToDoList/TDCDarkMode.cpp`, `Core/ToDoList/PreferencesUITasklistColorsPage.cpp`,
+  `Core/Interfaces/UIThemeFile.cpp`, `Core/Shared/TabCtrlEx.cpp`,
+  `Core/ToDoList/TDLTaskCtrlBase.cpp`, `Core/ToDoList/ToDoList.rc`.
+- `CPreferencesTest::UIThemeFile` covers contrast-derived `APPTEXT`/`STATUSBARTEXT`
+  fallbacks and explicit theme text colours.
 
 ## Upstream starting point
 
@@ -412,7 +544,8 @@ The upstream code has no per-mode preference split, no dark-mode settings UI and
 Windows dark app-mode integration; the current behaviour is upstream
 `DarkMode.cpp`/`DarkMode.h` plus the fork-added `CTDCDarkMode` snapshot logic
 (`TDCDarkMode.cpp`) and the Preferences dark-mode conditionals
-(`PreferencesUIPage.cpp:199-208`, `:365-372`; `PreferencesDlg.cpp:42-46`). Steps 2 and 5
+(`PreferencesUIPage.cpp:199-208`, `:365-372`; `PreferencesDlg.cpp:42-46`; the UI-theme
+condition was later removed from `PreferencesUITasklistColorsPage.cpp`). Steps 2 and 5
 are fork-local; step 3 adds a contained startup opt-in and caption/menu handling; step 4
 would need a runtime-palette adapter so `Core/Shared/DarkMode.*` changes stay
 re-applicable after upstream merges.
@@ -438,14 +571,17 @@ re-applicable after upstream merges.
 
 ## Settings
 
-No new keys are required for step 2. Steps 1, 3 and 4 would add keys, for example:
+No new keys are required for step 2 or the dark-theme starter. Steps 1, 3 and 4 would
+add keys, for example:
 
 - `[DarkMode\Palette]` — base window background, panel/chrome background, text,
   highlight, hotlight, disabled text (or `DM_*` names);
 - `[Preferences]` — dark-mode scope toggles (Windows chrome, system dialogs, tab bar,
   editor, custom toolbars/status bar) and optional `Follow Windows` mode;
 - `[Preferences]` — `UseUITheme`/`UIThemeFile` move under the Colour Theme page but keep
-  their existing key names.
+  their existing key names. The dark-theme starter now stores them per mode in
+  `[DarkMode\Colors]` as `DM_UseUITheme`/`DM_UIThemeFile` and `LM_UseUITheme`/
+  `LM_UIThemeFile` (defaults: light `TRUE`/`ThemeBlue.xml`, dark `TRUE`/`ThemeDark.xml`).
 
 Any new keys must not collide with the existing `DM_`/`LM_` snapshot prefixes and must
 be documented here and in `docs/APPLICATION_STATE.md`.
@@ -466,15 +602,23 @@ be documented here and in `docs/APPLICATION_STATE.md`.
   and defaults; resource changes require deleting `Core/ToDoList/Unicode_Debug/ToDoList.res`
   before an incremental build (see `AGENTS.md`).
 - Changing the first-run behaviour (step 5) must not affect users with an existing
-  `[DarkMode\Colors]` section.
+  `[DarkMode\Colors]` section. The starter snapshots the light values as `LM_*` before
+  seeding dark defaults, so light customisations are preserved.
+- A dark theme XML that omits keys falls back to the hooked `GetSysColor`/`DM_*` values
+  (and contrast-derived `APPTEXT`/`STATUSBARTEXT`); define all keys explicitly for
+  deterministic colours.
+- A theme diverging from `DM_*` only recolours TDL-drawn chrome; standard controls and
+  dialogs remain on the `DM_*` palette until step 4.
 - Moving the snapshot save earlier must not write `DM_`/`LM_` copies while the other
   mode is active or overwrite the inactive snapshot.
 
 ## Test notes
 
-- Manual: in dark mode open Preferences > User Interface and verify the interim
-  per-mode markers and the disabled-theme explanation; in the new Colour Theme page
-  verify mode switch, scope toggles, palette edit/reset, theme selection and reminder
+- Manual: in dark mode open Preferences > User Interface > Theme and Colours and verify
+  the theme checkbox/combo are enabled, `Dark` is listed and selected by default, and
+  changing the theme in dark mode does not change the light-mode selection; verify the
+  tab bar text, close button and per-tab colours remain legible. In the new Colour Theme
+  page verify mode switch, scope toggles, palette edit/reset, theme selection and reminder
   text.
 - Windows chrome: with TDL dark mode on, verify title bar, menu bar/popups, scrollbars
   and standard dialogs are dark (and that they stay light when TDL dark mode is off
@@ -486,5 +630,6 @@ be documented here and in `docs/APPLICATION_STATE.md`.
 - INI: confirm `[DarkMode\Colors]` holds `DM_*` values after a dark session and `LM_*`
   after a light session, and that the normal keys match the active mode after startup.
 - Existing automated tests (`Core\TDLTest\Unicode_Debug\TDLTest.exe`) should remain
-  green; add unit coverage for palette loading/derivation, first-run default seeding
-  and scope-toggle parsing if implemented.
+  green (verified 2027-01-02: 310514/310514 passed, including
+  `CPreferencesTest::UIThemeFile`); add unit coverage for palette loading/derivation,
+  first-run default seeding and scope-toggle parsing if implemented.

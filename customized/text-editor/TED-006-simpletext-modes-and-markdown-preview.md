@@ -830,6 +830,21 @@ Behaviour details:
   `IDC_MARKDOWNCSS` in `ToDoList.rc` gained `CBS_OWNERDRAWFIXED` for the preferences page
   subclass; the duplicated `OnSetFont`/item-height code was replaced by the base class.
 
+### 6o. Consistent first-line top spacing (2027-01-02)
+
+- A list with a blank line between items is parsed by Markdig as a *loose* list, so
+  each item's content is wrapped in `<p>`; a list without blank lines is *tight* and has
+  no `<p>` wrappers. Stylesheets apply top/inter-item spacing via `li > p`
+  (`Plain.css:49`, generated CSS `TDLMarkdownPreviewCtrl.cpp:721`), so `Task 2`
+  (`- Item 1\n- Item 2`) had no top margin while `Task 2.1`
+  (`- Item 1\n\n- Item 2`) did.
+- The first-line spacing is defined in the stylesheets themselves (replacing the old
+  `body > *:first-child { margin-top: 0 !important; }` reset) and in the generated
+  fallback CSS (`GetDefaultCss`), not appended by `BuildCss`, so custom stylesheets keep
+  full control. Rules: non-heading first blocks get `margin-top: 1em`, a leading
+  `h1`-`h6` gets `margin-top: 0`, and the first nested blocks of the first body block get
+  `margin-top: 0` (avoids double spacing for a loose first list).
+
 ### 7. Phased plan status
 
 | Phase | Status | Notes |

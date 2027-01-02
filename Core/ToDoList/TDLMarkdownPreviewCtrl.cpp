@@ -643,23 +643,29 @@ CString CTDLMarkdownPreviewCtrl::BuildCss() const
 	CString sCustomCss(s_sCustomCss);
 	sCustomCss.Trim();
 
+	CString sCss;
+
 	if (!sCustomCss.IsEmpty())
 	{
+		sCss = sCustomCss;
+
 		if (s_bDarkModeOverride && CDarkMode::IsEnabled())
 		{
 			CString sOverrideCss(GetDarkOverrideCss());
 
 			if (!sOverrideCss.IsEmpty())
 			{
-				sCustomCss += _T("\n");
-				sCustomCss += sOverrideCss;
+				sCss += _T("\n");
+				sCss += sOverrideCss;
 			}
 		}
-
-		return sCustomCss;
+	}
+	else
+	{
+		sCss = GetDefaultCss(m_bHasFont ? &m_lfFont : NULL, m_nLineHeight);
 	}
 
-	return GetDefaultCss(m_bHasFont ? &m_lfFont : NULL, m_nLineHeight);
+	return sCss;
 }
 
 CString CTDLMarkdownPreviewCtrl::GetDefaultCss(const LOGFONT* pLogFont, int nLineHeight)
@@ -699,8 +705,10 @@ CString CTDLMarkdownPreviewCtrl::GetDefaultCss(const LOGFONT* pLogFont, int nLin
 	sCss.Format(_T(
 		"html, body { margin: 0; padding: 0; background: %s; color: %s; }\n"
 		"body { padding: 10px 12px; font-family: %s; font-size: %dpx; line-height: %s; word-wrap: break-word; }\n"
-		"body > *:first-child { margin-top: 0 !important; }\n"
 		"body > *:last-child { margin-bottom: 0 !important; }\n"
+		"body > p:first-child, body > ul:first-child, body > ol:first-child, body > dl:first-child, body > blockquote:first-child, body > table:first-child, body > pre:first-child { margin-top: 1em; }\n"
+		"body > h1:first-child, body > h2:first-child, body > h3:first-child, body > h4:first-child, body > h5:first-child, body > h6:first-child { margin-top: 0; }\n"
+		"body > *:first-child > *:first-child, body > *:first-child > *:first-child > *:first-child, body > *:first-child > *:first-child > *:first-child > *:first-child { margin-top: 0; }\n"
 		"h1, h2, h3, h4, h5, h6 { margin: 1.2em 0 0.6em; font-weight: 600; line-height: 1.25; }\n"
 		"h1 { font-size: 2em; }\n"
 		"h2 { font-size: 1.5em; border-bottom: 1px solid %s; padding-bottom: 0.3em; }\n"
